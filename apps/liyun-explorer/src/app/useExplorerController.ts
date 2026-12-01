@@ -38,19 +38,19 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
   const environment = useStageEnvironment(stage, message);
   const motion = useMotionPreferences();
   const audio = useAudio(data.state.settings, entry.entered && !mode.isolated);
-  useUiSound(stage, audio.playUi, !mode.isolated && (!entry.entered || !map.portrait) && route !== 'calibration');
+  useUiSound(stage, audio.playUi, !mode.isolated && route !== 'calibration');
   const session = useAccountSession({ isolated: mode.isolated, suspended: route === 'calibration', replace: data.replace, message });
   const previousLocationStatus = useRef(map.location.state.status);
   useEffect(() => {
     const next = map.location.state.status;
-    if (entry.entered && !mode.isolated && !map.portrait && next !== previousLocationStatus.current && (next === 'denied' || next === 'error')) audio.playUi('error');
+    if (entry.entered && !mode.isolated && next !== previousLocationStatus.current && (next === 'denied' || next === 'error')) audio.playUi('error');
     previousLocationStatus.current = next;
-  }, [audio.playUi, entry.entered, map.location.state.status, map.portrait]);
-  const presentationEnabled = entry.entered && !map.portrait && !environment.hidden && route === 'map' && !activePanel && !selectedId && data.state.settings.showCinematic;
+  }, [audio.playUi, entry.entered, map.location.state.status]);
+  const presentationEnabled = entry.entered && !environment.hidden && route === 'map' && !activePanel && !selectedId && data.state.settings.showCinematic;
   const cinematic = useCinematicPresentation(presentationEnabled);
-  const ui = usePageNavigation({ stage, entered: entry.entered, portrait: map.portrait, cinematicOpen: Boolean(cinematic), stopFollowing: map.stopFollowing, focusPlace: map.focusPlace });
+  const ui = usePageNavigation({ stage, entered: entry.entered, cinematicOpen: Boolean(cinematic), stopFollowing: map.stopFollowing, focusPlace: map.focusPlace });
   const journey = useJourneyActions({ qa: mode.isolated, location: map.location.state, message, playUi: audio.playUi, visual: map.visual, frameDiscovery: map.frameDiscovery });
-  const worldPaused = environment.hidden || map.portrait || !entry.entered || Boolean(activePanel) || Boolean(selectedId) || route !== 'map' || Boolean(cinematic);
+  const worldPaused = environment.hidden || !entry.entered || Boolean(activePanel) || Boolean(selectedId) || route !== 'map' || Boolean(cinematic);
   const announceDowngrade = useCallback(() => message('为了让旅途更流畅，画质已自动调整；可在图像设置中恢复原档'), [message]);
   useAutoDegrade(worldPaused, announceDowngrade);
   const announcement = useAnnounceQueue(worldPaused);
@@ -121,7 +121,7 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
 
   const retained = useRef({ menu: false, settings: false, activity: false, atmosphere: false, cinematic: false });
   retained.current.menu ||= route === 'menu'; retained.current.settings ||= route === 'settings'; retained.current.activity ||= ui.activityOpen;
-  retained.current.atmosphere ||= entry.entered && !map.portrait && route !== 'calibration'; retained.current.cinematic ||= Boolean(cinematic);
+  retained.current.atmosphere ||= entry.entered && route !== 'calibration'; retained.current.cinematic ||= Boolean(cinematic);
   return { photo, state: data.state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained: retained.current,
     actions: { enter, guest, loginPrompt, logout: handleLogout, reset, clearLocalSave, exportSave, completeCinematic, updateSettings: useSettings.getState().update } };
 }

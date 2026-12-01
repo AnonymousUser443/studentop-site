@@ -7,18 +7,18 @@ import { useCampusLocation } from '../../location/useCampusLocation';
 import type { Landmark, MapCamera, UV, Viewport } from '../../types';
 import { useSettings } from '../stores/useSettings';
 import { createCameraStore } from '../cameraStore';
+import { readPageViewport } from '../../ui/pageViewport';
 
 const zoomLimit = () => useSettings.getState().settings.zoomLimit;
 
 /** Owns viewport, camera animation and volatile GPS; none of them write exploration data. */
 export function useMapController(stage: RefObject<HTMLDivElement | null>, selected: Landmark | null, discoveredIds: string[]) {
-  const [viewport, setViewport] = useState<Viewport>({ width: innerWidth, height: innerHeight });
+  const [viewport, setViewport] = useState<Viewport>(readPageViewport);
   const viewportRef = useRef(viewport);
   const [cameraStore] = useState(() => createCameraStore(initialCamera(viewport)));
   const setCamera = cameraStore.set;
   const frame = useRef<number | undefined>(undefined);
   const visual = useRef({ uv: { ...START_UV }, camera: cameraStore.getSnapshot() });
-  const landscape = useRef({ viewport, camera: cameraStore.getSnapshot() });
   const location = useCampusLocation();
   const [following, setFollowing] = useState(false);
   const cancelMotion = useCallback(() => {
@@ -53,18 +53,15 @@ export function useMapController(stage: RefObject<HTMLDivElement | null>, select
       const next = { width: entry.contentRect.width, height: entry.contentRect.height }, previous = viewportRef.current;
       if (!next.width || !next.height || Math.abs(previous.width - next.width) < 1 && Math.abs(previous.height - next.height) < 1) return;
       cancelMotion();
-      if (previous.width > previous.height) landscape.current = { viewport: previous, camera: visual.current.camera };
-      if (next.width > next.height) {
-        const { camera: old, viewport: oldView } = landscape.current;
-        const u = (oldView.width / 2 - old.x) / (MAP_WIDTH * old.scale), v = (oldView.height / 2 - old.y) / (MAP_HEIGHT * old.scale);
-        const scale = old.scale * Math.min(next.width, next.height) / Math.min(oldView.width, oldView.height);
-        setCamera(clampCamera({ scale, x: next.width / 2 - u * MAP_WIDTH * scale, y: next.height / 2 - v * MAP_HEIGHT * scale }, next, zoomLimit()));
-      }
+      const old = cameraStore.getSnapshot();
+      const u = (previous.width / 2 - old.x) / (MAP_WIDTH * old.scale), v = (previous.height / 2 - old.y) / (MAP_HEIGHT * old.scale);
+      const scale = old.scale * Math.min(next.width, next.height) / Math.min(previous.width, previous.height);
+      setCamera(clampCamera({ scale, x: next.width / 2 - u * MAP_WIDTH * scale, y: next.height / 2 - v * MAP_HEIGHT * scale }, next, zoomLimit()));
       viewportRef.current = next; setViewport(next);
     });
     observer.observe(stage.current);
     return () => { observer.disconnect(); cancelMotion(); };
-  }, [stage, cancelMotion, setCamera]);
+  }, [stage, cancelMotion, cameraStore, setCamera]);
   useEffect(() => {
     const reading = location.state.reading;
     if (!following || location.state.status !== 'tracking' || !reading?.insideImage) return;
@@ -97,5 +94,5 @@ export function useMapController(stage: RefObject<HTMLDivElement | null>, select
     }
     return target?.isBeacon ? '所选信标为虚构玩法点，不提供真实目的地距离' : '';
   }, [reading, freshLocation, selected, discoveredIds]);
-  return { viewport, cameraStore, setCamera, visual, rememberVisual, moveCamera, frameDiscovery, focusPlace, resetCamera, stopFollowing, location, reading, freshLocation, headingAngle, following, locate, center, stopLocation, distanceLabel, portrait: viewport.width <= viewport.height };
+  return { viewport, cameraStore, setCamera, visual, rememberVisual, moveCamera, frameDiscovery, focusPlace, resetCamera, stopFollowing, location, reading, freshLocation, headingAngle, following, locate, center, stopLocation, distanceLabel };
 }

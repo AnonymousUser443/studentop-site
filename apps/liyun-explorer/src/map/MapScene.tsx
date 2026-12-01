@@ -1,3 +1,4 @@
+import { clientPointInPageRect, isPageRotated, PORTRAIT_PAGE_QUERY } from '../ui/pageViewport';
 import { emitUiSound } from '../audio/useUiSound';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
@@ -21,7 +22,7 @@ const campusTextures = [
 ];
 
 type Point = { x: number; y: number };
-type ViewOrigin = { left: number; top: number; viewport: MapSceneProps['viewport'] };
+type ViewOrigin = { left: number; top: number; right: number; rotated: boolean; viewport: MapSceneProps['viewport'] };
 type Gesture = { camera: MapCamera; origin: Point; distance: number; anchor: UV };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -116,14 +117,14 @@ export default memo(function MapScene(props: MapSceneProps) {
   const cancelWheel = useRef<() => void>(() => undefined);
 
   const viewOrigin = (): ViewOrigin => {
-    const { left, top } = surface.current!.getBoundingClientRect();
-    return { left, top, viewport: propsRef.current.viewport };
+    const { left, top, right } = surface.current!.getBoundingClientRect();
+    return { left, top, right, rotated: isPageRotated(), viewport: propsRef.current.viewport };
   };
   const localPoint = (e: {clientX: number; clientY: number}, duringGesture = false): Point => {
     const rect = duringGesture
       ? gestureRect.current?.viewport === propsRef.current.viewport ? gestureRect.current : (gestureRect.current = viewOrigin())
       : viewOrigin();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    return clientPointInPageRect(e, rect, rect.rotated);
   };
   const startGesture = () => {
     const list = [...pointers.current.values()];
@@ -205,11 +206,11 @@ export default memo(function MapScene(props: MapSceneProps) {
       if (current.disabled || document.hidden) return;
       e.preventDefault();
       if (!target || origin?.viewport !== current.viewport) origin = viewOrigin();
-      const rect = origin!;
+      const { x, y } = clientPointInPageRect(e, origin!, origin!.rotated);
       const limits = cameraLimits(current.viewport, controls.current.zoomLimit);
       const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? current.viewport.height : 1);
       const before = target ?? gestureCamera.current;
-      const next = clampCamera(zoomAt(before, Math.exp(-clamp(delta,-200,200)*.0018), e.clientX-rect.left, e.clientY-rect.top, limits.min, limits.max), current.viewport, controls.current.zoomLimit);
+      const next = clampCamera(zoomAt(before, Math.exp(-clamp(delta,-200,200)*.0018), x, y, limits.min, limits.max), current.viewport, controls.current.zoomLimit);
       if (sameCamera(next, before)) return;
       const now = performance.now();
       if (now - lastWheel > 220) emitUiSound('map');
@@ -218,14 +219,16 @@ export default memo(function MapScene(props: MapSceneProps) {
       if (current.reducedMotion) { changeCamera(target);cancel(); }
       else if (!frame) { last=performance.now();frame=requestAnimationFrame(step); }
     };
-    const visibility = () => {
-      if (!document.hidden) return;
+    const reset = () => {
       cancel(); cancelMove(); gestureCamera.current = propsRef.current.camera;
       resetPointers();
     };
+    const visibility = () => { if (document.hidden) reset(); };
+    const orientation = matchMedia(PORTRAIT_PAGE_QUERY);
+    orientation.addEventListener('change', reset);
     element.addEventListener('wheel', wheel, { passive: false });
     document.addEventListener('visibilitychange',visibility);
-    return () => { cancel();cancelMove();element.removeEventListener('wheel',wheel);document.removeEventListener('visibilitychange',visibility); };
+    return () => { cancel();cancelMove();orientation.removeEventListener('change',reset);element.removeEventListener('wheel',wheel);document.removeEventListener('visibilitychange',visibility); };
   }, []);
   useLayoutEffect(() => {
     onVisualPosition?.(visualPlayer(propsRef.current, performance.now()).position, camera);

@@ -51,7 +51,7 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [paperArrivalPending, paperInFlight]);
   const mapDisabled = worldPaused;
-  const pageOpen = entry.entered && !map.portrait && !cinematic;
+  const pageOpen = entry.entered && !cinematic;
   const progress = progressOf(state);
   const previewId = ui.activityReturn?.kind === 'map' ? ui.activityReturn.landmarkId : null;
   return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused}>
@@ -69,7 +69,7 @@ export default function App() {
     <div className="scene-vignette" />
     {art.pine && <img className="border-art pine" src="/assets/art/pine-left.webp" alt="" onError={() => setArt(current => ({ ...current, pine: false }))} />}
     {art.mountain && <img className="border-art mountain" src="/assets/art/mountain-right.webp" alt="" onError={() => setArt(current => ({ ...current, mountain: false }))} />}
-    <div className="hud-layer" inert={map.portrait || ui.activityOpen || ui.route !== 'map' || Boolean(cinematic)}><Hud
+    <div className="hud-layer" inert={ui.activityOpen || ui.route !== 'map' || Boolean(cinematic)}><Hud
       progress={progress} collected={state.discoveredIds.length} activePanel={ui.activePanel} selected={selected} discovered={Boolean(selected && state.discoveredIds.includes(selected.id))}
       checkIn={selected ? checkInEligibility(selected.id, map.location.state) : null} state={state} landmarks={LANDMARKS} entered={entry.entered}
       toast={announcement?.text ?? null} announcement={announcement} activityReturn={Boolean(ui.activityReturn)} isFullscreen={environment.isFullscreen} audioBlocked={audio.blocked}
@@ -79,13 +79,13 @@ export default function App() {
       onEntryDismissed={() => setEntryDismissed(true)}
       entryVisible={arrivalReady}
       onLoginPrompt={actions.loginPrompt} onOpenMenu={() => ui.setRoute('menu')}
-      context={entry.entered && !map.portrait ? <LocationControls state={map.location.state} heading={map.location.heading} following={map.following} distance={map.distanceLabel} onLocate={map.locate} onStop={map.stopLocation} /> : null}
+      context={entry.entered ? <LocationControls state={map.location.state} heading={map.location.heading} following={map.following} distance={map.distanceLabel} onLocate={map.locate} onStop={map.stopLocation} /> : null}
     /></div>
     {pageOpen && ui.route === 'map' && ui.activityReturn?.kind === 'map' && !ui.activePanel && !ui.selectedId && <section className="activity-map-return" aria-label="活动地图预览">
       <small>{LANDMARKS.find(item => item.id === previewId)?.name} · 校园地图预览</small>
       <button type="button" data-testid="activity-return" onClick={ui.openActivities}><span aria-hidden="true">←</span>返回活动一览</button>
     </section>}
-    {retained.activity && <div className="activity-layer" inert={map.portrait || Boolean(cinematic)}>
+    {retained.activity && <div className="activity-layer" inert={Boolean(cinematic)}>
       <ActivityScreen open={ui.activityOpen} reducedMotion={motion.reducedMotion} quality={state.settings.quality} discoveredIds={state.discoveredIds}
         onClose={ui.closeActivities} onVisitMap={ui.visitActivityMap} onViewCollection={ui.viewActivityCollection} />
     </div>}
@@ -99,9 +99,5 @@ export default function App() {
         <h1>地图标定工具</h1><p>仅本地开发环境开放</p><a href="http://127.0.0.1:5174/?tool=calibration" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '8px 16px', border: '1px solid currentColor', width: 'fit-content' }}>打开标定工具 ↗</a>
       </section>)}
     {retained.cinematic && <Suspense fallback={cinematic ? <PageLoading /> : null}><CinematicScreen payload={cinematic} onComplete={actions.completeCinematic} /></Suspense>}
-    {map.portrait && ui.route !== 'calibration' && <div className="orientation-gate" role="dialog" aria-modal="true" aria-label="请横屏探索">
-      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><g className="rotate-line"><rect x="30" y="12" width="40" height="76" rx="7" stroke="currentColor" strokeWidth="2" /><path d="M43 20h14M46 80h8" stroke="currentColor" strokeWidth="2" /></g><path d="M83 32a38 38 0 0 0-56-15m-2-8 1 10 10-2M17 68a38 38 0 0 0 56 15m2 8-1-10-10 2" stroke="currentColor" strokeWidth="2" /></svg>
-      <h1>展开一方天地</h1><p>{matchMedia('(pointer: coarse)').matches ? '请手动旋转手机，横屏开启校园之旅' : '请将浏览器窗口调整为横向，开启校园之旅'}<br />你的探索进度会为你保留</p><small>理韵寻踪 · 北理校园探索</small>
-    </div>}
   </div>;
 }

@@ -16,6 +16,7 @@ import AnnounceLayer from './AnnounceLayer';
 import ProgressRing from './ProgressRing';
 import CollectionPanel from './panels/CollectionPanel';
 import LandmarkPanel from './panels/LandmarkPanel';
+import LandmarkPhotoPages from './panels/LandmarkPhotoPages';
 import './hud.css';
 import PhotoCheckIn from '../photos/PhotoCheckIn';
 import './hud-frame.css';
@@ -42,12 +43,12 @@ function PanelScrim({ reduced, onClose }: { reduced: boolean; onClose: () => voi
     onPointerDown={event => { if (state === 'open' && event.target === event.currentTarget) { emitUiSound('cancel'); onClose(); } }} />;
 }
 
-function Modal({ title, eyebrow, icon, children, onClose, className = '', reduced }: { title: string; eyebrow: string; icon: IconName; children: ReactNode; onClose: () => void; className?: string; reduced: boolean }) {
+function Modal({ title, eyebrow, icon, children, onClose, onEscape, photoOpen, className = '', reduced }: { title: string; eyebrow: string; icon: IconName; children: ReactNode; onClose: () => void; onEscape?: () => void; photoOpen?: boolean; className?: string; reduced: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const state = useScrollState();
-  useScrollFocus(ref, state === 'open', onClose, '.modal-close');
+  useScrollFocus(ref, state === 'open', onEscape ?? onClose, '.modal-close');
   return <motion.div className={`hud-modal scroll-surface ${className}`} role="dialog" aria-modal="true"
-    aria-label={title} tabIndex={-1} ref={ref} data-scroll-state={state} inert={state === 'closing' || undefined}
+    aria-label={title} tabIndex={-1} ref={ref} data-scroll-state={state} data-photo-open={photoOpen} data-reduced-motion={reduced} inert={state === 'closing' || undefined}
     initial="rolled" animate="open" exit="closing" custom={reduced} variants={scrollPaper}>
     <ScrollFurniture reduced={reduced} framed={className !== 'collection-modal'} />
     <header className="modal-heading">
@@ -121,10 +122,17 @@ const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEn
 
 
 function Panels(p: HudProps & { reduced: boolean }) {
+  const [photoPage, setPhotoPage] = useState({open:false, prepared:false});
+  const togglePhoto = (open: boolean) => setPhotoPage(previous => ({open, prepared:previous.prepared || open}));
   const item = p.selected;
   if (!item && p.activePanel !== 'collection') return null;
-  return <Modal title={item?.name ?? '收集图鉴'} eyebrow={item?.subtitle ?? `校园记忆 · 已点亮 ${p.collected} 处`} icon={item?.icon ?? 'chest'} onClose={p.onClose} reduced={p.reduced} className={item ? 'landmark-modal' : 'collection-modal'}>
-    {item ? <div className="landmark-detail-grid"><div className="landmark-copy"><LandmarkPanel item={item} discovered={p.discovered} checkIn={p.checkIn} onClose={p.onClose} onCenter={p.onCenter} onLocate={p.onLocate} reduced={p.reduced} /></div><PhotoCheckIn key={`${p.photo.token ?? 'guest'}:${item.id}`} {...p.photo} landmarkId={item.id} eligibility={p.checkIn}/></div> : <CollectionPanel activityReturn={p.activityReturn} onPanel={p.onPanel} landmarks={p.landmarks} state={p.state} onSelect={p.onSelect} reduced={p.reduced} />}
+  return <Modal title={item?.name ?? '收集图鉴'} eyebrow={item?.subtitle ?? `校园记忆 · 已点亮 ${p.collected} 处`} icon={item?.icon ?? 'chest'}
+    onClose={p.onClose} onEscape={photoPage.open ? () => togglePhoto(false) : undefined} photoOpen={item ? photoPage.open : undefined}
+    reduced={p.reduced} className={item ? 'landmark-modal' : 'collection-modal'}>
+    {item ? <LandmarkPhotoPages open={photoPage.open} prepared={photoPage.prepared} discovered={p.discovered} onToggle={togglePhoto}
+      detail={<LandmarkPanel item={item} discovered={p.discovered} checkIn={p.checkIn} onClose={p.onClose} onCenter={p.onCenter} onLocate={p.onLocate} reduced={p.reduced} />}
+      photo={active => <PhotoCheckIn key={`${p.photo.token ?? 'guest'}:${item.id}`} {...p.photo} landmarkId={item.id} eligibility={p.checkIn} active={active} />} />
+      : <CollectionPanel activityReturn={p.activityReturn} onPanel={p.onPanel} landmarks={p.landmarks} state={p.state} onSelect={p.onSelect} reduced={p.reduced} />}
   </Modal>;
 }
 

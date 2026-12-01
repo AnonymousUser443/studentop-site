@@ -10,7 +10,7 @@ export function useScrollFocus(root: RefObject<HTMLElement | null>, open: boolea
   useLayoutEffect(() => {
     const dialog = root.current;
     if (!open || !dialog) return;
-    const unavailable = () => dialog.closest('[inert]') || document.querySelector('.orientation-gate');
+    const unavailable = () => dialog.closest('[inert]');
     const targets = () => Array.from(dialog.querySelectorAll<HTMLElement>(selector))
       .filter(element => element.tabIndex >= 0 && element.getClientRects().length > 0 && !element.closest('[inert], [hidden], [aria-hidden="true"]'));
     if (!unavailable()) (first ? dialog.querySelector<HTMLElement>(first) ?? dialog : dialog).focus({ preventScroll: true });

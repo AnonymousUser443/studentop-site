@@ -1,3 +1,4 @@
+import { clientPointInPageRect } from '../ui/pageViewport';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { LANDMARKS, MAP_HEIGHT, MAP_WIDTH } from '../data';
@@ -60,12 +61,12 @@ export default function CalibrationScreen({onClose}:{onClose:()=>void}) {
   const range=useMemo(()=>selectedPoint?projectedRange(selectedPoint):[],[selectedPoint]);
   const hull=modelArtifact.model.calibration_hull_uv.map(([u,v])=>({u,v}));
   const setCamera=(next:Camera)=>{cameraRef.current=next;setCameraState(next);};
-  const local=(event:{clientX:number;clientY:number})=>{const rect=surface.current!.getBoundingClientRect();return{x:event.clientX-rect.left,y:event.clientY-rect.top};};
+  const local=(event:{clientX:number;clientY:number})=>clientPointInPageRect(event,surface.current!.getBoundingClientRect());
   const toUV=(point:Point):UV=>({u:clamp((point.x-cameraRef.current.x)/(MAP_WIDTH*cameraRef.current.scale)),v:clamp((point.y-cameraRef.current.y)/(MAP_HEIGHT*cameraRef.current.scale))});
   const fit=(shape:readonly UV[]=document.gameBoundary.polygon)=>{
     if(!shape.length)return;
     const us=shape.map(point=>point.u),vs=shape.map(point=>point.v),left=Math.min(...us),right=Math.max(...us),top=Math.min(...vs),bottom=Math.max(...vs);
-    const bounds=surface.current?.getBoundingClientRect();const width=bounds?.width||viewport.width,height=bounds?.height||viewport.height;
+    const width=surface.current?.clientWidth||viewport.width,height=surface.current?.clientHeight||viewport.height;
     const scale=clamp(Math.min((width-64)/(Math.max(.04,right-left)*MAP_WIDTH),(height-54)/(Math.max(.04,bottom-top)*MAP_HEIGHT)),.025,1.5);
     setCamera({scale,x:width/2-(left+right)/2*MAP_WIDTH*scale,y:height/2-(top+bottom)/2*MAP_HEIGHT*scale});
   };
@@ -111,7 +112,7 @@ export default function CalibrationScreen({onClose}:{onClose:()=>void}) {
     const element=surface.current;if(!element)return;
     const observer=new ResizeObserver(entries=>{const rect=entries[0].contentRect;setViewport({width:rect.width,height:rect.height});if(!initialized.current&&rect.width>0&&rect.height>0){initialized.current=true;fit();}});
     observer.observe(element);
-    const wheel=(event:WheelEvent)=>{event.preventDefault();const rect=element.getBoundingClientRect(),at={x:event.clientX-rect.left,y:event.clientY-rect.top},previous=cameraRef.current,scale=clamp(previous.scale*Math.exp(-event.deltaY*.0015),.025,1.5),ratio=scale/previous.scale;setCamera({scale,x:at.x-(at.x-previous.x)*ratio,y:at.y-(at.y-previous.y)*ratio});};
+    const wheel=(event:WheelEvent)=>{event.preventDefault();const at=clientPointInPageRect(event,element.getBoundingClientRect()),previous=cameraRef.current,scale=clamp(previous.scale*Math.exp(-event.deltaY*.0015),.025,1.5),ratio=scale/previous.scale;setCamera({scale,x:at.x-(at.x-previous.x)*ratio,y:at.y-(at.y-previous.y)*ratio});};
     element.addEventListener('wheel',wheel,{passive:false});
     return()=>{observer.disconnect();element.removeEventListener('wheel',wheel);};
   },[]);

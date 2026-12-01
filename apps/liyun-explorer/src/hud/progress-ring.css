@@ -134,7 +134,7 @@
 }
 
 /* 矮屏横屏：环缩小，隐藏校区名与存档标识 */
-@media (max-height: 560px), (max-width: 1000px) {
+@container page (max-height: 560px) or (max-width: 1000px) {
   .hud-progress-ring { width: 68px; height: 68px; }
   .hud-progress-value { font-size: 19px; }
   .hud-progress-campus { display: none; }

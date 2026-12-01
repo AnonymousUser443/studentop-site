@@ -9,11 +9,11 @@
   --sp-5: 24px;  --sp-6: 32px;  --sp-7: 48px;  --sp-8: 64px;
 
   /* ── HUD 四边缩进（唯一入口，替代 --hud-inset） ────────── */
-  --hud-gutter: clamp(16px, 2.2vw, 40px);
-  --hud-top:    max(var(--hud-gutter), env(safe-area-inset-top));
-  --hud-bottom: max(var(--hud-gutter), env(safe-area-inset-bottom));
-  --hud-left:   max(var(--hud-gutter), env(safe-area-inset-left));
-  --hud-right:  max(var(--hud-gutter), env(safe-area-inset-right));
+  --hud-gutter: clamp(16px, 2.2cqw, 40px);
+  --hud-top:    max(var(--hud-gutter), var(--page-safe-top));
+  --hud-bottom: max(var(--hud-gutter), var(--page-safe-bottom));
+  --hud-left:   max(var(--hud-gutter), var(--page-safe-left));
+  --hud-right:  max(var(--hud-gutter), var(--page-safe-right));
 
   /* ── 色板：玉绿（主）/ 宣纸 / 金（强调）/ 赭金（限时） ──── */
   --jade-950: #0d2b26;
@@ -84,11 +84,11 @@
   --font-ui: 'Noto Serif SC', 'Liyun Symbols', 'Songti SC', SimSun, serif;
   --font-mono-num: 'Noto Serif SC', serif;           /* 配 tabular-nums */
 
-  --fs-caption: clamp(10px, .72vw, 12px);
-  --fs-body:    clamp(12px, .88vw, 15px);
-  --fs-title:   clamp(15px, 1.1vw, 19px);
-  --fs-head:    clamp(22px, 1.8vw, 34px);
-  --fs-display: clamp(32px, 2.9vw, 57px);
+  --fs-caption: clamp(10px, .72cqw, 12px);
+  --fs-body:    clamp(12px, .88cqw, 15px);
+  --fs-title:   clamp(15px, 1.1cqw, 19px);
+  --fs-head:    clamp(22px, 1.8cqw, 34px);
+  --fs-display: clamp(32px, 2.9cqw, 57px);
 
   --lh-tight: 1.3;
   --lh-body:  1.8;

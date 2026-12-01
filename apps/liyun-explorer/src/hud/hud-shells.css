@@ -43,7 +43,7 @@
 
 .hud-brand-title {
   font-family: var(--font-display);
-  font-size: clamp(28px, 2.4vw, 44px);
+  font-size: clamp(28px, 2.4cqw, 44px);
   line-height: 1.15;
   letter-spacing: .055em;
   white-space: nowrap;
@@ -237,12 +237,12 @@ html[data-ambient='off'] .hud-dock-button::before { display: none; }
 .hud-context-toggle svg { width: 24px; height: 24px; }
 .hud-context-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
 .hud-context-details { overflow: hidden; }
-.hud-context-details-inner { padding: 0 var(--sp-1) var(--sp-1); max-height: min(30vh, 220px); overflow: auto; overscroll-behavior: contain; }
+.hud-context-details-inner { padding: 0 var(--sp-1) var(--sp-1); max-height: min(30cqh, 220px); overflow: auto; overscroll-behavior: contain; }
 
 /* ── 矮屏横屏：只压密度，不压命中区 ──────────────────────
    铁律：任何可点目标最短边 ≥44px。这里通过缩小字号/内边距/隐藏次要文字
    来省空间，绝不缩小按钮尺寸。 */
-@media (max-height: 560px), (max-width: 1000px) {
+@container page (max-height: 560px) or (max-width: 1000px) {
   .hud-brand { gap: var(--sp-2); }
   .hud-brand-badge { width: 52px; height: 52px; }
   /* 标题按钮本身要保持 44 高，否则变成"细长条"命中区 */
@@ -251,7 +251,7 @@ html[data-ambient='off'] .hud-dock-button::before { display: none; }
     justify-content: center;
     padding: var(--sp-1) 0;
   }
-  .hud-brand-title { font-size: clamp(22px, 2vw, 30px); line-height: 1.1; }
+  .hud-brand-title { font-size: clamp(22px, 2cqw, 30px); line-height: 1.1; }
   .hud-brand-sub { display: none; }
   .hud-brand-season { display: none; }
 
