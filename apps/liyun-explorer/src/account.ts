@@ -112,3 +112,7 @@ export function sanitizeCloudState(value: unknown): ExplorationState {
 export function saveProgress(token: string, state: ExplorationState, signal?: AbortSignal): Promise<{ updatedAt: string }> {
   return api('/progress', { method: 'PUT', token, body: { state: sanitizeCloudState(state) }, signal });
 }
+export async function resetCloudProgress(token:string):Promise<ExplorationState> {
+  const result=await api<{state:ExplorationState}>('/progress/reset',{method:'POST',token});
+  return sanitizeCloudState(result.state);
+}

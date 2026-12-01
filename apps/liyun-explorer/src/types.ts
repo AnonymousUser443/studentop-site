@@ -1,6 +1,7 @@
 import type { CampusReading } from './location/geolocation';
 import type { CheckInEligibility } from './location/checkIn';
 import type { QualityPreset, QualitySpec } from './settings/spec';
+import type { PhotoCheckInProps } from './photos/PhotoCheckIn';
 export type UV = { u: number; v: number };
 export type MapCamera = { scale: number; x: number; y: number };
 export type Viewport = { width: number; height: number };
@@ -48,6 +49,7 @@ export type HudProps = {
   checkIn: CheckInEligibility | null; state: ExplorationState; landmarks: Landmark[];
   entered: boolean; toast: string | null; isFullscreen: boolean; audioBlocked: boolean; activityReturn: boolean;
   account: AccountUser | null; loginBusy: boolean; loginError: string | null;
+  photo: Omit<PhotoCheckInProps,'landmarkId'|'eligibility'>;
   onPanel: (id: PanelId) => void; onSelect: (id: string) => void; onClose: () => void;
   onExplore: () => void; onLocate: () => void; onSettings: (settings: Partial<GameSettings>) => void;
   onReset: () => void; onFullscreen: () => void; onCenter: () => void; onEnter: () => void;

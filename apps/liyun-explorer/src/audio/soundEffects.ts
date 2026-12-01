@@ -1,5 +1,8 @@
 import { UI_CUES, type UiCue, type UiSoundChoices } from '../../shared/game-settings.mjs';
-import soundUrls from './localSoundAssets';
+import localUrls from './localSoundAssets';
+import builtinUrls from './builtinSoundAssets';
+
+const soundUrls = { ...Object.fromEntries(Object.entries(builtinUrls).map(([key, url]) => [key.replace('/builtin-sfx/', '/local-sfx/'), url])), ...localUrls };
 
 export function soundOptions(kind: UiCue, urls: Record<string, string> = soundUrls) {
   return UI_CUES[kind].clips.filter(clip => urls[`./local-sfx/${clip.id}.opus`]);

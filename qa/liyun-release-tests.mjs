@@ -13,3 +13,16 @@ test('public assets get deterministic version URLs including dynamic image prefi
 test('release refuses private or executable files instead of copying arbitrary source',t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'liyun-release-deny-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const source=path.join(dir,'source');fs.mkdirSync(source);fs.writeFileSync(path.join(source,'index.html'),'<head></head>');fs.writeFileSync(path.join(source,'private.json'),'{}');assert.throws(()=>buildLiyunRelease(source,path.join(dir,'out')));fs.unlinkSync(path.join(source,'private.json'));fs.mkdirSync(path.join(source,'assets'));for(const name of ['private.json','run.ps1']){fs.writeFileSync(path.join(source,'assets',name),'blocked');assert.throws(()=>buildLiyunRelease(source,path.join(dir,'out')));fs.unlinkSync(path.join(source,'assets',name));}
 });
+
+test('photo encoder license and WASM travel in the versioned release; arbitrary text stays blocked',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'liyun-photo-release-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const source=path.join(dir,'source');fs.mkdirSync(path.join(source,'assets/licenses'),{recursive:true});
+ fs.writeFileSync(path.join(source,'index.html'),'<head></head>');
+ fs.writeFileSync(path.join(source,'assets/licenses/JSQUASH-AVIF-LICENSE.txt'),'Encoder license');
+ fs.writeFileSync(path.join(source,'assets/avif_enc-test.wasm'),Buffer.from([0,97,115,109]));
+ const release=buildLiyunRelease(source,path.join(dir,'out'));
+ assert(release.files.some(f=>f.path.endsWith('/licenses/JSQUASH-AVIF-LICENSE.txt')));
+ assert(release.files.some(f=>f.path.endsWith('/avif_enc-test.wasm')));
+ fs.writeFileSync(path.join(source,'assets/licenses/unreviewed.txt'),'unreviewed');
+ assert.throws(()=>buildLiyunRelease(source,path.join(dir,'rejected')));
+});

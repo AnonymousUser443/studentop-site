@@ -155,7 +155,8 @@ test('schema1 自动锁定、旧令牌失效，只有离线管理员可迁移，
     original.db.exec('ALTER TABLE users DROP COLUMN password_salt; ALTER TABLE users DROP COLUMN password_hash; PRAGMA user_version=1;');
     original.close();
     migrated = openStore({ dataDir: dir });
-    assert.equal(migrated.db.prepare('PRAGMA user_version').get().user_version, 2);
+    assert.equal(migrated.db.prepare('PRAGMA user_version').get().user_version, 3);
+    assert.ok(migrated.db.prepare("SELECT name FROM sqlite_master WHERE name='photo_checkins'").get());
     assert.equal(migrated.resolveSession(token), null);
     await assert.rejects(() => migrated.upsertUser({ nickname: 'takeover', studentId: 'old-demo', password: PASSWORD }), e => e.status === 423);
     assert.equal(migrated.publicUser(user.id).nickname, 'old-fixture');

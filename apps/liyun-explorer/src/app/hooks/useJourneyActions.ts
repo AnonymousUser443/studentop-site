@@ -3,11 +3,12 @@ import { DISPLAY_LANDMARKS as LANDMARKS } from '../../map/displayLandmarks';
 import { checkInEligibility } from '../../location/checkIn';
 import type { LocationState } from '../../location/geolocation';
 import { progressOf } from '../../state';
-import type { Landmark, MapCamera, SceneEvent, UV } from '../../types';
+import type { ExplorationState, Landmark, MapCamera, SceneEvent, UV } from '../../types';
 import { commitDiscovery } from '../discovery';
 import { useCinematic } from '../stores/useCinematic';
 import { useExploration } from '../stores/useExploration';
 import { useUi } from '../stores/useUi';
+
 import type { UiCue } from '../../../shared/game-settings.mjs';
 
 type Options = {
@@ -32,11 +33,11 @@ export function useJourneyActions({ qa, location, message, playUi, visual, frame
     const timer = setTimeout(() => setEvent(null), Math.max(0, event.startedAt + event.duration - performance.now()) + 100);
     return () => clearTimeout(timer);
   }, [event, fixedTime]);
-  const discover = useCallback((id: string) => {
+  const discover = useCallback((id: string, confirmed?: ExplorationState) => {
     const place = LANDMARKS.find(item => item.id === id), before = useExploration.getState().state;
     if (!place) return;
-    if (before.discoveredIds.includes(id)) { if (!qa) playUi('error'); message('这一处风景，已收录于你的旅途'); return; }
-    const next = commitDiscovery(before, id, locationRef.current);
+    if (before.discoveredIds.includes(id) && !confirmed) { if (!qa) playUi('error'); message('这一处风景，已收录于你的旅途'); return; }
+    const next = confirmed ? { ...confirmed, settings: before.settings } : commitDiscovery(before, id, locationRef.current);
     if (next === before) { if (!qa) playUi('error'); message(checkInEligibility(id, locationRef.current).message); return; }
     const reduced = before.settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const startedAt = performance.now(), duration = reduced ? 400 : 3200;
@@ -46,7 +47,7 @@ export function useJourneyActions({ qa, location, message, playUi, visual, frame
     useExploration.getState().replace(next);
     frameDiscovery(place, reduced);
     setEvent({ id: Date.now(), type: 'discover', landmarkId: id, from: { ...visual.current.uv }, to: place.uv, startedAt, duration });
-    useUi.getState().select(null);
+    if (!confirmed) useUi.getState().select(null);
     if (next.settings.showCinematic) useCinematic.getState().enqueue({
       type: 'landmark', contentId: id, progressDelta: progressOf(next) - progressOf(before),
       availableAt: startedAt + duration, quick,
@@ -54,7 +55,8 @@ export function useJourneyActions({ qa, location, message, playUi, visual, frame
     });
     if (!qa) {
       clearTimeout(cueTimer.current);
-      cueTimer.current = setTimeout(() => playUi(LANDMARKS.every(item => next.discoveredIds.includes(item.id)) ? 'complete' : 'reward'), reduced ? 40 : Math.round(duration * .39));
+      const completed = !before.discoveredIds.includes(id) && LANDMARKS.every(item => next.discoveredIds.includes(item.id));
+      cueTimer.current = setTimeout(() => playUi(completed ? 'complete' : 'reward'), reduced ? 40 : Math.round(duration * .39));
     }
     message(`打卡成功 · ${place.name}`);
   }, [qa, message, playUi, visual, frameDiscovery]);

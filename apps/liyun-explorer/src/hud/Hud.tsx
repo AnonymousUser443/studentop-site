@@ -17,6 +17,7 @@ import ProgressRing from './ProgressRing';
 import CollectionPanel from './panels/CollectionPanel';
 import LandmarkPanel from './panels/LandmarkPanel';
 import './hud.css';
+import PhotoCheckIn from '../photos/PhotoCheckIn';
 import './hud-frame.css';
 import './progress-ring.css';
 import './hud-shells.css';
@@ -123,7 +124,7 @@ function Panels(p: HudProps & { reduced: boolean }) {
   const item = p.selected;
   if (!item && p.activePanel !== 'collection') return null;
   return <Modal title={item?.name ?? '收集图鉴'} eyebrow={item?.subtitle ?? `校园记忆 · 已点亮 ${p.collected} 处`} icon={item?.icon ?? 'chest'} onClose={p.onClose} reduced={p.reduced} className={item ? 'landmark-modal' : 'collection-modal'}>
-    {item ? <LandmarkPanel item={item} discovered={p.discovered} checkIn={p.checkIn} onClose={p.onClose} onCenter={p.onCenter} onExplore={p.onExplore} onLocate={p.onLocate} reduced={p.reduced} /> : <CollectionPanel activityReturn={p.activityReturn} onPanel={p.onPanel} landmarks={p.landmarks} state={p.state} onSelect={p.onSelect} reduced={p.reduced} />}
+    {item ? <div className="landmark-detail-grid"><div className="landmark-copy"><LandmarkPanel item={item} discovered={p.discovered} checkIn={p.checkIn} onClose={p.onClose} onCenter={p.onCenter} onLocate={p.onLocate} reduced={p.reduced} /></div><PhotoCheckIn key={`${p.photo.token ?? 'guest'}:${item.id}`} {...p.photo} landmarkId={item.id} eligibility={p.checkIn}/></div> : <CollectionPanel activityReturn={p.activityReturn} onPanel={p.onPanel} landmarks={p.landmarks} state={p.state} onSelect={p.onSelect} reduced={p.reduced} />}
   </Modal>;
 }
 

@@ -32,5 +32,9 @@ const bytes = folder => readdirSync(folder, {withFileTypes:true}).reduce((sum, e
   return sum + (e.isDirectory() ? bytes(join(folder,e.name)) : statSync(join(folder,e.name)).size);
 }, 0);
 const totalBytes = bytes(dist);
-if (totalBytes > 20 * 1024 * 1024) throw new Error('Build exceeds 20 MiB: ' + totalBytes);
-console.log(JSON.stringify({ok:true,removedBytes,totalBytes,mib:totalBytes/1024/1024}));
+// The AVIF encoder is fetched only after a photo is captured. Keep its budget
+// separate so adding it cannot hide growth in the existing player bundle.
+const photoEncoderBytes = readdirSync(join(dist,'assets')).filter(name => /^avif(_enc|\.worker)-.*\.(wasm|js)$/.test(name)).reduce((sum,name) => sum + statSync(join(dist,'assets',name)).size,0);
+if (photoEncoderBytes > 4 * 1024 * 1024) throw new Error('Photo encoder exceeds 4 MiB');
+if (totalBytes - photoEncoderBytes > 20 * 1024 * 1024) throw new Error('Player build exceeds 20 MiB: ' + (totalBytes - photoEncoderBytes));
+console.log(JSON.stringify({ok:true,removedBytes,totalBytes,photoEncoderBytes,mib:totalBytes/1024/1024}));

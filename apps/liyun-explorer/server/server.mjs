@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { realpathSync } from 'node:fs';
 import { AccountError, openStore, sha256, validatePassword } from './store.mjs';
+import { PhotoError, readPhotoUpload, validateArrival, validateCaptureTime, jpegPreview } from './photos.mjs';
 
 const HOST = process.env.LIYUN_API_HOST ?? '127.0.0.1';
 const PORT = Number(process.env.LIYUN_API_PORT ?? process.env.PORT ?? 8787);
@@ -48,9 +49,16 @@ function configureOrigin(value, production) {
   if (url.origin !== value || url.username || url.password || (url.protocol !== 'https:' && !(loopbackOrigin(value) && !production))) throw new Error('LIYUN_PUBLIC_ORIGIN must be an exact HTTPS origin, including the public port, without a trailing slash');
   return value;
 }
-function guardOrigin(req, origin, method) {
+function configureDevelopmentOrigin(value, production, publicOrigin) {
+  if (!value) return null;
+  if (production || publicOrigin) throw new Error('LIYUN_DEV_PUBLIC_ORIGIN is only allowed for local development');
+  if (typeof value !== 'string' || value.includes('*')) throw new Error('LIYUN_DEV_PUBLIC_ORIGIN must be one exact HTTPS origin');
+  return configureOrigin(value, true);
+}
+function guardOrigin(req, origin, method, developmentOrigin) {
   const actual = req.headers.origin;
-  if (req.headers['sec-fetch-site'] === 'cross-site' || (actual !== undefined && (origin ? actual !== origin : !loopbackOrigin(actual)))) throw new HttpError(403, '仅允许同源访问');
+  const permitted = origin ? actual === origin : loopbackOrigin(actual) || Boolean(developmentOrigin && actual === developmentOrigin);
+  if (req.headers['sec-fetch-site'] === 'cross-site' || (actual !== undefined && !permitted)) throw new HttpError(403, '仅允许同源访问');
   if (origin && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && actual !== origin) throw new HttpError(403, '修改请求须带正确 Origin');
 }
 // Bounded in-memory throttling. Proxy headers are not trusted; nginx peers share the IP bucket.
@@ -91,16 +99,18 @@ function loginQueue() {
     }
   };
 }
-export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC_ORIGIN, production = process.env.NODE_ENV === 'production', now = Date.now } = {}) {
+export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC_ORIGIN, production = process.env.NODE_ENV === 'production', developmentOrigin = null, now = Date.now } = {}) {
   const allowedOrigin = configureOrigin(publicOrigin, production);
+  const allowedDevelopmentOrigin = configureDevelopmentOrigin(developmentOrigin,production,allowedOrigin);
   const throttle = loginThrottle(now);
   const queueLogin = loginQueue();
+  let activeUploads = 0;
   const server = createServer(async (req, res) => {
     try {
       const route = new URL(req.url ?? '/', 'http://localhost').pathname;
       const method = req.method ?? 'GET';
       if (method === 'GET' && route === '/api/health') return sendJson(res, 200, { ok: true });
-      guardOrigin(req, allowedOrigin, method);
+      guardOrigin(req, allowedOrigin, method, allowedDevelopmentOrigin);
       if (method === 'POST' && route === '/api/auth/login') {
         const peerKey = 'peer:' + sha256(req.socket.remoteAddress ?? 'unknown');
         let accountKey;
@@ -131,6 +141,35 @@ export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC
       if (!session) throw new HttpError(401, '未登录或登录已过期');
       if (method === 'POST' && route === '/api/auth/logout') { store.deleteSession(bearer(req)); return sendJson(res, 200, { ok: true }); }
       if (method === 'GET' && route === '/api/auth/me') return sendJson(res, 200, { user: session.user });
+      if (method === 'GET' && route === '/api/photo-checkins') return sendJson(res, 200, { records:store.getPhotoCheckins(session.userId) });
+      const photoImage = /^\/api\/photo-checkins\/([a-f0-9-]{36})\/image$/.exec(route);
+      if (method === 'GET' && photoImage) {
+        const image = store.getPhotoImage(session.userId,photoImage[1]);
+        if (!image) throw new HttpError(404,'照片不存在或不属于当前账号');
+        const fallback = new URL(req.url,'http://localhost').searchParams.get('format') === 'jpeg';
+        const bytes = fallback && image.mimeType !== 'image/jpeg' ? await jpegPreview(image.bytes) : image.bytes;
+        const mime = fallback ? 'image/jpeg' : image.mimeType;
+        res.writeHead(200,{'Content-Type':mime,'Content-Length':bytes.length,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"});
+        return res.end(bytes);
+      }
+      if (method === 'POST' && route === '/api/photo-checkins') {
+        if (activeUploads >= 4) throw new HttpError(429,'上传繁忙，请稍后重试',3);
+        activeUploads++;
+        const receivedAt = now();
+        const epoch = store.photoEpoch(session.userId);
+        try {
+          const {metadata,image} = await readPhotoUpload(req);
+          // Recheck after reading the body: a concurrent logout must not commit.
+          if (!store.resolveSession(bearer(req))) throw new HttpError(401,'登录已过期，请重新登录');
+          if (!store.hasPhotoRequest(session.userId,metadata.requestId)) {
+            validateCaptureTime(metadata.capturedAt,receivedAt);
+            validateArrival(metadata.landmarkId,metadata.location,receivedAt);
+          }
+          const result = store.commitPhotoCheckin(session.userId,{landmarkId:metadata.landmarkId,requestId:metadata.requestId,image,epoch});
+          return sendJson(res,result.replayed ? 200 : 201,result);
+        } finally { activeUploads--; }
+      }
+      if (method === 'POST' && route === '/api/progress/reset') return sendJson(res,200,{state:store.resetProgress(session.userId)});
       if (method === 'GET' && route === '/api/progress') {
         const progress = store.getProgress(session.userId);
         return sendJson(res, 200, { state: progress ? progress.state : null, checkins: store.getCheckins(session.userId), updatedAt: progress ? progress.updatedAt : null });
@@ -144,19 +183,19 @@ export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC
       }
       return sendJson(res, 404, { error: '接口不存在' });
     } catch (error) {
-      if (error instanceof HttpError || error instanceof AccountError) return sendJson(res, error.status, { error: error.message }, error.retryAfter);
+      if (error instanceof HttpError || error instanceof AccountError || error instanceof PhotoError) return sendJson(res, error.status, { error: error.message }, error.retryAfter);
       console.error('[liyun-account] request failed'); // Never log bodies, tokens, credentials or DB contents.
       return sendJson(res, 500, { error: '服务内部错误' });
     }
   });
-  server.requestTimeout = 15000; server.headersTimeout = 10000; server.maxHeadersCount = 50;
+  server.requestTimeout = 60000; server.headersTimeout = 10000; server.maxHeadersCount = 50;
   return server;
 }
 const isMain = (() => { try { return Boolean(process.argv[1]) && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); } catch { return false; } })();
 if (isMain) {
   configureOrigin(process.env.LIYUN_PUBLIC_ORIGIN, process.env.NODE_ENV === 'production');
   const store = openStore({ dataDir: DATA_DIR });
-  const server = createApiServer(store);
+  const server = createApiServer(store,{developmentOrigin:process.env.LIYUN_DEV_PUBLIC_ORIGIN});
   server.listen(PORT, HOST, () => console.log('[liyun-account] listening on loopback port ' + PORT));
   const shutdown = () => { server.close(() => { store.close(); process.exit(0); }); };
   process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
