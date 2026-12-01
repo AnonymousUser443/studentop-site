@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T12:45:01.448Z",
+  "generatedAt": "2026-12-01T12:53:45.765Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 30034551,
+  "totalBytes": 29238141,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -236,11 +236,6 @@
       "path": "public/assets/regions/ink-cloud.webp",
       "bytes": 61868,
       "sha256": "17d09d25b05626fe11d123a168e44bd5b00348c1a3a8be8b1530846d4218ecf8"
-    },
-    {
-      "path": "public/assets/regions/xuan-leaves.webp",
-      "bytes": 796410,
-      "sha256": "bcf88c981e70d2e9575446ea01ac6db36a2f2311a77d538c581a8317d04a8b83"
     },
     {
       "path": "public/assets/regions/xuan-paper.webp",

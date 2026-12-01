@@ -148,52 +148,11 @@ export default memo(function RegionPaper({ camera, viewport, unlockedIds, event,
           <rect width={PAPER_TILE} height={PAPER_TILE} fill={PAPER_COLOR} />
           <image href={PAPER_TEXTURE} width={PAPER_TILE} height={PAPER_TILE} preserveAspectRatio="none" />
         </pattern>
-        {/* 第二层旋转纸纹：打破平铺的重复感，让纤维更接近真实宣纸 */}
-        <pattern id={`${pattern}-fibre`} patternUnits="userSpaceOnUse" width={PAPER_TILE} height={PAPER_TILE}
-          patternTransform="rotate(27) scale(1.6)">
-          <image href={PAPER_TEXTURE} width={PAPER_TILE} height={PAPER_TILE} preserveAspectRatio="none" />
-        </pattern>
-        {/* 柔和暗角：纸心微微透亮、纸边略暖，避免整片死平 */}
-        <radialGradient id={`${pattern}-shade`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
-          gradientTransform={`translate(${MAP_WIDTH * .46} ${MAP_HEIGHT * .4}) scale(${MAP_WIDTH * .85} ${MAP_HEIGHT * .8})`}>
-          <stop offset="0" stopColor="#fffaf0" stopOpacity=".2" />
-          <stop offset=".55" stopColor="#fbf2dc" stopOpacity=".06" />
-          <stop offset="1" stopColor="#8a6a3a" stopOpacity=".1" />
-        </radialGradient>
-        {/* 斜向柔光：左上微亮，像收到窗光 */}
-        <linearGradient id={`${pattern}-sheen`} gradientUnits="userSpaceOnUse"
-          x1={MAP_WIDTH * .12} y1={MAP_HEIGHT * .04} x2={MAP_WIDTH * .72} y2={MAP_HEIGHT * .96}>
-          <stop offset="0" stopColor="#fffdf4" stopOpacity=".14" />
-          <stop offset=".6" stopColor="#fffdf4" stopOpacity="0" />
-        </linearGradient>
-        {/* 纸面浮起的柔影，让纸边与地图之间多一层过渡 */}
-        <filter id={`${pattern}-soft`} x="-15%" y="-15%" width="130%" height="135%">
-          <feDropShadow dx="3" dy="7" stdDeviation="18" floodColor="#5f4a26" floodOpacity=".16" />
-        </filter>
-        {/* 散落银杏叶平铺纹样（从背景画裁出的纯叶片，无枝干） */}
-        <pattern id={`${pattern}-leaves`} patternUnits="userSpaceOnUse" width="2000" height="2000">
-          <image href="/assets/regions/xuan-leaves.webp" width="2000" height="2000" preserveAspectRatio="none" />
-        </pattern>
-        {/* 错位的同款叶片图案：专供纸边，让溢出的叶子与纸面叶片不重复 */}
-        <pattern id={`${pattern}-leaves-edge`} patternUnits="userSpaceOnUse" width="2000" height="2000"
-          patternTransform="rotate(17) scale(1.4)">
-          <image href="/assets/regions/xuan-leaves.webp" width="2000" height="2000" preserveAspectRatio="none" />
-        </pattern>
       </defs>
-      {staticPath && <g filter={`url(#${pattern}-soft)`}>
+      {staticPath && <g>
         {PAPER_FRINGE.map(([width, alpha]) => <path key={width} d={staticPath} fill="none"
           stroke={`url(#${pattern}) ${PAPER_COLOR}`} strokeWidth={width} strokeOpacity={alpha} strokeLinejoin="round" />)}
         <path d={staticPath} fill={`url(#${pattern}) ${PAPER_COLOR}`} />
-        <path d={staticPath} fill={`url(#${pattern}-fibre)`} opacity=".3" />
-        {/* 全纸落叶堆叠 */}
-        <path d={staticPath} fill={`url(#${pattern}-leaves)`} opacity=".9" />
-        {/* 纸边外沿：少量叶片探出纸边，叠在地图边缘上 */}
-        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="360" strokeOpacity=".5" strokeLinejoin="round" />
-        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="240" strokeOpacity=".9" strokeLinejoin="round" />
-        {/* 山川原图铺在纸面下部 */}
-        <image href="/assets/art/mountain-right.webp" x="820" y="2860" width="2380" height="1339" preserveAspectRatio="none" opacity=".24" />
-        <path d={staticPath} fill={`url(#${pattern}-shade)`} />
-        <path d={staticPath} fill={`url(#${pattern}-sheen)`} />
       </g>}
       {covered.map(region => <path key={region.id} d={region.path} fill="none" data-region-id={region.id} />)}
     </svg>;

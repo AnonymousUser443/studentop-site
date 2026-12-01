@@ -2,13 +2,8 @@ export const PAPER_COLOR = '#f5e8c8';
 export const PAPER_TILE = 1400;
 export const PAPER_TEXTURE = '/assets/regions/xuan-watermarked.webp';
 // In map pixels. Painting broad translucent layers beneath the opaque core
-// gives the edge a long, torn-fibre margin that fades into the scenery instead
-// of ending on a straight cut. Falloff is geometric so the eye reads a soft
-// deckle rather than stacked bands; no runtime blur or fog is involved.
-export const PAPER_FRINGE = [
-  [340, .030], [280, .042], [228, .056], [184, .072], [146, .092], [114, .115],
-  [88, .142], [66, .175], [47, .215], [31, .265], [18, .330], [8, .430],
-] as const;
+// gives the edge a soft fibre fringe without a runtime blur or fog.
+export const PAPER_FRINGE = [[60, .09], [46, .16], [34, .27], [22, .40], [12, .50]] as const;
 export const PAPER_BLEED = PAPER_FRINGE[0][0] / 2;
 
 const clamp = (x: number, min = 0, max = 1) => Math.max(min, Math.min(max, x));
