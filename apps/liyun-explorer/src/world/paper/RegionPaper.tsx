@@ -170,21 +170,22 @@ export default memo(function RegionPaper({ camera, viewport, unlockedIds, event,
         <filter id={`${pattern}-soft`} x="-15%" y="-15%" width="130%" height="135%">
           <feDropShadow dx="3" dy="7" stdDeviation="18" floodColor="#5f4a26" floodOpacity=".16" />
         </filter>
-        <clipPath id={`${pattern}-clip`}><path d={staticPath} /></clipPath>
+        {/* 散落银杏叶平铺纹样（从背景画裁出的真实叶片） */}
+        <pattern id={`${pattern}-leaves`} patternUnits="userSpaceOnUse" width="1600" height="1600">
+          <image href="/assets/regions/xuan-leaves.webp" width="1600" height="1600" preserveAspectRatio="none" />
+        </pattern>
       </defs>
       {staticPath && <g filter={`url(#${pattern}-soft)`}>
         {PAPER_FRINGE.map(([width, alpha]) => <path key={width} d={staticPath} fill="none"
           stroke={`url(#${pattern}) ${PAPER_COLOR}`} strokeWidth={width} strokeOpacity={alpha} strokeLinejoin="round" />)}
         <path d={staticPath} fill={`url(#${pattern}) ${PAPER_COLOR}`} />
         <path d={staticPath} fill={`url(#${pattern}-fibre)`} opacity=".3" />
-        {/* 纸面彩绘：直接使用背景画的银杏枝与山川原图，按纸面裁切 */}
-        <g clipPath={`url(#${pattern}-clip)`} opacity=".55">
-          <image href="/assets/activity/ginkgo-bough.webp" x="760" y="1180" width="1900" height="1070" preserveAspectRatio="none" />
-          <g transform={`matrix(-1 0 0 1 ${MAP_WIDTH} 0)`}>
-            <image href="/assets/activity/ginkgo-bough.webp" x="1340" y="2050" width="1900" height="1070" preserveAspectRatio="none" opacity=".85" />
-          </g>
-          <image href="/assets/art/mountain-right.webp" x="1200" y="1650" width="2200" height="1238" preserveAspectRatio="none" opacity=".5" />
-        </g>
+        {/* 全纸散落银杏叶 */}
+        <path d={staticPath} fill={`url(#${pattern}-leaves)`} opacity=".55" />
+        {/* 沿纸边走一圈银杏叶，叶片随描边稍微满出纸边，盖住边界 */}
+        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves)`} strokeWidth="220" strokeOpacity=".7" strokeLinejoin="round" />
+        {/* 山川原图铺在纸面下部 */}
+        <image href="/assets/art/mountain-right.webp" x="820" y="2860" width="2450" height="1379" preserveAspectRatio="none" opacity=".24" />
         <path d={staticPath} fill={`url(#${pattern}-shade)`} />
         <path d={staticPath} fill={`url(#${pattern}-sheen)`} />
       </g>}

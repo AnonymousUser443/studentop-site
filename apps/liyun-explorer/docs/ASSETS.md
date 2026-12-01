@@ -24,7 +24,7 @@
 
 宣纸设色版由 `node scripts/prepare-map-art.mjs`（需要 ImageMagick）从原标定 PNG 逐像素生成：北湖与河道用青玉色，植被用松石绿，路面采用暖象牙色，建筑保留石色和原描边。在同一像素位置着色，保持原画幅；从画布四边识别连通的空白纸色，仅处理外缘羽化，校内道路、建筑、定位和图钉坐标均沿用原图。`--check` 校验输出尺寸与最终 Alpha。纸纹和边缘均已烘进 WebP，无需运行时迷雾或实时模糊。
 
-未解锁区域使用 `xuan-watermarked.webp`：`node scripts/prepare-watermarked-paper.mjs` 把现有宣纸纤维、浅色套方纹、祥云线稿和来自本地《霜降雅集》信笺页的校徽小印烘成一张平铺纹理。遮盖与短时揭纸演出使用同一套纹样及地图坐标；纸沿软化只用于绘制，不改分区多边形、判定或标记。纸面另叠一层彩绘：直接使用 `activity/ginkgo-bough.webp` 银杏枝与 `art/mountain-right.webp` 山川原图，按纸面路径裁切后铺在纸纹之上，让宣纸带画意。
+未解锁区域使用 `xuan-watermarked.webp`：`node scripts/prepare-watermarked-paper.mjs` 把现有宣纸纤维、浅色套方纹、祥云线稿和来自本地《霜降雅集》信笺页的校徽小印烘成一张平铺纹理。遮盖与短时揭纸演出使用同一套纹样及地图坐标；纸沿软化只用于绘制，不改分区多边形、判定或标记。纸面另叠 `regions/xuan-leaves.webp`：`python scripts/make-leaf-tile.py` 从 `activity/ginkgo-bough.webp` 中裁出真实银杏叶片，拼成 1600² 无缝散落平铺图，铺满整张纸；同一图案再用 220px 描边沿纸边走一圈，叶片稍微满出纸边以盖住边界。纸面下部另铺 `art/mountain-right.webp` 山川原图（24% 不透明度）作远景。
 
 构建后可用 `node scripts/browser-location-qa.mjs --map-only` 检查玩家端解码、标定原图回退和模拟 GPS 对齐。该检查需要 Playwright 和 Edge，不代表现场测量。
 
