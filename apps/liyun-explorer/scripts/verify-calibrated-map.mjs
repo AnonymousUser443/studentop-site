@@ -11,8 +11,8 @@ const expected = {
   'src/location/vendor/model-transform.mjs':'b9e950c4aced553109ae85af8e0e4a3df500ef050219328262d9507e63eb3be6',
   'src/location/data/map.json':'2998857bea6918e6b4bc8ca6a54f7c58f9be22012fa3e5e576962e9ae5014907',
   'src/location/data/selected_model.json':'b9daad2e079047fa0601b462b5516ab187bc3505ac86733ee953267160abc465',
-  'public/assets/maps/calibrated/campus_no_labels.webp':'bc5f8dd0c07b6a296152cade00a11d9c32055ea01a06a837a559ab0d8a37c474',
-  'public/assets/maps/calibrated/campus_no_labels.png':'ed9fae1e1ef6fea0d0998abf7a2d586d1a15bd3058411c06cd1b9268be5e447f',
+  'public/assets/maps/calibrated/campus_no_labels.webp':'0ba2b938ffce11c4983a92735fbb1135801dfab7d9daf3e9e42b34e3d1575bf7',
+  'public/assets/maps/calibrated/campus_no_labels.png':'216058925ce4b4ece449da3a4d1356bc5057ee38b5f70760f1bb4f8939af3487',
 };
 for (const [path, hash] of Object.entries(expected)) assert.equal(sha(path), hash, `Calibrated source changed: ${path}`);
 const metadata = JSON.parse(read('src/location/data/map.json'));

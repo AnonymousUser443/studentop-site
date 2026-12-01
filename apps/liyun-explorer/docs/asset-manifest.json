@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-14T19:02:53.081Z",
+  "generatedAt": "2026-12-01T11:17:32.000Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 28942574,
+  "totalBytes": 28777704,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -169,13 +169,13 @@
     },
     {
       "path": "public/assets/maps/calibrated/campus_no_labels.png",
-      "bytes": 1973144,
-      "sha256": "ed9fae1e1ef6fea0d0998abf7a2d586d1a15bd3058411c06cd1b9268be5e447f"
+      "bytes": 1936926,
+      "sha256": "216058925ce4b4ece449da3a4d1356bc5057ee38b5f70760f1bb4f8939af3487"
     },
     {
       "path": "public/assets/maps/calibrated/campus_no_labels.webp",
-      "bytes": 1070594,
-      "sha256": "bc5f8dd0c07b6a296152cade00a11d9c32055ea01a06a837a559ab0d8a37c474"
+      "bytes": 1033528,
+      "sha256": "0ba2b938ffce11c4983a92735fbb1135801dfab7d9daf3e9e42b34e3d1575bf7"
     },
     {
       "path": "public/assets/maps/campus-enhanced-mobile.webp",
@@ -189,18 +189,18 @@
     },
     {
       "path": "public/assets/maps/campus-xuan.webp",
-      "bytes": 310314,
-      "sha256": "e99ed3be3138c33646fda62931bf80e9e6222db5cb8808a13d9f5cef7d747f82"
+      "bytes": 292012,
+      "sha256": "5228df788b8afaf868af4c27318260fd5d29bb127eba4b2164c15af43ed5d15d"
     },
     {
       "path": "public/assets/maps/campus.png",
-      "bytes": 1973144,
-      "sha256": "ed9fae1e1ef6fea0d0998abf7a2d586d1a15bd3058411c06cd1b9268be5e447f"
+      "bytes": 1936926,
+      "sha256": "216058925ce4b4ece449da3a4d1356bc5057ee38b5f70760f1bb4f8939af3487"
     },
     {
       "path": "public/assets/maps/campus.webp",
-      "bytes": 1070594,
-      "sha256": "bc5f8dd0c07b6a296152cade00a11d9c32055ea01a06a837a559ab0d8a37c474"
+      "bytes": 1033528,
+      "sha256": "0ba2b938ffce11c4983a92735fbb1135801dfab7d9daf3e9e42b34e3d1575bf7"
     },
     {
       "path": "public/assets/maps/metadata.json",

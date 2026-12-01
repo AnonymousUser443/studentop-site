@@ -23340,55 +23340,6 @@
         <path d="M306.32101 939.76606 C306.32101 938.26606 308.52101 938.26606 308.52101 939.76606" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="court-free-throw-arc" />
         <path d="M306.76101 943.06606 L308.08101 943.06606" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="court-basket-mark" />
       </g>
-      <g id="pdf-p1-path-04691" mask="url(#visible-pdf-p1-path-04691)" data-feature-id="pdf-p1-path-04691" data-category="plaza" data-geometry-sha256="31dd328481d6f238a0678d5f3044a7fc151459a65fbc8816e2a3bb94c3a412b8" data-confidence="0.83">
-        <path d="M925.12927 841.38562 L925.12927 930.16461 L825.68225 930.16461 C819.6543 930.16461 814.76727 925.27759 814.76727 919.24963 L814.76727 852.3006 C814.76727 846.27264 819.6543 841.38562 825.68225 841.38562 L925.12927 841.38562 Z" fill-rule="nonzero" data-source-geometry="true" fill="#D7CEB2" stroke="#A8AB8C" stroke-width="0.12" />
-      </g>
-      <g id="pdf-p1-path-04698" mask="url(#visible-pdf-p1-path-04698)" data-feature-id="pdf-p1-path-04698" data-category="plaza" data-geometry-sha256="e362643fc22549d365f7398cd9ff6188d67e2f957ae1f26b3631a62ea13352c7" data-confidence="0.97">
-        <path d="M869.21899 919.65002 L872.39899 919.65002 L872.39899 870.98303 L869.21899 870.98303 Z" fill-rule="nonzero" data-source-geometry="true" fill="#B6AF90" stroke="#A8AB8C" stroke-width="0.12" />
-        <path d="M870.61899 871.68303 V918.95002" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-sprint-lane" />
-        <path d="M871.46899 871.68303 V918.95002" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-sprint-lane" />
-      </g>
-      <g id="pdf-p1-path-04699" mask="url(#visible-pdf-p1-path-04699)" data-feature-id="pdf-p1-path-04699" data-category="plaza" data-geometry-sha256="dc3093137dce4069988d1cd544c6d6c0656f6aa618ed03ece9731cdc6e133e89" data-confidence="0.97">
-        <path d="M869.21869 881.3396 L869.21869 909.23657 C869.21869 917.4646 875.88867 924.13562 884.11768 924.13562 C892.3457 924.13562 899.01569 917.4646 899.01569 909.23657 L899.01569 881.3396 C899.01569 873.11157 892.3457 866.44061 884.11768 866.44061 C875.88867 866.44061 869.21869 873.11157 869.21869 881.3396 Z" fill-rule="nonzero" data-source-geometry="true" fill="#B6AF90" stroke="#A8AB8C" stroke-width="0.12" />
-        <rect x="870.61869" y="867.84061" width="26.997" height="54.89501" rx="13.4985" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-lane" />
-        <rect x="871.36869" y="868.59061" width="25.497" height="53.39501" rx="12.7485" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-lane" />
-        <rect x="872.11869" y="869.34061" width="23.997" height="51.89501" rx="11.9985" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-lane" />
-        <rect x="872.86869" y="870.09061" width="22.497" height="50.39501" rx="11.2485" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-lane" />
-        <rect x="873.61869" y="870.84061" width="20.997" height="48.89501" rx="10.4985" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-lane" />
-        <rect x="874.36869" y="871.59061" width="19.497" height="47.39501" rx="9.7485" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-lane" />
-      </g>
-      <g id="pdf-p1-path-04705" mask="url(#visible-pdf-p1-path-04705)" data-feature-id="pdf-p1-path-04705" data-category="plaza" data-geometry-sha256="67e2e6b573ad113362a92a0da5f035743b95d276eb9b3e01b63f3a999dbf558b" data-confidence="0.97" data-detail-authority="schematic_football_ground_markings">
-        <path d="M895.81848 909.87952 L895.81848 880.69653 C895.75848 879.5755 895.54047 878.4845 895.17749 877.44751 L873.0575 877.44751 C872.7655 878.2785 872.56848 879.14453 872.47046 880.03351 L872.47046 910.54352 C872.5705 911.4505 872.7735 912.33551 873.07648 913.18353 L895.15851 913.18353 C895.53351 912.13049 895.75751 911.02051 895.81848 909.87952 Z" fill-rule="nonzero" data-source-geometry="true" fill="#7C8846" stroke="#A8AB8C" stroke-width="0.12" />
-        <rect x="873.17046" y="878.14751" width="21.94802" height="34.33602" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="football-boundary" />
-        <path d="M873.17046 895.31552 L895.11848 895.31552" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="football-centerline" />
-        <circle cx="884.14447" cy="895.31552" r="2.63376" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="football-center-circle" />
-        <rect x="877.99902" y="878.14751" width="12.29089" height="6.18048" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="football-penalty-area" />
-        <rect x="881.07175" y="878.14751" width="6.14545" height="2.40352" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="football-goal-area" />
-        <rect x="877.99902" y="906.30305" width="12.29089" height="6.18048" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="football-penalty-area" />
-        <rect x="881.07175" y="910.08001" width="6.14545" height="2.40352" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="football-goal-area" />
-      </g>
-      <g id="pdf-p1-path-04719" mask="url(#visible-pdf-p1-path-04719)" data-feature-id="pdf-p1-path-04719" data-category="plaza" data-geometry-sha256="50b9ec09b7b473b37dd972473fd5906cf18f3b67c234371e8216df2617af296b" data-confidence="0.97">
-        <path d="M872.39819 881.3396 L872.39819 870.98358 L869.2182 870.98358 L869.2182 881.3396 Z" fill-rule="nonzero" data-source-geometry="true" fill="#B6AF90" stroke="#A8AB8C" stroke-width="0.12" />
-        <path d="M870.6182 871.68358 V880.6396" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-sprint-lane" />
-        <path d="M871.4682 871.68358 V880.6396" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-sprint-lane" />
-      </g>
-      <g id="pdf-p1-path-04725" mask="url(#visible-pdf-p1-path-04725)" data-feature-id="pdf-p1-path-04725" data-category="plaza" data-geometry-sha256="ef21205e7c847cce1813ab89c6887bc708590d9d79dd79e233634156bbce997e" data-confidence="0.97">
-        <path d="M872.39819 909.2937 L872.39819 919.64972 L869.2182 919.64972 L869.2182 909.2937 Z" fill-rule="nonzero" data-source-geometry="true" fill="#B6AF90" stroke="#A8AB8C" stroke-width="0.12" />
-        <path d="M870.6182 909.9937 V918.94972" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-sprint-lane" />
-        <path d="M871.4682 909.9937 V918.94972" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="track-sprint-lane" />
-      </g>
-      <g id="pdf-p1-path-04733" mask="url(#visible-pdf-p1-path-04733)" data-feature-id="pdf-p1-path-04733" data-category="plaza" data-geometry-sha256="a93d217a9920c63c34f5e7f028fcaba81f7c313aa9a73d60c294ca768d8380e9" data-confidence="0.83">
-        <path d="M840.61401 852.56903 L852.42401 852.56903 L852.42401 855.83502 L840.61401 855.83502 Z" fill-rule="nonzero" data-source-geometry="true" fill="#D7CEB2" stroke="#A8AB8C" stroke-width="0.12" />
-      </g>
-      <g id="pdf-p1-path-04735" mask="url(#visible-pdf-p1-path-04735)" data-feature-id="pdf-p1-path-04735" data-category="plaza" data-geometry-sha256="0ad2e27d9e5b05d9c68917086bec25c2e237a6d473e91ff08abce0cf52dc1231" data-confidence="0.83">
-        <path d="M833.12201 914.82007 L848.64203 914.82007 L848.64203 918.08606 L833.12201 918.08606 Z" fill-rule="nonzero" data-source-geometry="true" fill="#D7CEB2" stroke="#A8AB8C" stroke-width="0.12" />
-      </g>
-      <g id="pdf-p1-path-04740" mask="url(#visible-pdf-p1-path-04740)" data-feature-id="pdf-p1-path-04740" data-category="plaza" data-geometry-sha256="90a4a7f6d1ac87e492be91a1bbdafd0d565df65df1fe1d06a25531f8fa97e964" data-confidence="0.83">
-        <path d="M815.35199 887.21002 L818.29901 887.21002 L818.29901 895.16003 L815.35199 895.16003 Z" fill-rule="nonzero" data-source-geometry="true" fill="#D7CEB2" stroke="#A8AB8C" stroke-width="0.12" />
-      </g>
-      <g id="pdf-p1-path-04741" mask="url(#visible-pdf-p1-path-04741)" data-feature-id="pdf-p1-path-04741" data-category="plaza" data-geometry-sha256="6a414209f3d8fbc7afcb436b9a77206360928b8db3a2a61705e78fbb024a8e02" data-confidence="0.83">
-        <path d="M855.125 927.91406 L859.77802 927.91406 L859.77802 929.75806 L855.125 929.75806 Z" fill-rule="nonzero" data-source-geometry="true" fill="#D7CEB2" stroke="#A8AB8C" stroke-width="0.12" />
-      </g>
       <g id="pdf-p1-path-05440" mask="url(#visible-pdf-p1-path-05440)" data-feature-id="pdf-p1-path-05440" data-category="plaza" data-geometry-sha256="ff89e564170b7bb86a986310150662a30485b98b89a1c1f90be5e00f50912e83" data-confidence="0.97" data-detail-authority="schematic_basketball_ground_markings">
         <path d="M256.06699 933.99103 L245.48999 933.99103 C242.46298 933.99103 240.00899 931.53705 240.00899 928.50903 L240.00899 911.97003 C240.00899 908.94305 242.46298 906.48901 245.48999 906.48901 L256.06699 906.48901 C259.09399 906.48901 261.54898 908.94305 261.54898 911.97003 L261.54898 928.50903 C261.54898 931.53705 259.09399 933.99103 256.06699 933.99103 Z" fill-rule="nonzero" data-source-geometry="true" fill="#BCC3A7" stroke="#A8AB8C" stroke-width="0.12" />
         <rect x="240.72899" y="907.30901" width="20.09999" height="25.86201" fill="none" stroke="#E8E8CE" stroke-width="0.19" stroke-opacity="0.74" data-plan-role="court-boundary" />
@@ -23622,21 +23573,6 @@
       </g>
       <g id="pdf-p1-path-03723-constructed-outline" mask="url(#visible-pdf-p1-path-03723)" data-feature-id="pdf-p1-path-03723" data-category="plaza" data-geometry-sha256="890d6a61c44d3c6b624e47770e03e0e987b73185a18efcabd206b1f4bda3b7e5" data-confidence="0.97" data-facility-role="court" data-outline-role="flat_constructed_surface_boundary" data-visible-outline-width="0.18" data-shadow="none">
         <path d="M302.63 925.99707 L312.21201 925.99707 L312.21201 944.33606 L302.63 944.33606 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="0.36" stroke-linejoin="round" stroke-linecap="round" data-plan-role="court-separation-boundary" />
-      </g>
-      <g id="pdf-p1-path-04698-campus-constructed-outline" mask="url(#visible-pdf-p1-path-04698)" data-feature-id="pdf-p1-path-04698" data-category="plaza" data-geometry-sha256="e362643fc22549d365f7398cd9ff6188d67e2f957ae1f26b3631a62ea13352c7" data-confidence="0.97" data-facility-role="track_strip" data-shadow="none" data-visible-outline-width="0.28">
-        <path d="M869.21899 919.65002 L872.39899 919.65002 L872.39899 870.98303 L869.21899 870.98303 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="0.56" stroke-linejoin="round" data-plan-role="constructed-surface-separation" />
-      </g>
-      <g id="pdf-p1-path-04699-campus-constructed-outline" mask="url(#visible-pdf-p1-path-04699)" data-feature-id="pdf-p1-path-04699" data-category="plaza" data-geometry-sha256="dc3093137dce4069988d1cd544c6d6c0656f6aa618ed03ece9731cdc6e133e89" data-confidence="0.97" data-facility-role="running_track" data-shadow="none" data-visible-outline-width="0.28">
-        <path d="M869.21869 881.3396 L869.21869 909.23657 C869.21869 917.4646 875.88867 924.13562 884.11768 924.13562 C892.3457 924.13562 899.01569 917.4646 899.01569 909.23657 L899.01569 881.3396 C899.01569 873.11157 892.3457 866.44061 884.11768 866.44061 C875.88867 866.44061 869.21869 873.11157 869.21869 881.3396 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="0.56" stroke-linejoin="round" data-plan-role="constructed-surface-separation" />
-      </g>
-      <g id="pdf-p1-path-04705-campus-constructed-outline" mask="url(#visible-pdf-p1-path-04705)" data-feature-id="pdf-p1-path-04705" data-category="plaza" data-geometry-sha256="67e2e6b573ad113362a92a0da5f035743b95d276eb9b3e01b63f3a999dbf558b" data-confidence="0.97" data-facility-role="football" data-shadow="none" data-visible-outline-width="0.18">
-        <path d="M895.81848 909.87952 L895.81848 880.69653 C895.75848 879.5755 895.54047 878.4845 895.17749 877.44751 L873.0575 877.44751 C872.7655 878.2785 872.56848 879.14453 872.47046 880.03351 L872.47046 910.54352 C872.5705 911.4505 872.7735 912.33551 873.07648 913.18353 L895.15851 913.18353 C895.53351 912.13049 895.75751 911.02051 895.81848 909.87952 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="0.36" stroke-linejoin="round" data-plan-role="constructed-surface-separation" />
-      </g>
-      <g id="pdf-p1-path-04719-campus-constructed-outline" mask="url(#visible-pdf-p1-path-04719)" data-feature-id="pdf-p1-path-04719" data-category="plaza" data-geometry-sha256="50b9ec09b7b473b37dd972473fd5906cf18f3b67c234371e8216df2617af296b" data-confidence="0.97" data-facility-role="track_strip" data-shadow="none" data-visible-outline-width="0.28">
-        <path d="M872.39819 881.3396 L872.39819 870.98358 L869.2182 870.98358 L869.2182 881.3396 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="0.56" stroke-linejoin="round" data-plan-role="constructed-surface-separation" />
-      </g>
-      <g id="pdf-p1-path-04725-campus-constructed-outline" mask="url(#visible-pdf-p1-path-04725)" data-feature-id="pdf-p1-path-04725" data-category="plaza" data-geometry-sha256="ef21205e7c847cce1813ab89c6887bc708590d9d79dd79e233634156bbce997e" data-confidence="0.97" data-facility-role="track_strip" data-shadow="none" data-visible-outline-width="0.28">
-        <path d="M872.39819 909.2937 L872.39819 919.64972 L869.2182 919.64972 L869.2182 909.2937 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="0.56" stroke-linejoin="round" data-plan-role="constructed-surface-separation" />
       </g>
       <g id="pdf-p1-path-05440-constructed-outline" mask="url(#visible-pdf-p1-path-05440)" data-feature-id="pdf-p1-path-05440" data-category="plaza" data-geometry-sha256="ff89e564170b7bb86a986310150662a30485b98b89a1c1f90be5e00f50912e83" data-confidence="0.97" data-facility-role="court" data-outline-role="flat_constructed_surface_boundary" data-visible-outline-width="0.18" data-shadow="none">
         <path d="M256.06699 933.99103 L245.48999 933.99103 C242.46298 933.99103 240.00899 931.53705 240.00899 928.50903 L240.00899 911.97003 C240.00899 908.94305 242.46298 906.48901 245.48999 906.48901 L256.06699 906.48901 C259.09399 906.48901 261.54898 908.94305 261.54898 911.97003 L261.54898 928.50903 C261.54898 931.53705 259.09399 933.99103 256.06699 933.99103 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="0.36" stroke-linejoin="round" stroke-linecap="round" data-plan-role="court-separation-boundary" />
@@ -25165,30 +25101,6 @@
       <g id="pdf-p1-path-03367" mask="url(#visible-pdf-p1-path-03367)" data-feature-id="pdf-p1-path-03367" data-category="building" data-geometry-sha256="47efd889aa846c76d9e2e558f16d8fc77ca7f1e4adf97502b560a0567382b249" data-confidence="0.81">
         <path d="M599.10468 769.16803 L730.17969 769.16803 L730.17969 826.29004 L708.58966 826.29004 L708.58966 799.49902 L598.86365 799.49902 L599.10468 769.16803 Z" fill-rule="nonzero" data-source-geometry="true" fill="#BCC7BD" />
       </g>
-      <g id="pdf-p1-path-04696-exterior-outline" mask="url(#roof-separation-pdf-p1-path-04696)" data-feature-id="pdf-p1-path-04696" data-outline-role="uniform_exterior_plan_boundary" data-shadow="none" data-outline-width="0.7">
-        <path d="M864.46301 904.72992 L834.26099 904.72992 L834.26099 899.67493 L832.586 899.68994 L832.586 871.22394 L834.26099 871.20593 L834.26099 865.62891 L864.46301 865.62891 L864.46301 904.72992 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="1.4" stroke-linejoin="round" data-plan-role="building-exterior-outline" />
-      </g>
-      <g id="pdf-p1-path-04696" mask="url(#visible-pdf-p1-path-04696)" data-feature-id="pdf-p1-path-04696" data-category="building" data-geometry-sha256="d2ef24558b47000d8ddefc60e3c3a907dabd75e82251f715076f2ad08be524de" data-confidence="0.81">
-        <path d="M864.46301 904.72992 L834.26099 904.72992 L834.26099 899.67493 L832.586 899.68994 L832.586 871.22394 L834.26099 871.20593 L834.26099 865.62891 L864.46301 865.62891 L864.46301 904.72992 Z" fill-rule="nonzero" data-source-geometry="true" fill="#BCC7BD" />
-      </g>
-      <g id="pdf-p1-path-04697-exterior-outline" mask="url(#roof-separation-pdf-p1-path-04697)" data-feature-id="pdf-p1-path-04697" data-outline-role="uniform_exterior_plan_boundary" data-shadow="none" data-outline-width="0.7">
-        <path d="M869.51703 851.31702 L896.65503 851.31702 L896.65503 862.19702 L869.51703 862.19702 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="1.4" stroke-linejoin="round" data-plan-role="building-exterior-outline" />
-      </g>
-      <g id="pdf-p1-path-04697" mask="url(#visible-pdf-p1-path-04697)" data-feature-id="pdf-p1-path-04697" data-category="building" data-geometry-sha256="0c37d1bdc63a11292b6d7541b4a22c508af2f956d24aa8f143ebafd8ca3c0579" data-confidence="0.81">
-        <path d="M869.51703 851.31702 L896.65503 851.31702 L896.65503 862.19702 L869.51703 862.19702 Z" fill-rule="nonzero" data-source-geometry="true" fill="#D3CCB5" />
-      </g>
-      <g id="pdf-p1-path-04732-exterior-outline" mask="url(#roof-separation-pdf-p1-path-04732)" data-feature-id="pdf-p1-path-04732" data-outline-role="uniform_exterior_plan_boundary" data-shadow="none" data-outline-width="0.7">
-        <path d="M864.46289 852.56934 L864.46289 845.91034 L838.45691 845.91034 L834.6889 845.91034 L834.6889 852.56934 L838.45691 852.56934 L838.45691 855.83533 L829.0899 855.83533 L829.0899 862.19733 L864.46289 862.19733 L864.46289 855.83533 L862.29987 855.83533 L862.29987 852.56934 L864.46289 852.56934 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="1.4" stroke-linejoin="round" data-plan-role="building-exterior-outline" />
-      </g>
-      <g id="pdf-p1-path-04732" mask="url(#visible-pdf-p1-path-04732)" data-feature-id="pdf-p1-path-04732" data-category="building" data-geometry-sha256="20a48cd697e2e7ba92f45db8ba70854c3f99f2e31bacff93a566796dc9932741" data-confidence="0.81">
-        <path d="M864.46289 852.56934 L864.46289 845.91034 L838.45691 845.91034 L834.6889 845.91034 L834.6889 852.56934 L838.45691 852.56934 L838.45691 855.83533 L829.0899 855.83533 L829.0899 862.19733 L864.46289 862.19733 L864.46289 855.83533 L862.29987 855.83533 L862.29987 852.56934 L864.46289 852.56934 Z" fill-rule="nonzero" data-source-geometry="true" fill="#BCC7BD" />
-      </g>
-      <g id="pdf-p1-path-04734-exterior-outline" mask="url(#roof-separation-pdf-p1-path-04734)" data-feature-id="pdf-p1-path-04734" data-outline-role="uniform_exterior_plan_boundary" data-shadow="none" data-outline-width="0.7">
-        <path d="M864.46289 914.82007 L864.46289 908.16107 L830.2879 908.16107 L825.33588 908.16107 L825.33588 914.82007 L830.2879 914.82007 L830.2879 918.08606 L817.97888 918.08606 L817.97888 924.44806 L864.46289 924.44806 L864.46289 918.08606 L861.61987 918.08606 L861.61987 914.82007 L864.46289 914.82007 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="1.4" stroke-linejoin="round" data-plan-role="building-exterior-outline" />
-      </g>
-      <g id="pdf-p1-path-04734" mask="url(#visible-pdf-p1-path-04734)" data-feature-id="pdf-p1-path-04734" data-category="building" data-geometry-sha256="2816181f0f6ab76e3ab8e1870075cae0abb7209dd9566569a53631888199f56a" data-confidence="0.81">
-        <path d="M864.46289 914.82007 L864.46289 908.16107 L830.2879 908.16107 L825.33588 908.16107 L825.33588 914.82007 L830.2879 914.82007 L830.2879 918.08606 L817.97888 918.08606 L817.97888 924.44806 L864.46289 924.44806 L864.46289 918.08606 L861.61987 918.08606 L861.61987 914.82007 L864.46289 914.82007 Z" fill-rule="nonzero" data-source-geometry="true" fill="#C7C9B9" />
-      </g>
       <g id="pdf-p1-path-05978-exterior-outline" mask="url(#roof-separation-pdf-p1-path-05978)" data-feature-id="pdf-p1-path-05978" data-outline-role="uniform_exterior_plan_boundary" data-shadow="none" data-outline-width="0.7">
         <path d="M616.13928 539.7326 L673.89728 538.86761 L673.89728 542.21362 L737.62128 542.21362 L737.62128 588.56561 L616.13928 588.56561 L616.13928 539.7326 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#583F22" stroke-width="1.4" stroke-linejoin="round" data-plan-role="building-exterior-outline" />
       </g>
@@ -26307,54 +26219,6 @@
         <rect x="718.28365" y="810.26803" width="4.312" height="3.2" fill="#ECEDD9" stroke="#7D8970" stroke-width="0.23" data-plan-role="roof-service-core" />
         <path d="M718.68365 811.86803 L722.19565 811.86803" fill="none" stroke="#7D8970" stroke-width="0.15" stroke-opacity="0.72" data-plan-role="service-core-partition" />
       </g>
-      <g id="pdf-p1-path-04696-campus-roof-plan" mask="url(#visible-pdf-p1-path-04696)" data-feature-id="pdf-p1-path-04696" data-category="building" data-geometry-sha256="d2ef24558b47000d8ddefc60e3c3a907dabd75e82251f715076f2ad08be524de" data-confidence="0.81" data-detail-authority="schematic_top_view_not_surveyed" opacity="0.9" data-fitted-wings="1">
-        <path d="M864.46301 904.72992 L834.26099 904.72992 L834.26099 899.67493 L832.586 899.68994 L832.586 871.22394 L834.26099 871.20593 L834.26099 865.62891 L864.46301 865.62891 L864.46301 904.72992 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#7D8970" stroke-width="1.7" stroke-opacity="0.42" data-plan-role="parapet-inner-contour" />
-        <rect x="835.386" y="867.02891" width="28" height="36.4" fill="#D9D9C3" fill-opacity="0.52" stroke="#7D8970" stroke-width="0.18" stroke-opacity="0.6" data-plan-role="roof-plane-partitions" />
-        <path d="M849.386 867.52891 L849.386 902.92891" fill="none" stroke="#7D8970" stroke-width="0.36" stroke-opacity="0.72" data-plan-role="roof-axis" />
-        <path d="M835.986 873.02891 L862.786 873.02891" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M835.986 880.02891 L862.786 880.02891" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M835.986 887.02891 L862.786 887.02891" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M835.986 894.02891 L862.786 894.02891" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M835.986 901.02891 L862.786 901.02891" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <rect x="848.566" y="883.62891" width="5" height="3.2" fill="#ECEDD9" stroke="#7D8970" stroke-width="0.23" data-plan-role="roof-service-core" />
-        <path d="M848.966 885.22891 L853.166 885.22891" fill="none" stroke="#7D8970" stroke-width="0.15" stroke-opacity="0.72" data-plan-role="service-core-partition" />
-      </g>
-      <g id="pdf-p1-path-04697-campus-roof-plan" mask="url(#visible-pdf-p1-path-04697)" data-feature-id="pdf-p1-path-04697" data-category="building" data-geometry-sha256="0c37d1bdc63a11292b6d7541b4a22c508af2f956d24aa8f143ebafd8ca3c0579" data-confidence="0.81" data-detail-authority="schematic_top_view_not_surveyed" opacity="0.9" data-fitted-wings="1">
-        <path d="M869.51703 851.31702 L896.65503 851.31702 L896.65503 862.19702 L869.51703 862.19702 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#7D8970" stroke-width="1.7" stroke-opacity="0.42" data-plan-role="parapet-inner-contour" />
-        <rect x="870.91703" y="852.71702" width="24.5" height="8.4" fill="#D9D9C3" fill-opacity="0.52" stroke="#7D8970" stroke-width="0.18" stroke-opacity="0.6" data-plan-role="roof-plane-partitions" />
-        <path d="M871.41703 856.91702 L894.91703 856.91702" fill="none" stroke="#7D8970" stroke-width="0.36" stroke-opacity="0.72" data-plan-role="roof-axis" />
-        <path d="M876.91703 853.31702 L876.91703 860.51702" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M883.91703 853.31702 L883.91703 860.51702" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M890.91703 853.31702 L890.91703 860.51702" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <rect x="882.13703" y="855.86702" width="5" height="2.1" fill="#ECEDD9" stroke="#7D8970" stroke-width="0.23" data-plan-role="roof-service-core" />
-        <path d="M882.53703 856.91702 L886.73703 856.91702" fill="none" stroke="#7D8970" stroke-width="0.15" stroke-opacity="0.72" data-plan-role="service-core-partition" />
-      </g>
-      <g id="pdf-p1-path-04732-campus-roof-plan" mask="url(#visible-pdf-p1-path-04732)" data-feature-id="pdf-p1-path-04732" data-category="building" data-geometry-sha256="20a48cd697e2e7ba92f45db8ba70854c3f99f2e31bacff93a566796dc9932741" data-confidence="0.81" data-detail-authority="schematic_top_view_not_surveyed" opacity="0.9" data-fitted-wings="2">
-        <path d="M864.46289 852.56934 L864.46289 845.91034 L838.45691 845.91034 L834.6889 845.91034 L834.6889 852.56934 L838.45691 852.56934 L838.45691 855.83533 L829.0899 855.83533 L829.0899 862.19733 L864.46289 862.19733 L864.46289 855.83533 L862.29987 855.83533 L862.29987 852.56934 L864.46289 852.56934 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#7D8970" stroke-width="1.7" stroke-opacity="0.42" data-plan-role="parapet-inner-contour" />
-        <rect x="839.5899" y="847.31034" width="21.7" height="14" fill="#D9D9C3" fill-opacity="0.52" stroke="#7D8970" stroke-width="0.18" stroke-opacity="0.6" data-plan-role="roof-plane-partitions" />
-        <path d="M840.0899 854.31034 L860.7899 854.31034" fill="none" stroke="#7D8970" stroke-width="0.36" stroke-opacity="0.72" data-plan-role="roof-axis" />
-        <path d="M845.5899 847.91034 L845.5899 860.71034" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M852.5899 847.91034 L852.5899 860.71034" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <rect x="849.3549" y="852.71034" width="4.774" height="3.2" fill="#ECEDD9" stroke="#7D8970" stroke-width="0.23" data-plan-role="roof-service-core" />
-        <path d="M849.7549 854.31034 L853.7289 854.31034" fill="none" stroke="#7D8970" stroke-width="0.15" stroke-opacity="0.72" data-plan-role="service-core-partition" />
-        <rect x="830.4899" y="857.11034" width="9.1" height="4.2" fill="#BCC7BD" fill-opacity="0.52" stroke="#7D8970" stroke-width="0.18" stroke-opacity="0.6" data-plan-role="roof-plane-partitions" />
-        <path d="M830.9899 859.21034 L839.0899 859.21034" fill="none" stroke="#7D8970" stroke-width="0.36" stroke-opacity="0.72" data-plan-role="roof-axis" />
-        <path d="M836.4899 857.71034 L836.4899 860.71034" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-      </g>
-      <g id="pdf-p1-path-04734-campus-roof-plan" mask="url(#visible-pdf-p1-path-04734)" data-feature-id="pdf-p1-path-04734" data-category="building" data-geometry-sha256="2816181f0f6ab76e3ab8e1870075cae0abb7209dd9566569a53631888199f56a" data-confidence="0.81" data-detail-authority="schematic_top_view_not_surveyed" opacity="0.9" data-fitted-wings="2">
-        <path d="M864.46289 914.82007 L864.46289 908.16107 L830.2879 908.16107 L825.33588 908.16107 L825.33588 914.82007 L830.2879 914.82007 L830.2879 918.08606 L817.97888 918.08606 L817.97888 924.44806 L864.46289 924.44806 L864.46289 918.08606 L861.61987 918.08606 L861.61987 914.82007 L864.46289 914.82007 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#7D8970" stroke-width="1.7" stroke-opacity="0.42" data-plan-role="parapet-inner-contour" />
-        <rect x="831.27888" y="909.56107" width="29.4" height="14" fill="#D9D9C3" fill-opacity="0.52" stroke="#7D8970" stroke-width="0.18" stroke-opacity="0.6" data-plan-role="roof-plane-partitions" />
-        <path d="M831.77888 916.56107 L860.17888 916.56107" fill="none" stroke="#7D8970" stroke-width="0.36" stroke-opacity="0.72" data-plan-role="roof-axis" />
-        <path d="M837.27888 910.16107 L837.27888 922.96107" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M844.27888 910.16107 L844.27888 922.96107" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M851.27888 910.16107 L851.27888 922.96107" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <path d="M858.27888 910.16107 L858.27888 922.96107" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-        <rect x="845.24288" y="914.96107" width="5" height="3.2" fill="#ECEDD9" stroke="#7D8970" stroke-width="0.23" data-plan-role="roof-service-core" />
-        <path d="M845.64288 916.56107 L849.84288 916.56107" fill="none" stroke="#7D8970" stroke-width="0.15" stroke-opacity="0.72" data-plan-role="service-core-partition" />
-        <rect x="819.37888" y="919.36107" width="11.9" height="4.2" fill="#BCC7BD" fill-opacity="0.52" stroke="#7D8970" stroke-width="0.18" stroke-opacity="0.6" data-plan-role="roof-plane-partitions" />
-        <path d="M819.87888 921.46107 L830.77888 921.46107" fill="none" stroke="#7D8970" stroke-width="0.36" stroke-opacity="0.72" data-plan-role="roof-axis" />
-        <path d="M825.37888 919.96107 L825.37888 922.96107" fill="none" stroke="#7D8970" stroke-width="0.14" stroke-opacity="0.5" data-plan-role="roof-bay" />
-      </g>
       <g id="pdf-p1-path-05978-campus-roof-plan" mask="url(#visible-pdf-p1-path-05978)" data-feature-id="pdf-p1-path-05978" data-category="building" data-geometry-sha256="7b58bccc36f8b40ef24584aa70bc806ea07beba2349adc814a1791941dd59f03" data-confidence="0.88" data-detail-authority="schematic_top_view_not_surveyed" opacity="0.9" data-fitted-wings="2">
         <path d="M616.13928 539.7326 L673.89728 538.86761 L673.89728 542.21362 L737.62128 542.21362 L737.62128 588.56561 L616.13928 588.56561 L616.13928 539.7326 Z" fill-rule="nonzero" data-source-geometry="true" fill="none" stroke="#7D8970" stroke-width="1.7" stroke-opacity="0.42" data-plan-role="parapet-inner-contour" />
         <rect x="617.53928" y="543.06761" width="119" height="44.1" fill="#D9D9C3" fill-opacity="0.52" stroke="#7D8970" stroke-width="0.18" stroke-opacity="0.6" data-plan-role="roof-plane-partitions" />
@@ -26483,7 +26347,6 @@
     <text x="527.45038" y="1078.28167" font-family="Noto Sans SC" font-size="3.4" fill="#414B40" text-anchor="middle" data-feature-id="pdf-p1-path-02638" data-label-authority="source_and_reviewed_name_patch">工训楼</text>
     <text x="527.2005" y="975.19866" font-family="Noto Sans SC" font-size="3.4" fill="#414B40" text-anchor="middle" data-feature-id="pdf-p1-path-02650" data-label-authority="source_and_reviewed_name_patch">融创楼 A</text>
     <text x="290.29448" y="686.91136" font-family="Noto Sans SC" font-size="3.4" fill="#414B40" text-anchor="middle" data-feature-id="pdf-p1-path-03089" data-label-authority="source_and_reviewed_name_patch">北区食堂</text>
-    <text x="848.52451" y="902.42992" font-family="Noto Sans SC" font-size="3.4" fill="#414B40" text-anchor="middle" data-feature-id="pdf-p1-path-04696" data-label-authority="source_and_reviewed_name_patch">附属实验学校</text>
     <text x="676.88028" y="586.26561" font-family="Noto Sans SC" font-size="4.3" fill="#414B40" text-anchor="middle" data-feature-id="pdf-p1-path-05978" data-label-authority="source_and_reviewed_name_patch">文博中心</text>
     <text x="358" y="459" font-family="Noto Sans SC" font-size="5.2" fill="#D6E4D8" text-anchor="middle" letter-spacing="0.7">北湖</text>
     <text x="615" y="285" font-family="Noto Sans SC" font-size="4.6" fill="#414B40" text-anchor="middle" letter-spacing="0.7">国防教育主题公园</text>
