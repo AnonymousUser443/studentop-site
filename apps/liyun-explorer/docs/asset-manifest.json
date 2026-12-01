@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T11:59:51.578Z",
+  "generatedAt": "2026-12-01T17:14:00.111Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 28789047,
+  "totalBytes": 29335502,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -44,8 +44,8 @@
     },
     {
       "path": "public/assets/arrival.css",
-      "bytes": 5575,
-      "sha256": "3fc43cc60577aab31121009d4f6666b718b665c1174b57101192ac60c5a7d417"
+      "bytes": 6510,
+      "sha256": "588bd7c0faf18b684a3040c123c5ff2a3c130d041f74ef1ac48bf23857b4af29"
     },
     {
       "path": "public/assets/art/mountain-right.webp",
@@ -94,8 +94,8 @@
     },
     {
       "path": "public/assets/fonts/DejaVu-LICENSE.txt",
-      "bytes": 5019,
-      "sha256": "b75490dab1ec7d4beb26272b25c8b66dd04e4b111a030071568660ce6efaf240"
+      "bytes": 4919,
+      "sha256": "32e68a20bbb06fb7b97c55146b75208fbbc5abd91a60030be2707c142f3a9d9e"
     },
     {
       "path": "public/assets/fonts/LiyunSymbols-UI.woff2",
@@ -213,6 +213,11 @@
       "sha256": "2998857bea6918e6b4bc8ca6a54f7c58f9be22012fa3e5e576962e9ae5014907"
     },
     {
+      "path": "public/assets/paintings/frost-frame-keyed.webp",
+      "bytes": 295380,
+      "sha256": "8a1f80999d4a6e39385aedc57b101bf586abdd6b4e9f333ed5dbe8e0b97a4983"
+    },
+    {
       "path": "public/assets/paintings/frost-frame.webp",
       "bytes": 194266,
       "sha256": "555143850816eed4fa95101afebcc2c3165fa1d68d71ac4facd1ac46ec5d445a"
@@ -231,6 +236,11 @@
       "path": "public/assets/paintings/waterbirds.webp",
       "bytes": 369078,
       "sha256": "6b813d1088107eedb43fafbbc6cd3e22f3ef109745c888e1f7bf476d557528bb"
+    },
+    {
+      "path": "public/assets/regions/ink-cloud-soft.webp",
+      "bytes": 250240,
+      "sha256": "cb9086539d70b923ab3b42c078a6e797de24c3e9da0fe5ef9ba9335b520a97e5"
     },
     {
       "path": "public/assets/regions/ink-cloud.webp",

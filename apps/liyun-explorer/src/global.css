@@ -11,12 +11,28 @@
 .map-layer{position:absolute;inset:0;z-index:1}
 
 /* 插画底图（墨色调）+ 奶油雾池，让地图边缘化进画里 */
-.scene-painting{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.scene-painting img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block;filter:saturate(.92) contrast(1.18) brightness(.80) sepia(.08) hue-rotate(-3deg)}
-.scene-painting::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb, var(--jade-950) 42%, transparent) 0%,color-mix(in srgb, var(--jade-950) 16%, transparent) 16%,transparent 36%),linear-gradient(0deg,color-mix(in srgb, var(--ink-900) 18%, transparent) 0%,transparent 20%)}
-.scene-painting-haze{position:absolute;inset:0;background:radial-gradient(ellipse 50% 56% at 50% 47%,color-mix(in srgb, var(--paper-map) 94.902%, transparent) 0%,color-mix(in srgb, var(--paper-map) 81.9608%, transparent) 36%,color-mix(in srgb, var(--paper-map) 54.902%, transparent) 60%,transparent 84%)}
+/* 树枝、人物、山川等画面图案压在地图上，用图案本身围出取景框 */
+.scene-art{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.scene-art img{position:absolute;left:-9%;top:-9%;width:118%;height:118%;object-fit:cover;object-position:center 42%;display:block}
 
 /* 纸底：颜色取自地图图片自身的纸边（236,230,211） */
 .scene-paper{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--paper-map)}
+/* 云流：与霜降雅集同款背景动效，缓慢横向漂移 */
+.scene-clouds{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;transform:translate3d(var(--par-x,0px),var(--par-y,0px),0)}
+.scene-clouds .cloud-layer{position:absolute;inset:-12px calc(-12px - var(--cloud-step)) -12px -12px;background:url('/assets/regions/ink-cloud-soft.webp') repeat;background-size:var(--cloud-step) auto;animation:cloud-drift var(--cloud-period) linear infinite}
+.scene-clouds .cloud-layer.far{--cloud-step:1500px;--cloud-period:240s;opacity:.13}
+.scene-clouds .cloud-layer.near{--cloud-step:2100px;--cloud-period:180s;opacity:.09}
+@keyframes cloud-drift{to{transform:translate3d(calc(-1 * var(--cloud-step)),0,0)}}
+
+/* 松冠与山影随风轻摆 */
+.border-art.pine{transform-origin:50% 100%;animation:canopy-sway 9s ease-in-out infinite alternate}
+.border-art.mountain{transform-origin:50% 100%;animation:canopy-sway 13s ease-in-out infinite alternate-reverse}
+@keyframes canopy-sway{from{transform:rotate(-.4deg)}to{transform:rotate(.5deg)}}
+
+/* 纵深：画面层随指针轻微反向位移 */
+.scene-art img{transform:translate3d(calc(var(--par-x,0px) * -.4),calc(var(--par-y,0px) * -.3),0)}
+.game-stage[data-world-paused='true'] :is(.cloud-layer,.border-art){animation-play-state:paused}
+.game-stage[data-scenery-motion='false'] :is(.cloud-layer,.border-art){animation:none}
+
 .content-preview-banner { position: fixed; z-index: 9999; top: 8px; left: 50%; transform: translateX(-50%); max-width: 85cqw; padding: 8px 14px; background: var(--jade-950); color: var(--paper-100); border: 1px solid var(--gold-500); font-size: 12px; box-shadow: var(--sh-soft); }
 .content-preview-banner a { color: var(--gold-200); margin-left: 14px; }

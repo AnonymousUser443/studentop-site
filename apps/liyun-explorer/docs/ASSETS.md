@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | `/assets/landmarks/{wencui,beihu,library,teaching,wenbo,sports,tower,park}/hero.webp` | 地标 / 区域 Cinematic 内容插图 | [生成元数据目录](../../../qa/ui-implementation-20261103/assets/) |
 | `/assets/regions/ink-cloud.webp` | 分区遮罩单层 / 叠层墨纹，不替代冻结底图 | [本轮素材证据目录](../../../qa/ui-implementation-20261103/assets/) |
+| `/assets/regions/ink-cloud-soft.webp` | 由 ink-cloud 按纸底色差抠出的透明云纹，运行时铺成云流层（`.scene-clouds`，缓慢横向漂移） | 本机生成 |
 | 菜单 / 设置视频关键帧、连续采样 | 布局比例、悬停、选中扫光与进场对照；不作为运行时截图贴图 | [reference](../../../qa/ui-implementation-20261103/menu-settings/reference/)、[说明](../../../qa/ui-implementation-20261103/menu-settings/README.md) |
 
 8 张 hero 的实际交付尺寸均为 **768×432**，水墨云纹为 **1024×1024**，9 张合计 **637,808 字节**。原生生成尺寸为 1672×941（教学楼为1672×940）及云纹1254×1254；它们和提示请求尺寸分别记录，不能混用。原生图已经目视检查，再用本地 FFmpeg 转为 WebP；`scripts/prepare-placeholder-assets.mjs` 仅重做本地转码，不调用生成服务。提示词、源图路径、实际尺寸、压缩字节和SHA-256见[assets/index.json](../../../qa/ui-implementation-20261103/assets/index.json)，运行时校验见[asset-manifest.json](asset-manifest.json)。真理之塔为虚构游戏信标，图像不声称存在对应实体建筑。
@@ -27,6 +28,8 @@
 宣纸设色版由 `node scripts/prepare-map-art.mjs`（需要 ImageMagick）从原标定 PNG 逐像素生成：北湖与河道用青玉色，植被用松石绿，路面采用暖象牙色，建筑保留石色和原描边。在同一像素位置着色，保持原画幅；从画布四边识别连通的空白纸色，仅处理外缘羽化，校内道路、建筑、定位和图钉坐标均沿用原图。`--check` 校验输出尺寸与最终 Alpha。纸纹和边缘均已烘进 WebP，无需运行时迷雾或实时模糊。
 
 未解锁区域使用 `xuan-watermarked.webp`：`node scripts/prepare-watermarked-paper.mjs` 把现有宣纸纤维、浅色套方纹、祥云线稿和来自本地《霜降雅集》信笺页的校徽小印烘成一张平铺纹理。遮盖与短时揭纸演出使用同一套纹样及地图坐标；纸沿软化只用于绘制，不改分区多边形、判定或标记。
+
+背景动效沿用《霜降雅集》的画境语言：`.scene-clouds` 两层透明云纹缓慢横向漂移（`ink-cloud-soft.webp`），`.border-art` 松冠与山影轻摆（`canopy-sway`），指针移动带动 `--par-x/--par-y` 形成轻微纵深视差；均遵守 `prefers-reduced-motion` 与游戏内「减少动态效果」设置。
 
 构建后可用 `node scripts/browser-location-qa.mjs --map-only` 检查玩家端解码、标定原图回退和模拟 GPS 对齐。该检查需要 Playwright 和 Edge，不代表现场测量。
 
@@ -119,7 +122,8 @@ pwsh -File scripts/fonts-build.ps1 -SerifSource "C:/Windows/Fonts/NotoSerifSC-VF
 | 文件或模块 | 来源与用途 |
 | --- | --- |
 | `public/assets/paintings/*.webp` | 取自本项目「霜降雅集」应用的手绘校园插画（frost.studentop.cn，1400×880），用作备选底图 |
-| `public/assets/paintings/frost-frame.webp` | 霜降雅集主界面的边框原画截取（1920×1080），作为理韵寻踪的主背景 |
+| `public/assets/paintings/frost-frame.webp` | 霜降雅集主界面的边框原画截取（1920×1080）；用于首屏入场，也是透明取景框的抠图源 |
+| `public/assets/paintings/frost-frame-keyed.webp` | 由上述原画按底色色差抠出的图案蒙版（树枝 / 人物 / 山川透明边）；作为玩家端取景框叠在地图上（`.scene-art`，z-index 5），画面图案本身围出地图边界 |
 | `src/hud/Scenery.tsx` | 程序内 SVG：地图四周的远山、雾带、湖面、坡岸、松枝、山亭与扁舟 |
 | `src/hud/Ornaments.tsx` | 程序内 SVG：品牌门景、菜单底形、罗盘、纸片云纹与边饰 |
 | `src/hud/Icon.tsx` | 程序内 SVG：书本、枫叶、图鉴、设置等 UI 图标 |

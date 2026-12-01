@@ -8,6 +8,7 @@ import LocationControls from './location/LocationControls';
 import { useExplorerController } from './app/useExplorerController';
 import type { CameraStore } from './app/cameraStore';
 import { ActivityScreen, Atmosphere, CalibrationScreen, CinematicScreen, MenuScreen, SettingsScreen } from './app/lazyPages';
+import { clientPointInPageRect } from './ui/pageViewport';
 
 function PageLoading() {
   return <div className="app-page-loading" role="status" aria-live="polite" style={{ position: 'absolute', inset: 0, zIndex: 90, display: 'grid', placeItems: 'center', background: 'var(--paper-warm, #f6ecd8)', color: 'var(--ink-primary, #273a32)' }}>正在翻开旅途手札…</div>;
@@ -33,6 +34,39 @@ export default function App() {
   const [entryDismissed, setEntryDismissed] = useState(entry.entered);
   const [paperInFlight, setPaperInFlight] = useState(false);
   const [ambientReady, setAmbientReady] = useState(false);
+  const sceneryMotion = qualitySpec.cssAmbient && !motion.reducedMotion;
+  useEffect(() => {
+    const scene = stage.current;
+    if (!scene || !sceneryMotion || worldPaused) return;
+    let frame = 0;
+    let point: PointerEvent;
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      scene.style.removeProperty('--par-x');
+      scene.style.removeProperty('--par-y');
+    };
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      point = event;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const { x, y } = clientPointInPageRect(point, scene.getBoundingClientRect());
+        const offset = (position: number, size: number, limit: number) =>
+          Math.min(1, Math.max(-1, position / size * 2 - 1)) * limit;
+        scene.style.setProperty('--par-x', offset(x, scene.clientWidth, 6).toFixed(2) + 'px');
+        scene.style.setProperty('--par-y', offset(y, scene.clientHeight, 4).toFixed(2) + 'px');
+      });
+    };
+    scene.addEventListener('pointermove', onMove, { passive: true });
+    scene.addEventListener('pointerleave', reset);
+    return () => {
+      scene.removeEventListener('pointermove', onMove);
+      scene.removeEventListener('pointerleave', reset);
+      reset();
+    };
+  }, [sceneryMotion, worldPaused]);
   useEffect(() => {
     const curtain = document.getElementById('arrival');
     if (!curtain?.parentElement) { setArrivalReady(true); return; }
@@ -54,9 +88,9 @@ export default function App() {
   const pageOpen = entry.entered && !cinematic;
   const progress = progressOf(state);
   const previewId = ui.activityReturn?.kind === 'map' ? ui.activityReturn.landmarkId : null;
-  return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused}>
+  return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused} data-scenery-motion={sceneryMotion}>
     <div className="scene-paper" aria-hidden="true" />
-    <div className="scene-painting" aria-hidden="true"><img src="/assets/paintings/frost-frame.webp" alt="" decoding="async" /><span className="scene-painting-haze" /></div>
+    <div className="scene-clouds" aria-hidden="true"><i className="cloud-layer far"/><i className="cloud-layer near"/></div>
     <WorldLayer cameraStore={map.cameraStore} map={{
       viewport: map.viewport, landmarks: LANDMARKS, discoveredIds: state.discoveredIds, selectedId: ui.selectedId, playerUV: displayPlayerUV(state.playerUV),
       liveLocation: map.reading, locationFresh: map.freshLocation, headingAngle: map.headingAngle, event: journey.event, reducedMotion: motion.reducedMotion,
@@ -67,6 +101,7 @@ export default function App() {
       spec: qualitySpec, paused: worldPaused || paperInFlight, seed: 42, fixedTime: journey.fixedTime,
     } : undefined} />
     <div className="scene-vignette" />
+    <div className="scene-art" aria-hidden="true"><img src="/assets/paintings/frost-frame-keyed.webp" alt="" decoding="async" /></div>
     {art.pine && <img className="border-art pine" src="/assets/art/pine-left.webp" alt="" onError={() => setArt(current => ({ ...current, pine: false }))} />}
     {art.mountain && <img className="border-art mountain" src="/assets/art/mountain-right.webp" alt="" onError={() => setArt(current => ({ ...current, mountain: false }))} />}
     <div className="hud-layer" inert={ui.activityOpen || ui.route !== 'map' || Boolean(cinematic)}><Hud

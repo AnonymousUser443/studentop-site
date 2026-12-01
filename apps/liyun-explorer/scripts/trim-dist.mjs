@@ -24,6 +24,7 @@ for (const name of sourceOnly) {
   unlinkSync(file);
 }
 for (const name of ['index.html','assets/maps/campus-xuan.webp','assets/maps/calibrated/campus_no_labels.webp','assets/regions/xuan-paper.webp','assets/regions/xuan-watermarked.webp',
+  'assets/paintings/frost-frame.webp','assets/paintings/frost-frame-keyed.webp','assets/regions/ink-cloud-soft.webp',
   'assets/fonts/NotoSerifSC-UI.woff2','assets/fonts/MaShanZheng-UI.woff2','assets/fonts/NotoSerifSC-OFL.txt','assets/fonts/MaShanZheng-OFL.txt']) {
   if (!existsSync(join(dist, name))) throw new Error('Missing runtime asset: ' + name);
 }

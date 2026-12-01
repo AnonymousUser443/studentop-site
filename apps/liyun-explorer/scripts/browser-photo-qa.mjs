@@ -210,6 +210,19 @@ try {
   await animated.page.setViewportSize({width:390,height:844});
   await checkPageOrientation(animated.page,{width:390,height:844});
   await checkLayeredPhotoMotion(animated.page,true);
+  const scenery=animated.page.locator('.scene-clouds .cloud-layer.far');
+  check('Cloud animation pauses while the landmark dialog is open',await scenery.evaluate(el=>getComputedStyle(el).animationPlayState)==='paused');
+  await animated.page.locator('.landmark-modal .modal-close').click();
+  await animated.page.locator('.landmark-modal').waitFor({state:'detached'});
+  await animated.page.waitForFunction(()=>document.querySelector('.game-stage')?.dataset.worldPaused==='false');
+  await animated.page.mouse.move(195,720);
+  await animated.page.waitForFunction(()=>{
+    const scheme=document.querySelector('.game-stage').style;
+    return parseFloat(scheme.getPropertyValue('--par-x'))>2&&Math.abs(parseFloat(scheme.getPropertyValue('--par-y')))<.5;
+  });
+  check('Scenery parallax follows the logical X axis in portrait',true);
+  check('Framed map, cloud texture and arrival artwork are requested',
+    ['frost-frame-keyed.webp','ink-cloud-soft.webp','frost-frame.webp'].every(name=>network.some(n=>n.path.endsWith('/'+name))));
   await animated.context.close();
   const guest=await open('avif',{width:390,height:844});await guest.page.getByRole('button',{name:'游客模式 · 进度仅保存在本机'}).click();
   await checkPageOrientation(guest.page,{width:390,height:844});

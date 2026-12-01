@@ -28,7 +28,7 @@ async function start(){
   // art cannot keep the entrance blocked; slower images continue in the background.
   const artwork=Promise.all([
    warmArtwork('/assets/maps/campus-xuan.webp'),
-   warmArtwork('/assets/paintings/frost-frame.webp'),
+   warmArtwork('/assets/paintings/frost-frame-keyed.webp'),
    warmArtwork('/assets/art/pine-left.webp'),
    warmArtwork('/assets/art/mountain-right.webp'),
    warmArtwork('/assets/regions/xuan-paper.webp'),

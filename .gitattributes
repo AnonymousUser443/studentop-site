@@ -45,6 +45,7 @@ apps/aidenos-music/src/vendor/folia/** text eol=lf -whitespace
 site/assets/js/music/chunks/*.js text eol=lf -whitespace
 # Asset manifests hash license bytes too; make Windows/Linux checkouts identical.
 apps/liyun-explorer/public/assets/fonts/*-OFL.txt text eol=lf -whitespace
+apps/liyun-explorer/public/assets/fonts/DejaVu-LICENSE.txt text eol=lf -whitespace
 apps/liyun-moyuan/public/fonts/OFL-*.txt text eol=lf -whitespace
 
 # Preserve the audited campus calibration bytes and SHA-256 on all platforms.
