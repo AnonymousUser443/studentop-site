@@ -38,12 +38,18 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
   const environment = useStageEnvironment(stage, message);
   const motion = useMotionPreferences();
   const audio = useAudio(data.state.settings, entry.entered && !mode.isolated);
-  useUiSound(stage, audio.playUi, entry.entered && !mode.isolated && !map.portrait);
+  useUiSound(stage, audio.playUi, !mode.isolated && (!entry.entered || !map.portrait) && route !== 'calibration');
   const session = useAccountSession({ isolated: mode.isolated, suspended: route === 'calibration', replace: data.replace, message });
+  const previousLocationStatus = useRef(map.location.state.status);
+  useEffect(() => {
+    const next = map.location.state.status;
+    if (entry.entered && !mode.isolated && !map.portrait && next !== previousLocationStatus.current && (next === 'denied' || next === 'error')) audio.playUi('error');
+    previousLocationStatus.current = next;
+  }, [audio.playUi, entry.entered, map.location.state.status, map.portrait]);
   const presentationEnabled = entry.entered && !map.portrait && !environment.hidden && route === 'map' && !activePanel && !selectedId && data.state.settings.showCinematic;
   const cinematic = useCinematicPresentation(presentationEnabled);
   const ui = usePageNavigation({ stage, entered: entry.entered, portrait: map.portrait, cinematicOpen: Boolean(cinematic), stopFollowing: map.stopFollowing, focusPlace: map.focusPlace });
-  const journey = useJourneyActions({ qa: mode.isolated, location: map.location.state, message, playUnlock: audio.playUnlock, visual: map.visual, frameDiscovery: map.frameDiscovery });
+  const journey = useJourneyActions({ qa: mode.isolated, location: map.location.state, message, playUi: audio.playUi, visual: map.visual, frameDiscovery: map.frameDiscovery });
   const worldPaused = environment.hidden || map.portrait || !entry.entered || Boolean(activePanel) || Boolean(selectedId) || route !== 'map' || Boolean(cinematic);
   const announceDowngrade = useCallback(() => message('为了让旅途更流畅，画质已自动调整；可在图像设置中恢复原档'), [message]);
   useAutoDegrade(worldPaused, announceDowngrade);

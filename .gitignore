@@ -39,3 +39,6 @@ rate-state.json
 apps/liyun-explorer/.author-data/
 apps/liyun-explorer/.author-resources/
 apps/liyun-explorer/dist-studio/
+
+# Third-party UI sound pack: local WAV derivatives, not repository assets.
+/apps/liyun-explorer/src/audio/local-sfx/

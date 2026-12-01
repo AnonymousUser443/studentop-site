@@ -1,3 +1,4 @@
+import { emitUiSound } from '../audio/useUiSound';
 import { useEffect, useRef, useState } from 'react';
 import type { CheckInEligibility } from '../location/checkIn';
 import { photoImage, photoRecords, type PhotoRecord, type PhotoResult } from './api';
@@ -79,7 +80,7 @@ export default function PhotoCheckIn(p:PhotoCheckInProps) {
       const prepared=await captureLivePhoto(video.current,controller.signal,setStage,()=>cameraSession.current?.stop());
       if(controller.signal.aborted)return;
       requestId.current=crypto.randomUUID();setPhoto(prepared);setStage('已在本机压缩，确认后上传');
-    } catch(e) {if(!controller.signal.aborted){setError(e instanceof Error?e.message:'拍摄失败，请重新拍摄');setStage('');}}
+    } catch(e) {if(!controller.signal.aborted){emitUiSound('error');setError(e instanceof Error?e.message:'拍摄失败，请重新拍摄');setStage('');}}
     finally {if(operation.current===controller){setBusy(false);operation.current=null;}}
   };
   const submit=async()=>{
@@ -90,7 +91,7 @@ export default function PhotoCheckIn(p:PhotoCheckInProps) {
       const result=await p.onSubmit(photo,requestId.current,controller.signal);
       if(controller.signal.aborted)return;
       cameraSession.current?.stop();setSaved(result.record);setPhoto(null);setStage('照片已保存，打卡成功');p.onComplete(result);
-    } catch(e) {if(!controller.signal.aborted){setNeedsLogin(isAuthError(e));setError(e instanceof TypeError?'网络连接中断，照片已保留，请重试':e instanceof Error?e.message:'上传失败，请检查网络后重试');setStage('上传未确认，照片已保留，可重试');}}
+    } catch(e) {if(!controller.signal.aborted){emitUiSound('error');setNeedsLogin(isAuthError(e));setError(e instanceof TypeError?'网络连接中断，照片已保留，请重试':e instanceof Error?e.message:'上传失败，请检查网络后重试');setStage('上传未确认，照片已保留，可重试');}}
     finally {if(operation.current===controller){setBusy(false);operation.current=null;}}
   };
   const cameraOpen=camera.status==='opening'||camera.status==='live';
@@ -110,11 +111,11 @@ export default function PhotoCheckIn(p:PhotoCheckInProps) {
     {saved ? <p className="photo-saved" role="status">已上传 · {new Date(saved.createdAt).toLocaleString('zh-CN')}<small>{saved.mimeType.split('/')[1].toUpperCase()} · {saved.width} × {saved.height} · {sizeLabel(saved.bytes)}</small></p> : <>
       <div className="photo-choices">{cameraOpen?<>
         <button className="outline-button" data-testid="photo-shutter-button" disabled={busy||!videoReady||!p.eligibility?.allowed} onClick={()=>void takePhoto()}>拍下照片</button>
-        <button className="outline-button" disabled={busy} onClick={()=>cameraSession.current?.stop()}>取消拍摄</button>
-      </>:<button className="outline-button" disabled={busy||loading||needsLogin} onClick={()=>{setError(null);void cameraSession.current?.start();}}>{photo?'重新拍摄':'开启相机拍照'}</button>}</div>
+        <button className="outline-button" disabled={busy} data-sfx="cancel" onClick={()=>cameraSession.current?.stop()}>取消拍摄</button>
+      </>:<button className="outline-button" disabled={busy||loading||needsLogin} data-sfx="open" onClick={()=>{setError(null);void cameraSession.current?.start();}}>{photo?'重新拍摄':'开启相机拍照'}</button>}</div>
       {photo&&<p className="photo-compression" data-testid="photo-compression">{photo.mimeType.split('/')[1].toUpperCase()} · {photo.width} × {photo.height}<br/>{sizeLabel(photo.originalBytes)} → {sizeLabel(photo.blob.size)}</p>}
       <p className="photo-stage" role="status">{photo&&!photoFresh?'照片已超过3分钟，请重新拍摄':stage||'到达点位后按快门现场拍摄，照片先在本机压缩，确认后上传'}</p>
-      {!p.eligibility?.allowed&&<button className="outline-button photo-locate" disabled={busy} onClick={p.onLocate}>定位并显示朝向</button>}
+      {!p.eligibility?.allowed&&<button className="outline-button photo-locate" data-sfx="map" disabled={busy} onClick={p.onLocate}>定位并显示朝向</button>}
       <button className="parchment-button photo-submit" data-testid="photo-upload-button" disabled={!photo||!photoFresh||cameraOpen||busy||loading||needsLogin||!p.eligibility?.allowed} onClick={()=>void submit()}>{busy?stage.includes('上传')?'上传中…':'压缩中…':error&&photo?'重试上传并打卡':'上传照片并打卡'}</button>
       <p className="photo-note">上传压缩照片及本次位置以核验到达范围；保存照片、点位和打卡时间，不保存原图或实时定位轨迹。</p>
     </>}

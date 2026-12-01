@@ -15,6 +15,8 @@ import SettingsRail, { SETTINGS_CATEGORIES, type SettingsCategoryId } from './ui
 import ConfirmActionDialog from './ConfirmActionDialog';
 import AboutPanel from './AboutPanel';
 import QualitySettings from './QualitySettings';
+import SoundChoices from './SoundChoices';
+import { emitUiSound } from '../audio/useUiSound';
 import './settings.css';
 
 type Action = () => void | Promise<void>;
@@ -126,7 +128,8 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
           <SettingRow label="校园配乐" control={<SettingSwitch checked={settings.music} onChange={value => update({ music: value })} ariaLabel="校园配乐" />} />
           <SettingRow label="当前曲目" control={<SettingSelect value={String(settings.track)} options={[{ value: '0', label: '校园配乐 · 壹' }, { value: '1', label: '校园配乐 · 贰' }, { value: '2', label: '校园配乐 · 叁' }]} onChange={value => update({ track: Number(value) })} ariaLabel="当前曲目" />} />
           <SettingRow label="声音音量" control={<SettingSlider value={settings.volume} min={0} max={1} step={.05} onChange={value => update({ volume: value })} ariaLabel="声音音量" formatValue={value => `${Math.round(value * 100)}%`} />} />
-          <SettingRow label="界面音效" control={<SettingSwitch checked={settings.uiSound} onChange={value => update({ uiSound: value })} ariaLabel="界面音效" />} />
+          <SettingRow label="界面音效" control={<SettingSwitch checked={settings.uiSound} manualCue onChange={value => { update({uiSound: value}); if (value) emitUiSound('toggle'); }} ariaLabel="界面音效" />} />
+          <SoundChoices choices={settings.uiSoundChoices} audible={settings.uiSound && settings.volume > 0} onChange={uiSoundChoices => update({uiSoundChoices})} />
         </div><p className="settings-note">浏览器可能需要你先点击页面，才允许播放声音。</p>
       </>;
       case 'message': return <>
@@ -152,7 +155,7 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
     }
   };
 
-  return <Dialog.Root open={open} onOpenChange={next => { if (!next && !confirmation) onClose(); }}>
+  return <Dialog.Root open={open} onOpenChange={next => { if (!next && !confirmation) { emitUiSound('cancel'); onClose(); } }}>
     <AnimatePresence>
       {open && <Dialog.Portal forceMount>
         <Dialog.Overlay asChild forceMount><motion.div className="settings-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={tween.fast} /></Dialog.Overlay>
@@ -166,7 +169,7 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
               </svg>
               <Dialog.Title asChild><h1>设置 <span aria-hidden="true">/</span> {label}</h1></Dialog.Title></div><button ref={closeRef} type="button" className="settings-close" aria-label="关闭设置" onClick={onClose}><Icon name="close" /></button></header>
             <div className="settings-body"><SettingsRail active={active} onChange={setActive} /><main ref={panelRef} id={`settings-panel-${active}`} className="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${active}`} tabIndex={0}><AnimatePresence mode="wait" initial={false}><motion.div key={active} className="settings-panel-inner" initial={reducedMotion ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={tween.fast}><h2 className="settings-category-title">{active === 'other' ? '关于这段旅途' : label}<span aria-hidden="true">◆</span></h2>{renderCategory()}</motion.div></AnimatePresence></main></div>
-            <footer className="settings-footer"><button type="button" className="settings-btn settings-btn--secondary" onClick={() => ask('defaults')} disabled={busy !== null}>恢复默认</button><p className="settings-save-status" role="status" aria-live="polite">{status ?? '修改自动保存并生效'}</p><button type="button" className="settings-btn settings-btn--primary" onClick={onClose}>返回旅途 <span aria-hidden="true">↩</span></button></footer>
+            <footer className="settings-footer"><button type="button" className="settings-btn settings-btn--secondary" onClick={() => ask('defaults')} disabled={busy !== null}>恢复默认</button><p className="settings-save-status" role="status" aria-live="polite">{status ?? '修改自动保存并生效'}</p><button type="button" className="settings-btn settings-btn--primary" data-sfx="cancel" onClick={onClose}>返回旅途 <span aria-hidden="true">↩</span></button></footer>
           </motion.section>
         </Dialog.Content>
       </Dialog.Portal>}

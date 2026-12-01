@@ -1,3 +1,4 @@
+import { emitUiSound } from '../../audio/useUiSound';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { LANDMARKS } from '../../content/catalog';
 import type { PanelId } from '../../types';
@@ -67,7 +68,7 @@ export function usePageNavigation({ stage, entered, portrait, cinematicOpen, sto
   useEffect(() => {
     if (!entered || portrait || route !== 'map' || cinematicOpen || !activityReturn || activePanel || selectedId) return;
     const closePreview = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setActivityReturn(null); }
+      if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); emitUiSound('cancel'); setActivityReturn(null); }
     };
     document.addEventListener('keydown', closePreview);
     return () => document.removeEventListener('keydown', closePreview);

@@ -1,8 +1,32 @@
+// Fixed IDs are shared by the browser, save sanitizer, and local asset converter.
+const cue = (label, maxSeconds, clips) => ({ label, maxSeconds, clips: clips.map(([id, title, source]) => ({ id, title, source })) });
+export const UI_CUES = {
+  confirm: cue('普通点击', .34, [['click-jade','玉扣轻点','GeneralClick 1'],['click-paper','清脆落笔','GeneralClick 3'],['click-wood','短促木音','GeneralClick 5']]),
+  hover: cue('悬停提示', .23, [['hover-tap','轻拨','SmallTabClick'],['hover-tick','细响','Beep 1']]),
+  open: cue('打开面板', .8, [['open-scroll','展开卷轴','GeneralOpen'],['open-menu','开启手札','MenuOpen']]),
+  cancel: cue('返回与关闭', .65, [['close-scroll','合上卷轴','GeneralReturn'],['close-menu','收起手札','MenuClose']]),
+  tab: cue('切换分类与翻页', .55, [['tab-soft','轻翻','TabClick 2'],['tab-paper','纸页','PageFlip 1']]),
+  toggle: cue('开关与选项', .34, [['toggle-jade','扣合','SwitchOn'],['toggle-soft','轻触','SwitchOff']]),
+  adjust: cue('滑杆调整', .27, [['adjust-step','刻度轻点','GeneralClick 2'],['adjust-tick','刻度短响','GeneralClick 4']]),
+  map: cue('地图缩放、定位与地标', .4, [['map-pin','地图落点','MapClick'],['map-guide','导航提示','QuestNavigate']]),
+  reward: cue('打卡成功与奖励', 1.45, [['reward-stamp','落印','Obtained 1'],['reward-gem','拾得','Obtained 2']]),
+  complete: cue('集齐地标', 2.4, [['complete-quest','终章 · 结成','QuestComplete'],['complete-rank','终章 · 进阶','BattlePassLevelUp']]),
+  error: cue('操作未完成', .55, [['error-soft','低声提醒','Beep 2'],['error-hint','短提示','Hint']]),
+};
+export const UI_CUE_KEYS = Object.keys(UI_CUES);
+export const isUiCue = value => typeof value === 'string' && Object.hasOwn(UI_CUES, value);
+
+/** Omit the rotation default and unknown IDs from old, imported or remote saves. */
+export function sanitizeUiSoundChoices(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(UI_CUE_KEYS.flatMap(kind => UI_CUES[kind].clips.some(clip => clip.id === raw[kind]) ? [[kind, raw[kind]]] : []));
+}
+
 // Browser and zero-dependency Node API share this strict, environment-free whitelist.
 export const DEFAULT_SETTINGS = {
   music: true, volume: 0.35, track: 0, quality: 'high', reducedMotion: false,
   qualityPreset: 'high', baseQualityPreset: 'high', qualityOverrides: {}, autoDegrade: true, degradedFrom: null,
-  uiSound: true, reduceFlash: false, hudScale: 1,
+  uiSound: true, uiSoundChoices: {}, reduceFlash: false, hudScale: 1,
   dragSensitivity: 1, zoomLimit: 2.7, doubleZoom: 1.45,
   messageDuration: 3.6, showCinematic: true, redDot: true,
 };
@@ -29,6 +53,7 @@ export function sanitizeSettings(raw) {
     autoDegrade: typeof input.autoDegrade === 'boolean' ? input.autoDegrade : d.autoDegrade,
     degradedFrom: pick(input.degradedFrom, ['high', 'ultra']) ?? null,
     uiSound: typeof input.uiSound === 'boolean' ? input.uiSound : d.uiSound,
+    uiSoundChoices: sanitizeUiSoundChoices(input.uiSoundChoices),
     reduceFlash: typeof input.reduceFlash === 'boolean' ? input.reduceFlash : d.reduceFlash,
     hudScale: [0.9, 1, 1.12].includes(input.hudScale) ? input.hudScale : d.hudScale,
     dragSensitivity: num(input.dragSensitivity, 0.6, 2) ?? d.dragSensitivity,

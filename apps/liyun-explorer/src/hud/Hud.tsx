@@ -1,3 +1,4 @@
+import { emitUiSound } from '../audio/useUiSound';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { AccountUser, HudProps, IconName } from '../types';
@@ -38,7 +39,7 @@ function PanelScrim({ reduced, onClose }: { reduced: boolean; onClose: () => voi
   const state = useScrollState();
   return <motion.div className="hud-modal-backdrop" data-scroll-state={state} aria-hidden="true"
     initial="rolled" animate="open" exit="closing" custom={reduced} variants={scrollScrim}
-    onPointerDown={event => { if (state === 'open' && event.target === event.currentTarget) onClose(); }} />;
+    onPointerDown={event => { if (state === 'open' && event.target === event.currentTarget) { emitUiSound('cancel'); onClose(); } }} />;
 }
 
 function Modal({ title, eyebrow, icon, children, onClose, className = '', reduced }: { title: string; eyebrow: string; icon: IconName; children: ReactNode; onClose: () => void; className?: string; reduced: boolean }) {
@@ -110,7 +111,7 @@ const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEn
           <div id="entry-account-help" className="entry-login-help">首次使用该 ID 会创建存档与访问口令；下次须用相同口令。旧版无口令存档请联系管理员核验迁移。口令提交后即清空，不写入本机存档。</div>
           <button className="enter-campus" type="submit" disabled={loginBusy}><span>{loginBusy ? '登录中…' : '登录并进入'}</span><Icon name="star"/></button>
         </motion.form>
-        <motion.button className="entry-alt" onClick={() => { setPassword(''); onGuest(); }} disabled={loginBusy} variants={entryFootPart} custom={reduced}>游客模式 · 进度仅保存在本机</motion.button>
+        <motion.button className="entry-alt" data-sfx="open" onClick={() => { setPassword(''); onGuest(); }} disabled={loginBusy} variants={entryFootPart} custom={reduced}>游客模式 · 进度仅保存在本机</motion.button>
         {loginError && <motion.p className="entry-error" role="alert" variants={entryFormPart} custom={reduced}>{loginError}</motion.p>}
       </>}
       <motion.small variants={entryFootPart} custom={reduced}>轻触启程 · 开启声音与沉浸体验</motion.small>

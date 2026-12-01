@@ -1,3 +1,4 @@
+import { emitUiSound } from '../../audio/useUiSound';
 import { memo, useRef, type KeyboardEvent } from 'react';
 import { useMotionPreferences } from '../../motion/useMotionPreferences';
 
@@ -28,6 +29,7 @@ export default memo(function SettingsRail({ active, onChange }: SettingsRailProp
     if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? SETTINGS_CATEGORIES.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + SETTINGS_CATEGORIES.length) % SETTINGS_CATEGORIES.length;
+    if (SETTINGS_CATEGORIES[next].id !== active) emitUiSound('tab');
     onChange(SETTINGS_CATEGORIES[next].id);
     buttons.current[next]?.focus();
     buttons.current[next]?.scrollIntoView({ block: 'nearest' });

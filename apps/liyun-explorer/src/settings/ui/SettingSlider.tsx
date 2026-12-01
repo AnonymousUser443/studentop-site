@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import * as Slider from '@radix-ui/react-slider';
 
+import { emitUiSound } from '../../audio/useUiSound';
+
 export interface SettingSliderProps {
   value: number;
   min: number;
@@ -50,6 +52,7 @@ export default function SettingSlider({
           else onChange(first);
         }}
         onValueCommit={next => {
+          emitUiSound('adjust');
           if (!applyOnRelease) return;
           setPreview(null);
           const first = next[0];

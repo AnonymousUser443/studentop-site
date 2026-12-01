@@ -26,7 +26,7 @@ export default function LandmarkPanel({ item, discovered, checkIn, onClose, onCe
     <motion.div variants={rewardsPart} custom={reduced}>
       <div className="landmark-reward"><span><Icon name="star" />{discovered ? '这段旅途已收入记忆' : `探索度 +${item.progress}%`}</span><span><Icon name="book" />{discovered ? '地标已收录' : '收录校园地标'}</span></div>
       {!discovered && <div className={`check-in-status ${checkIn?.allowed ? 'is-ready' : ''}`} data-testid="check-in-status" data-reason={checkIn?.reason} role="status"><p>{checkIn?.message}</p><small>{item.isBeacon ? '虚构信标按地图标记位置判定，无实体塔楼。' : ''}打卡范围：{checkIn?.radius ?? item.checkInRadius}米{checkIn?.distance !== null && checkIn?.distance !== undefined ? ` · 当前直线距离约${Math.ceil(checkIn.distance)}米` : ''}</small></div>}
-      {discovered ? <button className="parchment-button" onClick={() => { onClose(); onCenter(); }}>返回地图<Icon name="compass" /></button> : <>{!checkIn?.allowed && <button className="outline-button check-in-locate" onClick={onLocate}>定位并显示朝向<Icon name="compass" /></button>}</>}
+      {discovered ? <button className="parchment-button" data-sfx="cancel" onClick={() => { onClose(); onCenter(); }}>返回地图<Icon name="compass" /></button> : <>{!checkIn?.allowed && <button className="outline-button check-in-locate" data-sfx="map" onClick={onLocate}>定位并显示朝向<Icon name="compass" /></button>}</>}
       {!discovered && <p className="panel-footnote">到达点位后现场拍摄，上传成功后点亮地标</p>}
     </motion.div>
   </>;

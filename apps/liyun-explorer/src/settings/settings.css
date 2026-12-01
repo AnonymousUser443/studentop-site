@@ -164,3 +164,8 @@
 html[data-motion='reduced'] .settings-rail-sweep { display: none; }
 html[data-motion='reduced'] .settings-rail-item[aria-selected='true'] .settings-rail-emblem > span { animation: none; }
 @media (max-height: 560px) { .settings-rail-emblem { width: 16px; height: 16px; } .settings-rail-item[aria-selected='true'] .settings-rail-emblem > span { width: 10px; height: 10px; } }
+
+.settings-sfx-choices { margin-block: 1rem; }
+.settings-sfx-choices > summary { cursor: pointer; padding-block: .65rem; font-weight: 650; border-block-end: 1px solid currentColor; }
+.settings-sfx-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .55rem; width: 100%; }
+.settings-sfx-controls .settings-select-trigger { min-width: 0; }

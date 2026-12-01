@@ -1,4 +1,6 @@
 import * as Select from '@radix-ui/react-select';
+import { useRef } from 'react';
+import { emitUiSound } from '../../audio/useUiSound';
 
 export interface SettingSelectOption {
   value: string;
@@ -18,11 +20,16 @@ export interface SettingSelectProps {
 
 /** 自绘皮肤下拉：透明触发器 + 玉底金边弹层 */
 export default function SettingSelect({ value, options, onChange, ariaLabel, disabled = false, note }: SettingSelectProps) {
+  const committed = useRef(false);
   const selected = options.find(option => option.value === value);
   return (
     <div className="settings-select-control">
-      <Select.Root value={value} onValueChange={onChange} disabled={disabled}>
-        <Select.Trigger className="settings-select-trigger" aria-label={ariaLabel}>
+      <Select.Root value={value} onValueChange={next => { committed.current = true; emitUiSound('toggle'); onChange(next); }}
+        onOpenChange={open => {
+          if (open) { committed.current = false; emitUiSound('open'); }
+          else if (!committed.current) emitUiSound('cancel');
+        }} disabled={disabled}>
+        <Select.Trigger data-sfx="silent" className="settings-select-trigger" aria-label={ariaLabel}>
           <span className="settings-select-value">{selected?.label ?? value}</span>
           <Select.Icon asChild>
             <span className="settings-select-caret" aria-hidden="true">▾</span>
@@ -37,7 +44,7 @@ export default function SettingSelect({ value, options, onChange, ariaLabel, dis
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className="settings-select-item"
+                  className="settings-select-item" data-sfx="silent"
                 >
                   <Select.ItemText>{option.label}</Select.ItemText>
                   <Select.ItemIndicator className="settings-select-check">

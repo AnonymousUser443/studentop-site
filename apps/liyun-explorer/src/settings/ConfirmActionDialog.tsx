@@ -1,3 +1,4 @@
+import { emitUiSound } from '../audio/useUiSound';
 import { useLayoutEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -46,7 +47,7 @@ function ConfirmContents({ title, description, confirmLabel, destructive = false
         <Dialog.Description asChild><motion.p variants={detailPart} custom={reduced}>{description}</motion.p></Dialog.Description>
         {error && <p className="settings-action-error" role="alert">{error}</p>}
         <motion.div className="settings-confirm-actions" variants={actionsPart} custom={reduced} inert={closing || undefined}>
-          <button ref={cancelRef} type="button" className="settings-btn settings-btn--secondary" onClick={onCancel} disabled={busy}>取消</button>
+          <button ref={cancelRef} type="button" data-sfx="cancel" className="settings-btn settings-btn--secondary" onClick={onCancel} disabled={busy}>取消</button>
           <button type="button" className={`settings-btn ${destructive ? 'settings-btn--danger' : 'settings-btn--primary'}`} onClick={onConfirm} disabled={busy}>{busy ? '正在处理…' : confirmLabel}</button>
         </motion.div>
       </motion.section>
@@ -59,7 +60,7 @@ export default function ConfirmActionDialog({ open, ...props }: ConfirmActionPro
   const [retained, setRetained] = useState(open);
   useLayoutEffect(() => { if (open) setRetained(true); }, [open]);
   return (
-    <Dialog.Root open={open || retained} onOpenChange={next => { if (!next && open && !props.busy) props.onCancel(); }}>
+    <Dialog.Root open={open || retained} onOpenChange={next => { if (!next && open && !props.busy) { emitUiSound('cancel'); props.onCancel(); } }}>
       <AnimatePresence custom={reducedMotion} onExitComplete={() => { if (!open) setRetained(false); }}>
         {open && <ConfirmContents {...props} reduced={reducedMotion} />}
       </AnimatePresence>

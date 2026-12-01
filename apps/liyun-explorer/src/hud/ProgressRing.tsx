@@ -56,6 +56,7 @@ export default function ProgressRing({
       <HudButton
         type="button"
         className="hud-progress-ring"
+        data-sfx="map"
         onClick={onClick}
         aria-label={`探索度 ${Math.round(target)}%，已收录 ${collected} / ${total} 处地标，回到校园中心`}
         title="回到校园中心"
