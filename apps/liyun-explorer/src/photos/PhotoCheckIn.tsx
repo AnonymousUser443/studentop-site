@@ -1,5 +1,5 @@
 import { emitUiSound } from '../audio/useUiSound';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CheckInEligibility } from '../location/checkIn';
 import { photoImage, photoRecords, type PhotoRecord, type PhotoResult } from './api';
 import type { PreparedPhoto } from './compress';
@@ -14,7 +14,7 @@ export type PhotoCheckInProps = {
   onComplete:(result:PhotoResult)=>void; onReconcile:(ids:string[])=>void;
 };
 const sizeLabel = (bytes:number) => bytes >= 1024*1024 ? `${(bytes/1024/1024).toFixed(2)} MiB` : `${Math.max(1,Math.round(bytes/1024))} KiB`;
-export default function PhotoCheckIn(p:PhotoCheckInProps) {
+export default function PhotoCheckIn(p:PhotoCheckInProps & { active: boolean }) {
   const [photo,setPhoto] = useState<PreparedPhoto | null>(null);
   const [saved,setSaved] = useState<PhotoRecord | null>(null);
   const [preview,setPreview] = useState<string | null>(null);
@@ -34,6 +34,10 @@ export default function PhotoCheckIn(p:PhotoCheckInProps) {
   const requestId = useRef('');
   const reconcile = useRef(p.onReconcile);reconcile.current=p.onReconcile;
   useEffect(()=>()=>operation.current?.abort(),[]);
+  useLayoutEffect(() => {
+    const session = cameraSession.current;
+    if (!p.active && (session?.state.status === 'opening' || session?.state.status === 'live')) session.stop();
+  }, [p.active]);
   useEffect(()=>{
     const session=new LiveCamera(navigator.mediaDevices,setCamera,window.isSecureContext);cameraSession.current=session;
     const pause=()=>{if(session.state.status==='live'||session.state.status==='opening')session.stop('相机已暂停，返回后请重新开启');};
@@ -73,7 +77,7 @@ export default function PhotoCheckIn(p:PhotoCheckInProps) {
     return()=>{controller.abort();if(url)URL.revokeObjectURL(url);};
   },[photo,saved,p.token,jpeg]);
   const takePhoto=async()=>{
-    if(!video.current||!videoReady||camera.status!=='live'||!p.eligibility?.allowed)return;
+    if(!p.active||!video.current||!videoReady||camera.status!=='live'||!p.eligibility?.allowed)return;
     operation.current?.abort();const controller=new AbortController();operation.current=controller;
     setBusy(true);setError(null);
     try {
@@ -112,7 +116,7 @@ export default function PhotoCheckIn(p:PhotoCheckInProps) {
       <div className="photo-choices">{cameraOpen?<>
         <button className="outline-button" data-testid="photo-shutter-button" disabled={busy||!videoReady||!p.eligibility?.allowed} onClick={()=>void takePhoto()}>拍下照片</button>
         <button className="outline-button" disabled={busy} data-sfx="cancel" onClick={()=>cameraSession.current?.stop()}>取消拍摄</button>
-      </>:<button className="outline-button" disabled={busy||loading||needsLogin} data-sfx="open" onClick={()=>{setError(null);void cameraSession.current?.start();}}>{photo?'重新拍摄':'开启相机拍照'}</button>}</div>
+      </>:<button className="outline-button" disabled={busy||loading||needsLogin} data-sfx="open" onClick={()=>{if(p.active){setError(null);void cameraSession.current?.start();}}}>{photo?'重新拍摄':'开启相机拍照'}</button>}</div>
       {photo&&<p className="photo-compression" data-testid="photo-compression">{photo.mimeType.split('/')[1].toUpperCase()} · {photo.width} × {photo.height}<br/>{sizeLabel(photo.originalBytes)} → {sizeLabel(photo.blob.size)}</p>}
       <p className="photo-stage" role="status">{photo&&!photoFresh?'照片已超过3分钟，请重新拍摄':stage||'到达点位后按快门现场拍摄，照片先在本机压缩，确认后上传'}</p>
       {!p.eligibility?.allowed&&<button className="outline-button photo-locate" data-sfx="map" disabled={busy} onClick={p.onLocate}>定位并显示朝向</button>}

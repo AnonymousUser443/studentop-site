@@ -24,8 +24,20 @@ const browser=await chromium.launch({channel:'msedge',headless:true,args:['--use
 const checks=[],errors=[],expectedFailures=[],formats=[],network=[];let activePage;
 const check=(name,value)=>{assert.ok(value,name);checks.push({name,passed:true});};
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.wasm':'application/wasm','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg'};
-async function open(mode='avif',viewport={width:1440,height:900}) {
-  const context=await browser.newContext({viewport,reducedMotion:'reduce'});let failUpload=false, delayUpload=false, loseResponse=false;
+async function checkPageOrientation(page, {width, height}) {
+  const rotated=width<height;
+  await page.waitForFunction(({width,height,rotated})=>{
+    const body=document.body, stage=document.querySelector('.game-stage'), transform=getComputedStyle(body).transform;
+    const rect=body.getBoundingClientRect(), matrix=new DOMMatrixReadOnly(transform==='none'?undefined:transform);
+    return stage?.clientWidth===(rotated?height:width)&&stage.clientHeight===(rotated?width:height)&&
+      rect.left===0&&rect.top===0&&rect.width===width&&rect.height===height&&
+      (rotated?matrix.a===0&&matrix.b===1&&matrix.c===-1&&matrix.d===0:transform==='none')&&
+      !document.querySelector('.orientation-gate');
+  },{width,height,rotated});
+  check(`Logical landscape fills the ${width}×${height} viewport ${rotated?'with':'without'} rotation`,true);
+}
+async function open(mode='avif',viewport={width:1440,height:900},reducedMotion='reduce') {
+  const context=await browser.newContext({viewport,reducedMotion});let failUpload=false, delayUpload=false, loseResponse=false;
   await context.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());network.push({mode,path:url.pathname});
     if(url.origin!==origin)return route.abort();
@@ -76,15 +88,109 @@ async function open(mode='avif',viewport={width:1440,height:900}) {
   await page.goto(origin,{waitUntil:'networkidle'});
   return {context,page,fail:()=>{failUpload=true;},delay:()=>{delayUpload=true;},lose:()=>{loseResponse=true;}};
 }
+async function checkPortraitMapGesture(page) {
+  const world=page.locator('.map-world');
+  const camera=()=>world.evaluate(el=>{
+    const matrix=new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    return {x:matrix.e,y:matrix.f,scale:matrix.a};
+  });
+  const point=await page.getByTestId('map-scene').evaluate(el=>{
+    for(const x of [innerWidth*.45,innerWidth*.53,innerWidth*.60]) {
+      for(const y of [innerHeight*.50,innerHeight*.56,innerHeight*.62]) {
+        const hit=document.elementFromPoint(x,y);
+        if(el.contains(hit)&&!hit.closest('button'))return {x,y};
+      }
+    }
+    throw new Error('No visible map background to test gestures');
+  });
+  const initial=await camera();
+  await page.mouse.dblclick(point.x,point.y);
+  await page.waitForFunction(scale=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.map-world')).transform).a>scale,initial.scale);
+  const before=await camera();
+  await page.mouse.move(point.x,point.y);await page.mouse.down();
+  await page.mouse.move(point.x,point.y+42,{steps:5});await page.mouse.up();
+  await page.waitForFunction(x=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.map-world')).transform).e>x+15,before.x);
+  const after=await camera();
+  check('Portrait double-click zooms, and a physical Y drag pans only along logical X',Math.abs(after.y-before.y)<1&&after.scale===before.scale);
+}
 async function login(page,id) {
   await page.getByPlaceholder('游戏昵称，请勿用真实姓名').fill('PHOTO-QA');await page.getByPlaceholder('可用测试游戏 ID，不作实名核验').fill(id);await page.getByPlaceholder('8–128 个字符，请勿复用学校密码').fill('synthetic-photo-password');
   await page.getByRole('button',{name:'登录并进入',exact:true}).click();await page.getByRole('button',{name:'继续旅程',exact:true}).click();
 }
+const photoEntry=page=>page.getByTestId('landmark-photo-entry');
+const photoSheet=page=>page.getByTestId('landmark-photo-sheet');
+const locateFromPhoto=page=>photoSheet(page).getByRole('button',{name:'定位并显示朝向',exact:true}).click();
+// The landmark's eligibility status lives on the details page, which is inert while the drawer is open.
+const waitForCheckIn=(page,reason)=>page.locator('[data-testid="check-in-status"][data-reason="'+reason+'"]').waitFor({state:'attached'});
 async function selectWencui(page) {
+  await page.locator('[data-testid="game-stage"][data-entered="true"]').waitFor();
   const cinematic=page.getByTestId('cinematic-screen');
   if(await cinematic.count()) {await page.getByRole('button',{name:'继续探索',exact:false}).click();await cinematic.waitFor({state:'detached'});}
   await page.getByTestId('dock-collection').click();await page.locator('.collection-item').filter({hasText:'文萃楼'}).click();
-  await page.getByRole('region',{name:'拍照打卡'}).waitFor();
+  await page.getByTestId('landmark-detail-page').waitFor();
+}
+async function openPhotoDrawer(page) {
+  await photoEntry(page).click();
+  await photoSheet(page).getByRole('region',{name:'拍照打卡',exact:true}).waitFor();
+}
+async function checkLayeredPhotoMotion(page, rotated) {
+  const frames=await page.evaluate(async rotated=>{
+    const modal=document.querySelector('.landmark-modal');
+    const pages=modal.querySelector('.landmark-pages');
+    const detail=pages.querySelector('.landmark-copy');
+    const sheet=pages.querySelector('.landmark-photo-sheet');
+    const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const position=()=>{
+      const clip=pages.getBoundingClientRect(), front=sheet.getBoundingClientRect(), rear=detail.getBoundingClientRect();
+      const [top,bottom,sheetTop]=rotated?[0,clip.width,clip.right-front.right]:[0,clip.height,front.top-clip.top];
+      return {
+        sheetTop:sheetTop-top, pageHeight:bottom-top,
+        overlap:rotated?rear.bottom-front.top:rear.right-front.left,
+        detailX:rotated?rear.top:rear.left,
+        translateX:new DOMMatrixReadOnly(getComputedStyle(sheet).transform).e,
+      };
+    };
+    const transition=(el,property)=>el.getAnimations().find(animation=>animation.transitionProperty===property);
+    const hold=async button=>{
+      button.click();
+      await nextFrame();
+      const lift=transition(sheet,'transform'), spread=transition(modal,'width');
+      for(const animation of [lift,spread].filter(Boolean)) animation.pause();
+      return {lift,spread};
+    };
+    const at=({lift,spread},ms)=>{
+      lift.currentTime=ms;
+      if(spread)spread.currentTime=ms;
+      return position();
+    };
+    const opening=await hold(modal.querySelector('.landmark-photo-entry'));
+    const start=at(opening,0), mid=at(opening,230), end=at(opening,565);
+    for(const animation of [opening.lift,opening.spread].filter(Boolean))animation.finish();
+    await nextFrame();
+    const closing=await hold(modal.querySelector('.landmark-photo-back'));
+    const retreat=at(closing,220), tucked=at(closing,440);
+    for(const animation of [closing.lift,closing.spread].filter(Boolean))animation.finish();
+    return {start,mid,end,retreat,tucked};
+  },rotated);
+  const {start,mid,end,retreat,tucked}=frames;
+  check(`${rotated?'Rotated portrait':'Landscape'}: camera sheet rises from below, overlaps the receding detail, and retracts downward`,
+    start.sheetTop>=start.pageHeight&&mid.sheetTop>0&&mid.sheetTop<mid.pageHeight&&
+    Math.abs(end.sheetTop)<1&&end.detailX<start.detailX-20&&end.overlap>8&&
+    Object.values(frames).every(frame=>Math.abs(frame.translateX)<1)&&
+    retreat.sheetTop>0&&retreat.sheetTop<retreat.pageHeight&&tucked.sheetTop>=tucked.pageHeight);
+}
+async function checkReturnedToDetails(page,action) {
+  await page.getByTestId('photo-live-video').waitFor({state:'detached'});
+  await page.waitForFunction(()=>{
+    const entry=document.querySelector('[data-testid="landmark-photo-entry"]');
+    return entry!==null&&document.activeElement===entry;
+  },undefined,{timeout:5000});
+  const tracksEnded=await page.evaluate(()=>{
+    const tracks=window.__cameraTest.streams.flatMap(stream=>stream.getTracks());
+    return tracks.length>0&&tracks.every(track=>track.readyState==='ended');
+  });
+  check(action+' restores focus to the details entry and releases the camera',
+    tracksEnded&&await photoEntry(page).getAttribute('aria-expanded')==='false'&&await photoSheet(page).getAttribute('aria-hidden')==='true');
 }
 async function openCamera(page) {
   await page.getByRole('button',{name:/^(开启相机拍照|重新拍摄)$/}).click();
@@ -97,40 +203,66 @@ async function takePhoto(page) {
   return dimensions;
 }
 try {
-  const guest=await open();await guest.page.getByRole('button',{name:'游客模式 · 进度仅保存在本机'}).click();
+  const animated=await open('avif',{width:1440,height:900},'no-preference');
+  await animated.page.getByRole('button',{name:'游客模式 · 进度仅保存在本机'}).click();
+  await selectWencui(animated.page);
+  await checkLayeredPhotoMotion(animated.page,false);
+  await animated.page.setViewportSize({width:390,height:844});
+  await checkPageOrientation(animated.page,{width:390,height:844});
+  await checkLayeredPhotoMotion(animated.page,true);
+  await animated.context.close();
+  const guest=await open('avif',{width:390,height:844});await guest.page.getByRole('button',{name:'游客模式 · 进度仅保存在本机'}).click();
+  await checkPageOrientation(guest.page,{width:390,height:844});
+  await checkPortraitMapGesture(guest.page);
   await selectWencui(guest.page);
+  check('Landmark starts on details without mounting the photo controls',
+    await photoEntry(guest.page).getAttribute('aria-expanded')==='false'&&
+    await photoSheet(guest.page).getAttribute('aria-hidden')==='true'&&
+    await photoSheet(guest.page).locator('.photo-checkin').count()===0);
+  check('AVIF worker/wasm not loaded before opening the photo drawer',!network.some(n=>/\.wasm$|avif\.worker/.test(n.path)));
+  await openPhotoDrawer(guest.page);
   check('Guest sees honest login requirement and cannot fake an uploaded check-in',await guest.page.getByRole('button',{name:'登录后拍照打卡'}).isVisible());
-  check('AVIF worker/wasm not loaded on first map render',!network.some(n=>/\.wasm$|avif\.worker/.test(n.path)));await guest.context.close();
+  await guest.context.close();
   const unavailable=await open('unavailable');
-  await login(unavailable.page,'photo-browser-unavailable');await selectWencui(unavailable.page);
-  await unavailable.page.getByRole('button',{name:'定位并显示朝向',exact:true}).last().click();
-  await unavailable.page.getByTestId('check-in-status').filter({hasText:'已进入'}).waitFor();
+  await login(unavailable.page,'photo-browser-unavailable');await selectWencui(unavailable.page);await openPhotoDrawer(unavailable.page);
+  await locateFromPhoto(unavailable.page);
+  await waitForCheckIn(unavailable.page,'ready');
   await openCamera(unavailable.page);await unavailable.page.getByTestId('photo-shutter-button').click();
   await unavailable.page.getByRole('alert').filter({hasText:'AVIF 压缩未完成'}).waitFor();
   check('Failed AVIF encoding blocks upload instead of sending PNG/WebP/JPEG',await unavailable.page.getByTestId('photo-upload-button').isDisabled()&&store.db.prepare('SELECT count(*) AS n FROM photo_checkins').get().n===0);
   await unavailable.context.close();
   for(const mode of ['avif','wasm']) {
-    const h=await open(mode,mode==='avif'?{width:1440,height:900}:{width:844,height:390});const {page}=h;
-    await login(page,'photo-browser-'+mode);await selectWencui(page);
+    const viewport=mode==='avif'?{width:1440,height:900}:{width:390,height:844};
+    const h=await open(mode,viewport);const {page}=h;
+    await checkPageOrientation(page,viewport);
+    await login(page,'photo-browser-'+mode);await selectWencui(page);await openPhotoDrawer(page);
     check(`${mode}: there are no file inputs or album entry points`,await page.locator('input[type="file"]').count()===0&&await page.getByRole('button',{name:'从相册选择'}).count()===0);
     check(`${mode}: camera is never requested before the user clicks`,await page.evaluate(()=>window.__cameraTest.requests.length===0));
     if(mode==='avif') {
       await page.evaluate(()=>{window.__cameraTest.deny=true;});await page.getByRole('button',{name:'开启相机拍照',exact:true}).click();
       await page.getByRole('alert').filter({hasText:'相机权限未开启'}).waitFor();
       check('Denied camera has retry feedback and no album fallback',await page.locator('input[type="file"]').count()===0);
-      await page.evaluate(()=>{window.__cameraTest.deny=false;window.__cameraTest.defer=true;});
-      await page.getByRole('button',{name:'开启相机拍照',exact:true}).click();
-      await page.waitForFunction(()=>typeof window.__cameraTest.release==='function');
-      await page.getByRole('button',{name:'取消拍摄',exact:true}).click();
-      await page.evaluate(()=>{window.__cameraTest.release();window.__cameraTest.defer=false;});
-      await page.waitForFunction(()=>window.__cameraTest.streams.every(s=>s.getTracks().every(t=>t.readyState==='ended')));
-      check('Cancelling a pending camera request stops its late stream',await page.getByTestId('photo-live-video').count()===0);
+      for(const action of ['cancel','escape']) {
+        await page.evaluate(()=>{Object.assign(window.__cameraTest,{deny:false,defer:true,release:null});});
+        await photoSheet(page).getByRole('button',{name:'开启相机拍照',exact:true}).click();
+        await page.waitForFunction(()=>typeof window.__cameraTest.release==='function',undefined,{timeout:5000});
+        if(action==='cancel')await photoSheet(page).getByRole('button',{name:'取消拍摄',exact:true}).click();
+        else await page.keyboard.press('Escape');
+        await page.evaluate(()=>{window.__cameraTest.release();window.__cameraTest.defer=false;});
+        await page.waitForFunction(()=>window.__cameraTest.streams.every(s=>s.getTracks().every(t=>t.readyState==='ended')),undefined,{timeout:5000});
+        if(action==='cancel') {
+          check('Cancelling a pending camera request stops its late stream',await page.getByTestId('photo-live-video').count()===0);
+        } else {
+          await checkReturnedToDetails(page,'Escape during camera authorization');
+          await openPhotoDrawer(page);
+        }
+      }
     }
     await openCamera(page);
     check(`${mode}: shutter requires arrival even while live preview works`,await page.getByTestId('photo-shutter-button').isDisabled());
     check(`${mode}: rear-camera preference never requests audio`,await page.evaluate(()=>window.__cameraTest.requests.every(r=>r.audio===false&&r.video.facingMode.ideal==='environment')));
-    await page.getByRole('button',{name:'定位并显示朝向',exact:true}).last().click();
-    await page.getByTestId('check-in-status').filter({hasText:'已进入'}).waitFor();
+    await locateFromPhoto(page);
+    await waitForCheckIn(page,'ready');
     if(mode==='avif')await page.screenshot({path:path.join(out,'desktop-live-preview.png')});
     const frame=await takePhoto(page);
     const label=await page.getByTestId('photo-compression').innerText();check(`${mode}: expected actual compression format`,label.startsWith('AVIF'));formats.push({requested:mode,label});
@@ -143,20 +275,32 @@ try {
       const preview=await page.getByAltText('待上传照片预览').getAttribute('src');
       await openCamera(page);await page.getByRole('button',{name:'取消拍摄',exact:true}).click();
       check('Cancelling a retake preserves the existing camera snapshot',await page.getByAltText('待上传照片预览').getAttribute('src')===preview);
+      await openCamera(page);
+      const requestsBeforeReturn=await page.evaluate(()=>window.__cameraTest.requests.length);
+      await photoSheet(page).getByRole('button',{name:'返回风物详情',exact:true}).click();
+      await checkReturnedToDetails(page,'Returning from live preview');
+      await openPhotoDrawer(page);
+      check('Reopening the drawer keeps the draft without restarting the camera',
+        await page.getByAltText('待上传照片预览').getAttribute('src')===preview&&
+        await page.evaluate(()=>window.__cameraTest.requests.length)===requestsBeforeReturn);
       await openCamera(page);await page.evaluate(()=>{window.__cameraTest.hidden=true;document.dispatchEvent(new Event('visibilitychange'));});
       await page.waitForFunction(()=>window.__cameraTest.streams.every(s=>s.getTracks().every(t=>t.readyState==='ended')));
       await page.evaluate(()=>{window.__cameraTest.hidden=false;document.dispatchEvent(new Event('visibilitychange'));});
       check('Background stops the camera and does not silently reopen it',await page.getByTestId('photo-live-video').count()===0);
-      await page.getByRole('button',{name:'定位并显示朝向',exact:true}).last().click();await page.getByTestId('check-in-status').filter({hasText:'已进入'}).waitFor();
-      await page.setViewportSize({width:390,height:844});await page.getByRole('dialog',{name:'请横屏探索'}).waitFor();
-      await page.setViewportSize({width:1440,height:900});
-      check('Orientation changes preserve the photo draft',await page.getByAltText('待上传照片预览').getAttribute('src')===preview);
-      await page.evaluate(()=>window.__photoGPS.set({latitude:40}));await page.getByTestId('check-in-status').filter({hasText:'范围'}).waitFor();
+      await locateFromPhoto(page);await waitForCheckIn(page,'ready');
+      const draft=photoSheet(page).getByAltText('待上传照片预览');
+      await page.setViewportSize({width:390,height:844});await checkPageOrientation(page,{width:390,height:844});
+      await draft.waitFor();
+      check('The open drawer keeps the same draft in a portrait viewport',await draft.getAttribute('src')===preview);
+      await page.setViewportSize({width:1440,height:900});await checkPageOrientation(page,{width:1440,height:900});
+      await draft.waitFor();
+      check('Returning to a landscape viewport preserves the photo draft',await draft.getAttribute('src')===preview);
+      await page.evaluate(()=>window.__photoGPS.set({latitude:40}));await waitForCheckIn(page,'outside-map');
       await page.waitForFunction(()=>document.querySelector('[data-testid="photo-upload-button"]').disabled);
       check('Outside campus cannot upload a prepared image',await submit.isDisabled());
       await page.evaluate(gps=>window.__photoGPS.set(gps),PHOTO_ANCHORS.wencui);
-      await page.evaluate(()=>window.__photoGPS.set({accuracy:80}));await page.getByTestId('check-in-status').filter({hasText:'精度不足'}).waitFor();check('Poor GPS accuracy keeps prepared photo but blocks upload',await submit.isDisabled());
-      await page.evaluate(()=>window.__photoGPS.set({accuracy:5}));await page.getByTestId('check-in-status').filter({hasText:'已进入'}).waitFor();
+      await page.evaluate(()=>window.__photoGPS.set({accuracy:80}));await waitForCheckIn(page,'poor-accuracy');check('Poor GPS accuracy keeps prepared photo but blocks upload',await submit.isDisabled());
+      await page.evaluate(()=>window.__photoGPS.set({accuracy:5}));await waitForCheckIn(page,'ready');
       h.fail();await submit.click();await page.getByRole('alert').filter({hasText:'合成网络故障'}).waitFor();
       check('Failed upload does not mark progress or discard selected photo',await page.getByTestId('game-stage').getAttribute('data-progress')==='0'&&await page.getByAltText('待上传照片预览').isVisible());
       await page.screenshot({path:path.join(out,'desktop-upload-retry.png')});
@@ -173,7 +317,7 @@ try {
     await page.getByAltText('我的打卡照片').waitFor();await page.getByAltText('我的打卡照片').evaluate(img=>img.decode());
     await page.screenshot({path:path.join(out,`${mode}-saved-${mode==='avif'?'desktop':'mobile'}.png`)});
     if(mode==='avif') {
-      await page.reload({waitUntil:'networkidle'});await page.getByRole('button',{name:'继续旅程',exact:true}).click();await selectWencui(page);
+      await page.reload({waitUntil:'networkidle'});await page.getByRole('button',{name:'继续旅程',exact:true}).click();await selectWencui(page);await openPhotoDrawer(page);
       await page.getByAltText('我的打卡照片').waitFor();await page.getByAltText('我的打卡照片').evaluate(img=>img.decode());
       check('Reload restores real photo and cloud progress without a fresh GPS fix',await page.getByTestId('game-stage').getAttribute('data-progress')==='3');
       await page.setViewportSize({width:844,height:390});await page.getByAltText('我的打卡照片').scrollIntoViewIfNeeded();
@@ -185,10 +329,10 @@ try {
       await page.getByRole('button',{name:'继续探索',exact:false}).click();
       await page.getByTestId('cinematic-screen').waitFor({state:'detached'});
       store.db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id);expectedFailures.push('Injected expired session');
-      await selectWencui(page);await page.getByRole('button',{name:'登录已过期，重新登录',exact:true}).click();
+      await selectWencui(page);await openPhotoDrawer(page);await page.getByRole('button',{name:'登录已过期，重新登录',exact:true}).click();
       await page.getByPlaceholder('游戏昵称，请勿用真实姓名').waitFor();
       check('Expired session has a working sign-in recovery path',await page.getByPlaceholder('游戏昵称，请勿用真实姓名').isVisible());
-      await login(page,'photo-browser-'+mode);await selectWencui(page);await page.getByAltText('我的打卡照片').waitFor();
+      await login(page,'photo-browser-'+mode);await selectWencui(page);await openPhotoDrawer(page);await page.getByAltText('我的打卡照片').waitFor();
       check('Reauthentication restores the same account photo',store.getPhotoCheckins(user.id)[0].id===records[0].id&&await page.getByTestId('game-stage').getAttribute('data-progress')==='3');
     }
     await h.context.close();

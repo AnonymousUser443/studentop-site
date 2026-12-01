@@ -70,7 +70,7 @@
 .entry-card.scroll-surface .entry-alt:not(:disabled):hover { color: var(--letter-seal); }
 .entry-card.scroll-surface .entry-error { color: var(--state-danger); }
 
-@media (max-height: 560px) {
+@container page (max-height: 560px) {
   .letter-fret-corner { width: 29px; height: 29px; stroke-width: 1.17; }
   .settings-confirm.scroll-surface .settings-confirm-emblem { display: grid; width: 30px; height: 30px; margin-bottom: 7px; }
   .settings-confirm.scroll-surface .settings-confirm-emblem .ly-icon { width: 27px; height: 27px; }
