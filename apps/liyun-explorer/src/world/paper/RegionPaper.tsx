@@ -170,12 +170,18 @@ export default memo(function RegionPaper({ camera, viewport, unlockedIds, event,
         <filter id={`${pattern}-soft`} x="-15%" y="-15%" width="130%" height="135%">
           <feDropShadow dx="3" dy="7" stdDeviation="18" floodColor="#5f4a26" floodOpacity=".16" />
         </filter>
+        {/* 宣纸纹样：银杏叶、山脊与河流线，平铺全纸 */}
+        <pattern id={`${pattern}-ornament`} patternUnits="userSpaceOnUse" width={PAPER_TILE} height={PAPER_TILE}
+          patternTransform="rotate(-8)">
+          <image href="/assets/regions/xuan-ornament.webp" width={PAPER_TILE} height={PAPER_TILE} preserveAspectRatio="none" />
+        </pattern>
       </defs>
       {staticPath && <g filter={`url(#${pattern}-soft)`}>
         {PAPER_FRINGE.map(([width, alpha]) => <path key={width} d={staticPath} fill="none"
           stroke={`url(#${pattern}) ${PAPER_COLOR}`} strokeWidth={width} strokeOpacity={alpha} strokeLinejoin="round" />)}
         <path d={staticPath} fill={`url(#${pattern}) ${PAPER_COLOR}`} />
         <path d={staticPath} fill={`url(#${pattern}-fibre)`} opacity=".3" />
+        <path d={staticPath} fill={`url(#${pattern}-ornament)`} opacity=".85" />
         <path d={staticPath} fill={`url(#${pattern}-shade)`} />
         <path d={staticPath} fill={`url(#${pattern}-sheen)`} />
       </g>}
