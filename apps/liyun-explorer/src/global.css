@@ -19,5 +19,22 @@
 
 /* 纸底：颜色取自地图图片自身的纸边（236,230,211） */
 .scene-paper{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--paper-map)}
+
+/* 云流：与霜降雅集同款背景动效，缓慢横向漂移 */
+.scene-clouds{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;transform:translate3d(var(--par-x,0px),var(--par-y,0px),0)}
+.scene-clouds .cloud-layer{position:absolute;left:-45%;right:-45%;top:-30%;bottom:-30%;background-image:url('/assets/regions/ink-cloud-soft.webp');background-repeat:repeat}
+.scene-clouds .cloud-layer.far{background-size:1500px auto;opacity:.13;animation:cloud-drift 240s linear infinite}
+.scene-clouds .cloud-layer.near{background-size:2100px auto;opacity:.09;animation:cloud-drift-near 180s linear infinite}
+@keyframes cloud-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-1500px,0,0)}}
+@keyframes cloud-drift-near{from{transform:translate3d(0,0,0)}to{transform:translate3d(-2100px,0,0)}}
+
+/* 松冠与山影随风轻摆 */
+.border-art.pine{transform-origin:50% 100%;animation:canopy-sway 9s ease-in-out infinite alternate}
+.border-art.mountain{transform-origin:50% 100%;animation:canopy-sway 13s ease-in-out infinite alternate-reverse}
+@keyframes canopy-sway{from{transform:rotate(-.4deg)}to{transform:rotate(.5deg)}}
+
+/* 纵深：画面层随指针轻微反向位移 */
+.scene-art img{transform:translate3d(calc(var(--par-x,0px) * -.4),calc(var(--par-y,0px) * -.3),0)}
+html[data-motion='reduced'] .scene-clouds .cloud-layer,html[data-motion='reduced'] .border-art.pine,html[data-motion='reduced'] .border-art.mountain{animation:none}
 .content-preview-banner { position: fixed; z-index: 9999; top: 8px; left: 50%; transform: translateX(-50%); max-width: 85vw; padding: 8px 14px; background: var(--jade-950); color: var(--paper-100); border: 1px solid var(--gold-500); font-size: 12px; box-shadow: var(--sh-soft); }
 .content-preview-banner a { color: var(--gold-200); margin-left: 14px; }

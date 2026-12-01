@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T12:53:45.765Z",
+  "generatedAt": "2026-12-01T13:08:11.603Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 29238141,
+  "totalBytes": 29488381,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -231,6 +231,11 @@
       "path": "public/assets/paintings/waterbirds.webp",
       "bytes": 369078,
       "sha256": "6b813d1088107eedb43fafbbc6cd3e22f3ef109745c888e1f7bf476d557528bb"
+    },
+    {
+      "path": "public/assets/regions/ink-cloud-soft.webp",
+      "bytes": 250240,
+      "sha256": "cb9086539d70b923ab3b42c078a6e797de24c3e9da0fe5ef9ba9335b520a97e5"
     },
     {
       "path": "public/assets/regions/ink-cloud.webp",

@@ -34,6 +34,18 @@ export default function App() {
   const [paperInFlight, setPaperInFlight] = useState(false);
   const [ambientReady, setAmbientReady] = useState(false);
   useEffect(() => {
+    if (motion.reducedMotion) return;
+    const root = document.documentElement;
+    const onMove = (event: PointerEvent) => {
+      const x = (event.clientX / innerWidth - .5) * 2;
+      const y = (event.clientY / innerHeight - .5) * 2;
+      root.style.setProperty('--par-x', (x * 6).toFixed(2) + 'px');
+      root.style.setProperty('--par-y', (y * 4).toFixed(2) + 'px');
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [motion.reducedMotion]);
+  useEffect(() => {
     const curtain = document.getElementById('arrival');
     if (!curtain?.parentElement) { setArrivalReady(true); return; }
     const observer = new MutationObserver(() => {
@@ -56,6 +68,7 @@ export default function App() {
   const previewId = ui.activityReturn?.kind === 'map' ? ui.activityReturn.landmarkId : null;
   return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused}>
     <div className="scene-paper" aria-hidden="true" />
+    <div className="scene-clouds" aria-hidden="true"><i className="cloud-layer far"/><i className="cloud-layer near"/></div>
     <WorldLayer cameraStore={map.cameraStore} map={{
       viewport: map.viewport, landmarks: LANDMARKS, discoveredIds: state.discoveredIds, selectedId: ui.selectedId, playerUV: displayPlayerUV(state.playerUV),
       liveLocation: map.reading, locationFresh: map.freshLocation, headingAngle: map.headingAngle, event: journey.event, reducedMotion: motion.reducedMotion,
