@@ -83,6 +83,7 @@ export async function readPhotoUpload(req) {
   if ([...form.keys()].length !== 2 || form.getAll('photo').length !== 1 || form.getAll('metadata').length !== 1) fail('上传须包含一张照片和一份打卡信息');
   const photo = form.get('photo'), meta = form.get('metadata');
   if (!(photo instanceof File) || !Object.hasOwn(MIME_FORMATS,photo.type) || typeof meta !== 'string' || meta.length > 2048) fail('照片或打卡信息无效', 415);
+  if (photo.type !== 'image/avif') fail('请先在本机将照片压缩为 AVIF 后再上传',415);
   let metadata;
   try { metadata = JSON.parse(meta); } catch { fail('打卡信息不是有效JSON'); }
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata) || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(metadata.requestId ?? '')) fail('打卡请求标识无效');

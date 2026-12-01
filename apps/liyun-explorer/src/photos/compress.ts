@@ -4,7 +4,7 @@ export type PreparedPhoto = CompressedPhoto & {capturedAt:number};
 export const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 export const MAX_PHOTO_BYTES = 1536 * 1024;
 export const MAX_PHOTO_EDGE = 1920;
-export const MIME_ORDER: PhotoMime[] = ['image/avif','image/webp','image/jpeg'];
+export const MIME_ORDER: PhotoMime[] = ['image/avif'];
 export function photoSize(width:number,height:number,edge=MAX_PHOTO_EDGE) {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || width*height > 64_000_000) throw new Error('照片尺寸无效或过大，请换一张照片');
   const scale = Math.min(1,edge/Math.max(width,height));
@@ -18,7 +18,8 @@ export function validateSource(file:File) {
 const aborted = (signal:AbortSignal) => { if (signal.aborted) throw new DOMException('已取消','AbortError'); };
 const encodeCanvas = (canvas:HTMLCanvasElement,mime:string,quality:number) => new Promise<Blob | null>(resolve=>canvas.toBlob(resolve,mime,quality));
 
-async function avif(canvas:HTMLCanvasElement,signal:AbortSignal):Promise<Blob | null> {
+async function avif(canvas:HTMLCanvasElement,signal:AbortSignal,quality:number):Promise<Blob | null> {
+  aborted(signal);
   if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined') return null;
   return new Promise(resolve=>{
     let worker:Worker;
@@ -33,7 +34,7 @@ async function avif(canvas:HTMLCanvasElement,signal:AbortSignal):Promise<Blob | 
     worker.onmessage = e => finish(e.data.bytes instanceof ArrayBuffer ? new Blob([e.data.bytes],{type:'image/avif'}) : null);
     worker.onerror = e => { e.preventDefault();finish(null); };
     const pixels = canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data;
-    worker.postMessage({pixels,width:canvas.width,height:canvas.height},[pixels.buffer]);
+    worker.postMessage({pixels,width:canvas.width,height:canvas.height,quality},[pixels.buffer]);
   });
 }
 async function canPreview(blob:Blob) {
@@ -55,22 +56,21 @@ export async function compressPhoto(file:File,signal:AbortSignal,onStage?:(text:
     const context=canvas.getContext('2d');if (!context) throw new Error('设备无法压缩图片，请换一个浏览器重试');
     context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
     context.drawImage(image,0,0,canvas.width,canvas.height); // Browser applies image orientation; metadata is not copied.
-    for (const mime of MIME_ORDER) {
-      aborted(signal);onStage?.(`正在本机压缩为 ${mime === 'image/jpeg' ? 'JPG' : mime.split('/')[1].toUpperCase()}…`);
+    onStage?.('正在本机压缩为 AVIF…');
+    // Unsupported canvas encoders return PNG. Only actual AVIF output can leave
+    // this function; the local WASM encoder provides AVIF on those browsers.
+    for (const quality of [.72,.55,.4]) {
       let blob:Blob | null = null;
-      if (mime === 'image/avif') {
-        // Native support is checked by the returned MIME, never by the requested name.
-        blob = await encodeCanvas(canvas,mime,.72);
-        if (blob?.type !== mime) blob = await avif(canvas,signal);
-      } else {
-        for (const quality of [.82,.68,.52]) {
-          blob = await encodeCanvas(canvas,mime,quality);aborted(signal);
-          if (blob?.type !== mime || blob.size <= MAX_PHOTO_BYTES) break;
-        }
-      }
+      try { blob = await encodeCanvas(canvas,'image/avif',quality); } catch { /* Try the bundled AVIF encoder below. */ }
       aborted(signal);
-      if (blob && blob.type === mime && blob.size > 0 && blob.size <= MAX_PHOTO_BYTES && await canPreview(blob)) return {blob,...size,originalBytes:file.size,mimeType:mime};
+      if (blob?.type !== 'image/avif') break;
+      if (blob.size > 0 && blob.size <= MAX_PHOTO_BYTES && await canPreview(blob)) {aborted(signal);return {blob,...size,originalBytes:file.size,mimeType:'image/avif'};}
     }
-    throw new Error('照片仍然过大或编码失败，请重新拍摄');
+    for (const quality of [58,42,28]) {
+      const blob = await avif(canvas,signal,quality);aborted(signal);
+      if (!blob) break;
+      if (blob.size > 0 && blob.size <= MAX_PHOTO_BYTES && await canPreview(blob)) {aborted(signal);return {blob,...size,originalBytes:file.size,mimeType:'image/avif'};}
+    }
+    throw new Error('AVIF 压缩未完成，请重新拍摄或更换浏览器后重试；照片未上传');
   } finally { URL.revokeObjectURL(source);image.src='';canvas.width=0;canvas.height=0; }
 }

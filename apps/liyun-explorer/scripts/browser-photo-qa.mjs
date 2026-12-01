@@ -66,7 +66,7 @@ async function open(mode='avif',viewport={width:1440,height:900}) {
     function Orientation(){}Orientation.requestPermission=async()=> 'granted';Object.defineProperty(window,'DeviceOrientationEvent',{value:Orientation});
     const original=HTMLCanvasElement.prototype.toBlob;
     if(mode!=='avif') {
-      Object.defineProperty(window,'Worker',{value:undefined});
+      if(mode==='unavailable')Object.defineProperty(window,'Worker',{value:undefined});
       HTMLCanvasElement.prototype.toBlob=function(callback,type,quality){return original.call(this,callback,(type==='image/avif'||(mode==='jpeg'&&type==='image/webp'))?'image/png':type,quality);};
     }
   },{gps:PHOTO_ANCHORS.wencui,mode});
@@ -101,7 +101,15 @@ try {
   await selectWencui(guest.page);
   check('Guest sees honest login requirement and cannot fake an uploaded check-in',await guest.page.getByRole('button',{name:'登录后拍照打卡'}).isVisible());
   check('AVIF worker/wasm not loaded on first map render',!network.some(n=>/\.wasm$|avif\.worker/.test(n.path)));await guest.context.close();
-  for(const mode of ['avif','webp','jpeg']) {
+  const unavailable=await open('unavailable');
+  await login(unavailable.page,'photo-browser-unavailable');await selectWencui(unavailable.page);
+  await unavailable.page.getByRole('button',{name:'定位并显示朝向',exact:true}).last().click();
+  await unavailable.page.getByTestId('check-in-status').filter({hasText:'已进入'}).waitFor();
+  await openCamera(unavailable.page);await unavailable.page.getByTestId('photo-shutter-button').click();
+  await unavailable.page.getByRole('alert').filter({hasText:'AVIF 压缩未完成'}).waitFor();
+  check('Failed AVIF encoding blocks upload instead of sending PNG/WebP/JPEG',await unavailable.page.getByTestId('photo-upload-button').isDisabled()&&store.db.prepare('SELECT count(*) AS n FROM photo_checkins').get().n===0);
+  await unavailable.context.close();
+  for(const mode of ['avif','wasm']) {
     const h=await open(mode,mode==='avif'?{width:1440,height:900}:{width:844,height:390});const {page}=h;
     await login(page,'photo-browser-'+mode);await selectWencui(page);
     check(`${mode}: there are no file inputs or album entry points`,await page.locator('input[type="file"]').count()===0&&await page.getByRole('button',{name:'从相册选择'}).count()===0);
@@ -125,7 +133,7 @@ try {
     await page.getByTestId('check-in-status').filter({hasText:'已进入'}).waitFor();
     if(mode==='avif')await page.screenshot({path:path.join(out,'desktop-live-preview.png')});
     const frame=await takePhoto(page);
-    const label=await page.getByTestId('photo-compression').innerText();check(`${mode}: expected actual compression format`,label.startsWith(mode.toUpperCase()));formats.push({requested:mode,label});
+    const label=await page.getByTestId('photo-compression').innerText();check(`${mode}: expected actual compression format`,label.startsWith('AVIF'));formats.push({requested:mode,label});
     const scale=Math.min(1,1920/Math.max(frame.width,frame.height)),width=Math.round(frame.width*scale),height=Math.round(frame.height*scale);
     check(`${mode}: live frame keeps aspect ratio within 1920 pixels`,label.includes(`${width} × ${height}`));
     check(`${mode}: live snapshot preview decodes`,await page.getByAltText('待上传照片预览').evaluate((img,width)=>img.complete&&img.naturalWidth===width,width));
@@ -161,7 +169,7 @@ try {
     check(`${mode}: only server-confirmed upload updates point completion`,await page.getByTestId('game-stage').getAttribute('data-progress')==='3');
     const user=store.db.prepare('SELECT id FROM users WHERE student_id=?').get('photo-browser-'+mode), records=store.getPhotoCheckins(user.id);
     check(`${mode}: real backend has exactly one photo and matching progress`,records.length===1&&store.getProgress(user.id).state.discoveredIds.includes('wencui'));
-    check(`${mode}: backend stored genuine requested format`,records[0].mimeType===`image/${mode}`);
+    check(`${mode}: backend stored genuine requested format`,records[0].mimeType==='image/avif');
     await page.getByAltText('我的打卡照片').waitFor();await page.getByAltText('我的打卡照片').evaluate(img=>img.decode());
     await page.screenshot({path:path.join(out,`${mode}-saved-${mode==='avif'?'desktop':'mobile'}.png`)});
     if(mode==='avif') {
@@ -171,7 +179,7 @@ try {
       await page.setViewportSize({width:844,height:390});await page.getByAltText('我的打卡照片').scrollIntoViewIfNeeded();
       await page.screenshot({path:path.join(out,'mobile-saved-photo.png')});
     }
-    if(mode==='webp') {
+    if(mode==='wasm') {
       await page.waitForTimeout(900);await page.getByRole('button',{name:'关闭面板',exact:true}).click();
       await page.getByTestId('cinematic-screen').waitFor();
       await page.getByRole('button',{name:'继续探索',exact:false}).click();
