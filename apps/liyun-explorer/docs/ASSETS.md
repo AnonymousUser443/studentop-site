@@ -117,7 +117,8 @@ pwsh -File scripts/fonts-build.ps1 -SerifSource "C:/Windows/Fonts/NotoSerifSC-VF
 | 文件或模块 | 来源与用途 |
 | --- | --- |
 | `public/assets/paintings/*.webp` | 取自本项目「霜降雅集」应用的手绘校园插画（frost.studentop.cn，1400×880），用作备选底图 |
-| `public/assets/paintings/frost-frame.webp` | 霜降雅集主界面的边框原画截取（1920×1080），作为理韵寻踪的主背景 |
+| `public/assets/paintings/frost-frame.webp` | 霜降雅集主界面的边框原画截取（1920×1080）；仅作抠图源，构建时从 dist 移除，不随玩家包分发 |
+| `public/assets/paintings/frost-frame-keyed.webp` | 由上述原画按底色色差抠出的图案蒙版（树枝 / 人物 / 山川透明边）；作为玩家端取景框叠在地图上（`.scene-art`，z-index 5），画面图案本身围出地图边界 |
 | `src/hud/Scenery.tsx` | 程序内 SVG：地图四周的远山、雾带、湖面、坡岸、松枝、山亭与扁舟 |
 | `src/hud/Ornaments.tsx` | 程序内 SVG：品牌门景、菜单底形、罗盘、纸片云纹与边饰 |
 | `src/hud/Icon.tsx` | 程序内 SVG：书本、枫叶、图鉴、设置等 UI 图标 |

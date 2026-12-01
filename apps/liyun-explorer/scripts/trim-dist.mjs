@@ -12,6 +12,7 @@ const sourceOnly = [
   'assets/maps/campus.png', 'assets/maps/campus.webp',
   'assets/maps/campus-enhanced.webp', 'assets/maps/campus-enhanced-mobile.webp',
   'assets/maps/calibrated/campus_no_labels.png',
+  'assets/paintings/frost-frame.webp',
 ];
 let removedBytes = 0;
 for (const name of sourceOnly) {

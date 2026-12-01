@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-14T19:02:53.081Z",
+  "generatedAt": "2026-12-01T12:06:21.000Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 28942574,
+  "totalBytes": 29237954,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -211,6 +211,11 @@
       "path": "public/assets/paintings/frost-frame.webp",
       "bytes": 194266,
       "sha256": "555143850816eed4fa95101afebcc2c3165fa1d68d71ac4facd1ac46ec5d445a"
+    },
+    {
+      "path": "public/assets/paintings/frost-frame-keyed.webp",
+      "bytes": 295380,
+      "sha256": "8a1f80999d4a6e39385aedc57b101bf586abdd6b4e9f333ed5dbe8e0b97a4983"
     },
     {
       "path": "public/assets/paintings/library.webp",

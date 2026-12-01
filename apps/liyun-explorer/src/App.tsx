@@ -56,7 +56,6 @@ export default function App() {
   const previewId = ui.activityReturn?.kind === 'map' ? ui.activityReturn.landmarkId : null;
   return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused}>
     <div className="scene-paper" aria-hidden="true" />
-    <div className="scene-painting" aria-hidden="true"><img src="/assets/paintings/frost-frame.webp" alt="" decoding="async" /><span className="scene-painting-haze" /></div>
     <WorldLayer cameraStore={map.cameraStore} map={{
       viewport: map.viewport, landmarks: LANDMARKS, discoveredIds: state.discoveredIds, selectedId: ui.selectedId, playerUV: displayPlayerUV(state.playerUV),
       liveLocation: map.reading, locationFresh: map.freshLocation, headingAngle: map.headingAngle, event: journey.event, reducedMotion: motion.reducedMotion,
@@ -67,6 +66,7 @@ export default function App() {
       spec: qualitySpec, paused: worldPaused || paperInFlight, seed: 42, fixedTime: journey.fixedTime,
     } : undefined} />
     <div className="scene-vignette" />
+    <div className="scene-art" aria-hidden="true"><img src="/assets/paintings/frost-frame-keyed.webp" alt="" decoding="async" /></div>
     {art.pine && <img className="border-art pine" src="/assets/art/pine-left.webp" alt="" onError={() => setArt(current => ({ ...current, pine: false }))} />}
     {art.mountain && <img className="border-art mountain" src="/assets/art/mountain-right.webp" alt="" onError={() => setArt(current => ({ ...current, mountain: false }))} />}
     <div className="hud-layer" inert={map.portrait || ui.activityOpen || ui.route !== 'map' || Boolean(cinematic)}><Hud
