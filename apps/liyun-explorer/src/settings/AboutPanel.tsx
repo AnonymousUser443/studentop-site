@@ -8,8 +8,8 @@ export default function AboutPanel() {
       <div><p className="settings-about-eyebrow">北京理工大学 · 良乡校区</p><h3>理韵寻踪</h3><p>跟随地图走进校园，在熟悉的建筑与风景之间，收集属于自己的校园记忆。</p><span className="settings-version">探索版 · v1.0.0</span></div>
     </article>
     <div className="settings-rows">
-      <SettingRow label="界面语言" hint="当前提供简体中文" control={<span className="settings-value">简体中文</span>} />
-      <SettingRow label="探索与存档" hint="定位与朝向只用于当前探索；游客存档保存在本机，登录后可同步旅途。" control={<Icon name="compass" />} />
+      <SettingRow label="界面语言" control={<span className="settings-value">简体中文</span>} />
+      <SettingRow label="探索与存档" control={<Icon name="compass" />} />
     </div>
     <section className="settings-license" aria-labelledby="settings-license-title">
       <h3 id="settings-license-title">字体与开源许可</h3>

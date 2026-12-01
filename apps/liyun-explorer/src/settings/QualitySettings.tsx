@@ -26,8 +26,8 @@ export default function QualitySettings({ isFullscreen, onFullscreen }: { isFull
     <div className="settings-quality-summary"><span className="settings-quality-seal" aria-hidden="true">画</span><div><strong>{QUALITY_LABELS[settings.qualityPreset]}</strong><p>{changedCount ? `基于${QUALITY_LABELS[base]}，已调整 ${changedCount} 项参数` : '预设会统一调整精度、光影与环境效果'}</p></div><span className="settings-quality-count">{changedCount ? `${changedCount} 项` : '预设'}</span></div>
     {(reducedMotion || settings.qualityPreset === 'low') && <p className="settings-policy-note">{systemReduced ? '系统已启用减少动态效果。' : settings.reducedMotion ? '已启用减少动态效果。' : '流畅预设已启用轻量显示。'}环境动画、宣纸揭景和背景模糊会自动收敛；下方仍显示你的配置。</p>}
     <div className="settings-rows">
-      <SettingRow label="画面预设" hint="切换预设会替换下方自定义参数" control={<SettingSelect value={settings.qualityPreset} options={qualityOptions} onChange={value => setPreset(value as QualityPreset)} ariaLabel="画面预设" />} />
-      <SettingRow label="界面缩放" hint="调整地图 HUD 的尺寸" control={<SettingSelect value={String(settings.hudScale)} options={options([['0.9', '紧凑 · 90%'], ['1', '标准 · 100%'], ['1.12', '舒适 · 112%']])} onChange={value => update({ hudScale: Number(value) as .9 | 1 | 1.12 })} ariaLabel="界面缩放" />} />
+      <SettingRow label="画面预设" control={<SettingSelect value={settings.qualityPreset} options={qualityOptions} onChange={value => setPreset(value as QualityPreset)} ariaLabel="画面预设" />} />
+      <SettingRow label="界面缩放" control={<SettingSelect value={String(settings.hudScale)} options={options([['0.9', '紧凑 · 90%'], ['1', '标准 · 100%'], ['1.12', '舒适 · 112%']])} onChange={value => update({ hudScale: Number(value) as .9 | 1 | 1.12 })} ariaLabel="界面缩放" />} />
       <SettingRow label="全屏显示" control={<button type="button" className="settings-inline-button" onClick={onFullscreen}>{isFullscreen ? '退出全屏' : '进入全屏'} <span aria-hidden="true">↗</span></button>} />
     </div>
     <h3 className="settings-subtitle">画面细节<span>滑条松手后应用，单项修改将标记为自定义</span></h3>
@@ -40,13 +40,13 @@ export default function QualitySettings({ isFullscreen, onFullscreen }: { isFull
       {numberSlider('backdropBlur', '背景模糊', 0, 16, 1, ' px')}
       <SettingRow label="面板阴影" customized={changed('dropShadows')} control={<SettingSelect value={configured.dropShadows} options={options([['flat', '平面'], ['soft', '柔和'], ['rich', '丰富']])} onChange={value => setOverride('dropShadows', value as QualitySpec['dropShadows'])} ariaLabel="面板阴影" />} />
       <SettingRow label="宣纸揭景细节" customized={changed('inkRevealFidelity')} control={<SettingSelect value={configured.inkRevealFidelity} options={options([['simple', '简洁'], ['full', '完整']])} onChange={value => setOverride('inkRevealFidelity', value as QualitySpec['inkRevealFidelity'])} ariaLabel="宣纸揭景细节" />} />
-      <SettingRow label="环境呼吸" hint="HUD 呼吸与纸面微尘" customized={changed('cssAmbient')} control={<SettingSwitch checked={configured.cssAmbient} onChange={value => setOverride('cssAmbient', value)} ariaLabel="环境呼吸" />} />
+      <SettingRow label="环境呼吸" customized={changed('cssAmbient')} control={<SettingSwitch checked={configured.cssAmbient} onChange={value => setOverride('cssAmbient', value)} ariaLabel="环境呼吸" />} />
     </div>
     <h3 className="settings-subtitle">舒适与性能</h3>
     <div className="settings-rows">
-      <SettingRow label="减少动态效果" hint={systemReduced ? '系统偏好正在生效，游戏内关闭也会保留系统保护' : '减少位移、呼吸与环境动画'} control={<SettingSwitch checked={settings.reducedMotion} onChange={value => update({ reducedMotion: value })} ariaLabel="减少动态效果" />} />
-      <SettingRow label="减少强闪光" hint="收敛高亮闪烁与扫光" control={<SettingSwitch checked={settings.reduceFlash} onChange={value => update({ reduceFlash: value })} ariaLabel="减少强闪光" />} />
-      <SettingRow label="自动降低画质" hint="持续卡顿时自动降低一档；关闭后保留当前画质" control={<SettingSwitch checked={settings.autoDegrade} onChange={value => update({ autoDegrade: value })} ariaLabel="自动降级" />} />
+      <SettingRow label="减少动态效果" control={<SettingSwitch checked={settings.reducedMotion} onChange={value => update({ reducedMotion: value })} ariaLabel="减少动态效果" />} />
+      <SettingRow label="减少强闪光" control={<SettingSwitch checked={settings.reduceFlash} onChange={value => update({ reduceFlash: value })} ariaLabel="减少强闪光" />} />
+      <SettingRow label="自动降低画质" control={<SettingSwitch checked={settings.autoDegrade} onChange={value => update({ autoDegrade: value })} ariaLabel="自动降级" />} />
     </div>
     {settings.degradedFrom && <div className="settings-degrade-note"><span>曾因性能自动降级，原档位为{QUALITY_LABELS[settings.degradedFrom]}。</span><button type="button" className="settings-inline-button" onClick={restoreDegraded}>恢复原档</button></div>}
   </>;
