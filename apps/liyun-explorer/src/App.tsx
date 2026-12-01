@@ -27,7 +27,7 @@ function WorldLayer({ cameraStore, map, light }: {
 
 export default function App() {
   const stage = useRef<HTMLDivElement>(null);
-  const { state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained, actions } = useExplorerController(stage);
+  const { photo, state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained, actions } = useExplorerController(stage);
   const [art, setArt] = useState({ pine: true, mountain: true });
   const [arrivalReady, setArrivalReady] = useState(() => !document.getElementById('arrival'));
   const [entryDismissed, setEntryDismissed] = useState(entry.entered);
@@ -73,7 +73,7 @@ export default function App() {
       progress={progress} collected={state.discoveredIds.length} activePanel={ui.activePanel} selected={selected} discovered={Boolean(selected && state.discoveredIds.includes(selected.id))}
       checkIn={selected ? checkInEligibility(selected.id, map.location.state) : null} state={state} landmarks={LANDMARKS} entered={entry.entered}
       toast={announcement?.text ?? null} announcement={announcement} activityReturn={Boolean(ui.activityReturn)} isFullscreen={environment.isFullscreen} audioBlocked={audio.blocked}
-      account={session.account} loginBusy={session.loginBusy || session.restoring} loginError={session.loginError} onPanel={ui.showPanel} onSelect={ui.select} onClose={ui.close}
+      photo={photo} account={session.account} loginBusy={session.loginBusy || session.restoring} loginError={session.loginError} onPanel={ui.showPanel} onSelect={ui.select} onClose={ui.close}
       onExplore={() => ui.selectedId && journey.discover(ui.selectedId)} onLocate={map.locate} onSettings={actions.updateSettings} onReset={() => { void actions.reset().catch(() => undefined); }}
       onFullscreen={environment.fullscreen} onCenter={map.center} onEnter={actions.enter} onLogin={session.login} onGuest={actions.guest} onLogout={actions.logout}
       onEntryDismissed={() => setEntryDismissed(true)}

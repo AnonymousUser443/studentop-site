@@ -1,0 +1,230 @@
+{
+  "passed": true,
+  "baseline": "56f5a25bd4d67df33f9c3a23e4a5b073208dd8da",
+  "workingTree": true,
+  "simulatedGps": true,
+  "syntheticCamera": true,
+  "physicalCameraAccessed": false,
+  "realHttpUpload": true,
+  "realSqlite": true,
+  "frontendServerStarted": false,
+  "productionDeployed": false,
+  "checks": [
+    {
+      "name": "Guest sees honest login requirement and cannot fake an uploaded check-in",
+      "passed": true
+    },
+    {
+      "name": "AVIF worker/wasm not loaded on first map render",
+      "passed": true
+    },
+    {
+      "name": "avif: there are no file inputs or album entry points",
+      "passed": true
+    },
+    {
+      "name": "avif: camera is never requested before the user clicks",
+      "passed": true
+    },
+    {
+      "name": "Denied camera has retry feedback and no album fallback",
+      "passed": true
+    },
+    {
+      "name": "Cancelling a pending camera request stops its late stream",
+      "passed": true
+    },
+    {
+      "name": "avif: shutter requires arrival even while live preview works",
+      "passed": true
+    },
+    {
+      "name": "avif: rear-camera preference never requests audio",
+      "passed": true
+    },
+    {
+      "name": "avif: expected actual compression format",
+      "passed": true
+    },
+    {
+      "name": "avif: live frame keeps aspect ratio within 1920 pixels",
+      "passed": true
+    },
+    {
+      "name": "avif: live snapshot preview decodes",
+      "passed": true
+    },
+    {
+      "name": "avif: taking a frame releases every media track",
+      "passed": true
+    },
+    {
+      "name": "Cancelling a retake preserves the existing camera snapshot",
+      "passed": true
+    },
+    {
+      "name": "Background stops the camera and does not silently reopen it",
+      "passed": true
+    },
+    {
+      "name": "Orientation changes preserve the photo draft",
+      "passed": true
+    },
+    {
+      "name": "Outside campus cannot upload a prepared image",
+      "passed": true
+    },
+    {
+      "name": "Poor GPS accuracy keeps prepared photo but blocks upload",
+      "passed": true
+    },
+    {
+      "name": "Failed upload does not mark progress or discard selected photo",
+      "passed": true
+    },
+    {
+      "name": "Lost success response is not shown as success before acknowledgement",
+      "passed": true
+    },
+    {
+      "name": "Uploading state disables duplicate submit",
+      "passed": true
+    },
+    {
+      "name": "avif: only server-confirmed upload updates point completion",
+      "passed": true
+    },
+    {
+      "name": "avif: real backend has exactly one photo and matching progress",
+      "passed": true
+    },
+    {
+      "name": "avif: backend stored genuine requested format",
+      "passed": true
+    },
+    {
+      "name": "Reload restores real photo and cloud progress without a fresh GPS fix",
+      "passed": true
+    },
+    {
+      "name": "webp: there are no file inputs or album entry points",
+      "passed": true
+    },
+    {
+      "name": "webp: camera is never requested before the user clicks",
+      "passed": true
+    },
+    {
+      "name": "webp: shutter requires arrival even while live preview works",
+      "passed": true
+    },
+    {
+      "name": "webp: rear-camera preference never requests audio",
+      "passed": true
+    },
+    {
+      "name": "webp: expected actual compression format",
+      "passed": true
+    },
+    {
+      "name": "webp: live frame keeps aspect ratio within 1920 pixels",
+      "passed": true
+    },
+    {
+      "name": "webp: live snapshot preview decodes",
+      "passed": true
+    },
+    {
+      "name": "webp: taking a frame releases every media track",
+      "passed": true
+    },
+    {
+      "name": "webp: only server-confirmed upload updates point completion",
+      "passed": true
+    },
+    {
+      "name": "webp: real backend has exactly one photo and matching progress",
+      "passed": true
+    },
+    {
+      "name": "webp: backend stored genuine requested format",
+      "passed": true
+    },
+    {
+      "name": "Expired session has a working sign-in recovery path",
+      "passed": true
+    },
+    {
+      "name": "Reauthentication restores the same account photo",
+      "passed": true
+    },
+    {
+      "name": "jpeg: there are no file inputs or album entry points",
+      "passed": true
+    },
+    {
+      "name": "jpeg: camera is never requested before the user clicks",
+      "passed": true
+    },
+    {
+      "name": "jpeg: shutter requires arrival even while live preview works",
+      "passed": true
+    },
+    {
+      "name": "jpeg: rear-camera preference never requests audio",
+      "passed": true
+    },
+    {
+      "name": "jpeg: expected actual compression format",
+      "passed": true
+    },
+    {
+      "name": "jpeg: live frame keeps aspect ratio within 1920 pixels",
+      "passed": true
+    },
+    {
+      "name": "jpeg: live snapshot preview decodes",
+      "passed": true
+    },
+    {
+      "name": "jpeg: taking a frame releases every media track",
+      "passed": true
+    },
+    {
+      "name": "jpeg: only server-confirmed upload updates point completion",
+      "passed": true
+    },
+    {
+      "name": "jpeg: real backend has exactly one photo and matching progress",
+      "passed": true
+    },
+    {
+      "name": "jpeg: backend stored genuine requested format",
+      "passed": true
+    },
+    {
+      "name": "No unexpected browser runtime/console errors",
+      "passed": true
+    }
+  ],
+  "formats": [
+    {
+      "requested": "avif",
+      "label": "AVIF · 1920 × 1440\n90 KiB → 4 KiB"
+    },
+    {
+      "requested": "webp",
+      "label": "WEBP · 1920 × 1440\n108 KiB → 13 KiB"
+    },
+    {
+      "requested": "jpeg",
+      "label": "JPEG · 1920 × 1440\n108 KiB → 32 KiB"
+    }
+  ],
+  "expectedFailures": [
+    "Injected HTTP 503 upload failure",
+    "Injected lost success response",
+    "Injected expired session"
+  ],
+  "errors": []
+}

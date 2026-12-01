@@ -44,6 +44,16 @@ describe('save lifecycle and isolated authoring modes', () => {
 });
 
 describe('serial cloud writes', () => {
+  it('serializes autosave, photo upload and reset in one queue, even when queued in the same turn', async () => {
+    const calls:string[]=[];
+    let release:()=>void=()=>undefined;
+    const write=createCloudWriter(async()=>{calls.push('save');await new Promise<void>(resolve=>{release=resolve;});},()=> 'token');
+    const save=write('token',createInitialState());
+    const photo=write.run(async()=>{calls.push('photo');});
+    const reset=write.run(async()=>{calls.push('reset');});
+    await vi.waitFor(()=>expect(calls).toEqual(['save']));
+    release();await Promise.all([save,photo,reset]);expect(calls).toEqual(['save','photo','reset']);
+  });
   it('awaits an older in-flight save before sending the empty reset and resolves only after the reset is stored', async () => {
     const sends: string[][] = [];
     let releaseFirst: () => void = () => undefined, releaseReset: () => void = () => undefined;
