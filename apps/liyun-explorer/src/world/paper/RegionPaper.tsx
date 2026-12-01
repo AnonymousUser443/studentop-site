@@ -181,7 +181,7 @@ export default memo(function RegionPaper({ camera, viewport, unlockedIds, event,
         <path d={staticPath} fill={`url(#${pattern}) ${PAPER_COLOR}`} />
         <path d={staticPath} fill={`url(#${pattern}-fibre)`} opacity=".3" />
         {/* 全纸落叶堆叠 */}
-        <path d={staticPath} fill={`url(#${pattern}-leaves)`} opacity=".6" />
+        <path d={staticPath} fill={`url(#${pattern}-leaves)`} opacity=".9" />
         {/* 纸边外溢两层银杏叶，让边界由叶堆自然盖住、变得不规则 */}
         <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves)`} strokeWidth="460" strokeOpacity=".45" strokeLinejoin="round" />
         <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves)`} strokeWidth="300" strokeOpacity=".9" strokeLinejoin="round" />
