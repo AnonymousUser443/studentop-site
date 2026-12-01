@@ -5,14 +5,14 @@ import { flyingIcon, paperStamp, scrollPart } from '../../ui/scrollDialog/motion
 import { Icon } from '../Icon';
 import './panels.css';
 
-type Props = Pick<HudProps, 'discovered' | 'checkIn' | 'onClose' | 'onCenter' | 'onExplore' | 'onLocate'> & { item: Landmark; reduced: boolean };
+type Props = Pick<HudProps, 'discovered' | 'checkIn' | 'onClose' | 'onCenter' | 'onLocate'> & { item: Landmark; reduced: boolean };
 const textPart = scrollPart(.39, 0, 8);
 const rewardsPart = scrollPart(.47, 0, 11);
 const collectedStamp = paperStamp(.31);
 const emptyStamp = scrollPart(.31, 4, 2);
 const noteCard = flyingIcon(.20);
 
-export default function LandmarkPanel({ item, discovered, checkIn, onClose, onCenter, onExplore, onLocate, reduced }: Props) {
+export default function LandmarkPanel({ item, discovered, checkIn, onClose, onCenter, onLocate, reduced }: Props) {
   return <>
     <div className="landmark-letter-lead">
       <motion.span className="landmark-paper-card-flight" variants={noteCard} custom={reduced} aria-hidden="true"><span className="landmark-paper-card"><Icon name={item.icon} /></span></motion.span>
@@ -26,8 +26,8 @@ export default function LandmarkPanel({ item, discovered, checkIn, onClose, onCe
     <motion.div variants={rewardsPart} custom={reduced}>
       <div className="landmark-reward"><span><Icon name="star" />{discovered ? '这段旅途已收入记忆' : `探索度 +${item.progress}%`}</span><span><Icon name="book" />{discovered ? '地标已收录' : '收录校园地标'}</span></div>
       {!discovered && <div className={`check-in-status ${checkIn?.allowed ? 'is-ready' : ''}`} data-testid="check-in-status" data-reason={checkIn?.reason} role="status"><p>{checkIn?.message}</p><small>{item.isBeacon ? '虚构信标按地图标记位置判定，无实体塔楼。' : ''}打卡范围：{checkIn?.radius ?? item.checkInRadius}米{checkIn?.distance !== null && checkIn?.distance !== undefined ? ` · 当前直线距离约${Math.ceil(checkIn.distance)}米` : ''}</small></div>}
-      {discovered ? <button className="parchment-button" onClick={() => { onClose(); onCenter(); }}>返回地图<Icon name="compass" /></button> : <><button className="parchment-button" data-testid="check-in-button" disabled={!checkIn?.allowed} onClick={onExplore}>{checkIn?.allowed ? '确认打卡' : '到达范围后可打卡'}<Icon name="star" /></button>{!checkIn?.allowed && <button className="outline-button check-in-locate" onClick={onLocate}>定位并显示朝向<Icon name="compass" /></button>}</>}
-      {!discovered && <p className="panel-footnote">到达地图点位附近，使用有效定位完成打卡</p>}
+      {discovered ? <button className="parchment-button" onClick={() => { onClose(); onCenter(); }}>返回地图<Icon name="compass" /></button> : <>{!checkIn?.allowed && <button className="outline-button check-in-locate" onClick={onLocate}>定位并显示朝向<Icon name="compass" /></button>}</>}
+      {!discovered && <p className="panel-footnote">到达点位后现场拍摄，上传成功后点亮地标</p>}
     </motion.div>
   </>;
 }

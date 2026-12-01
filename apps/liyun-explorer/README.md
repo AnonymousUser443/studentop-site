@@ -111,3 +111,7 @@ Framer 管界面与弹窗的进入、布局和退场；GSAP 管分区墨散与�
 | `public/assets/`、`scripts/` | 本地素材与主动维护 / 校验脚本 |
 
 继续维护请先读 [SCENE](docs/SCENE.md)、[HUD 交接](docs/hud-handoff.md)、[ASSETS](docs/ASSETS.md)、[ACCOUNT](docs/ACCOUNT.md)、[QA](docs/QA.md)。地图降采样或视口裁切不能改变地图 ID 与完整画布 UV 的含义。
+
+## 拍照打卡
+
+地标详情支持现场相机取景、本机压缩、上传后点亮及账号私有照片回显。须登录并以有效定位到达范围。运行、接口和部署要求见 [PHOTO-CHECKIN.md](docs/PHOTO-CHECKIN.md)。

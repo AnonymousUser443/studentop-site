@@ -1,6 +1,6 @@
 # 理韵寻踪 · 账号 API
 
-Node 24 内置 HTTP、SQLite 与 crypto，零 npm 依赖。游客入口独立于账号服务。
+Node 24内置HTTP、SQLite与crypto；照片校验新增Sharp运行依赖，在应用目录执行 `npm ci`。游客入口独立于账号服务；照片上传需要登录。照片接口、schema3和发布包说明见[PHOTO-CHECKIN.md](../docs/PHOTO-CHECKIN.md)。
 
 ## 运行配置
 
@@ -15,6 +15,7 @@ Node 24 内置 HTTP、SQLite 与 crypto，零 npm 依赖。游客入口独立于
 | LIYUN_DATA_DIR | 默认本模块旁的 data 目录；生产必须在 webroot/仓库外，例如 /var/lib/liyun-account |
 | NODE_ENV | 生产设置 production |
 | LIYUN_PUBLIC_ORIGIN | 生产必填精确 HTTPS origin，含公开端口，无尾斜杠；缺失/非法拒绝启动 |
+| LIYUN_DEV_PUBLIC_ORIGIN | 可选手机开发测试地址，例如当前隧道的完整HTTPS origin。统一启动器和独立开发服务均支持；本机来源继续可用，其他隧道地址仍拒绝。不能用于生产 |
 
 开发命令（仅由负责人执行）：
 
@@ -28,7 +29,7 @@ node server/server.mjs
 
 - 首次未占用的学号 / 游戏 ID 注册需昵称及 8–128 字符访问口令；不作学校实名核验，可使用测试 ID，请勿用真实姓名或复用学校密码。
 - 新口令用随机 16 字节盐、scrypt 64 字节摘要；校验 timingSafeEqual。错误口令不会更新昵称/登录时间/进度或签发会话。
-- 数据库 schema 2。schema 1 升级后原无口令账号锁定，旧令牌全部撤销；不能从公开登录接口设置其首口令。
+- 当前数据库schema3新增照片表及上传/重置代际，schema2正常账号与会话继续有效。schema1仍沿用锁定迁移：旧无口令账号锁定、旧令牌撤销，不能从公开接口设置首口令。
 - 管理员迁移只对已线下核验的旧账号开放，见[迁移步骤](<../docs/ACCOUNT.md#旧账号的受控迁移>)。无账号恢复/迁移 HTTP API。
 - 会话仍为随机 32 字节 Bearer token、30 天有效期，服务端仅存 SHA-256。
 - 账号 5 次失败 / 5 分钟；共享 socket 600 次失败 / 5 分钟仅作高阈值防滥用。429 带 Retry-After，窗口内不继续哈希；不信任客户端伪造的 X-Forwarded-For。节流为有界进程内状态，重启会重置，不能代替边缘防护。
@@ -47,7 +48,7 @@ playerUV 只允许起点或已发现地标的固定 UV，任意坐标回落起�
 在应用目录执行以下回归；具体通过结果应记录对应提交和测试环境：
 
 ```sh
-node --test server/store.test.mjs server/server.test.mjs
+npm run test:server
 npm test -- --run src/account.test.ts
 ```
 

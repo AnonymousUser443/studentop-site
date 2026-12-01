@@ -3,7 +3,8 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes, randomUUID, scrypt, scryptSync, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { sanitizeProgress } from './progress.mjs';
+import { sanitizeProgress, LANDMARK_UVS } from './progress.mjs';
+import { publishedAnchors } from './published-content.mjs';
 
 // 理韵寻踪账号与进度存储层。零 npm 依赖，只用 Node 内置 SQLite（与北湖霜降雅集一致）。
 // 数据落在 dataDir/liyun.sqlite（建议目录权限 0700，仅服务进程可读写）。
@@ -11,7 +12,7 @@ import { sanitizeProgress } from './progress.mjs';
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 天
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 export class AccountError extends Error {
   constructor(status, message) { super(message); this.name = 'AccountError'; this.status = status; }
@@ -91,6 +92,30 @@ export function openStore({ dataDir }) {
       PRAGMA user_version=2;
       COMMIT;`);
   }
+
+  // Photos share the SQLite transaction with progress: no orphaned files or
+  // success response before durable storage. Existing accounts/sessions survive.
+  db.exec(`BEGIN IMMEDIATE;
+    CREATE TABLE IF NOT EXISTS photo_checkins (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      landmark_id TEXT NOT NULL,
+      request_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      mime_type TEXT NOT NULL,
+      content_hash TEXT NOT NULL,
+      image BLOB NOT NULL,
+      UNIQUE(user_id, landmark_id),
+      UNIQUE(user_id, request_id)
+    );
+    CREATE TABLE IF NOT EXISTS photo_epochs (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      epoch INTEGER NOT NULL DEFAULT 0
+    );
+    PRAGMA user_version=3;
+    COMMIT;`);
 
   const transaction = fn => {
     db.exec('BEGIN IMMEDIATE');
@@ -179,7 +204,7 @@ export function openStore({ dataDir }) {
   };
 
   const listCheckins = db.prepare('SELECT landmark_id, discovered_at FROM checkins WHERE user_id = ? ORDER BY discovered_at ASC');
-  const writeProgress = db.prepare(`INSERT INTO progress(user_id, state_json, updated_at) VALUES(?,?,?)
+  const progressStatement = db.prepare(`INSERT INTO progress(user_id, state_json, updated_at) VALUES(?,?,?)
     ON CONFLICT(user_id) DO UPDATE SET state_json = excluded.state_json, updated_at = excluded.updated_at`);
   const addCheckin = db.prepare('INSERT OR IGNORE INTO checkins(user_id, landmark_id, discovered_at) VALUES(?,?,?)');
   const removeCheckin = db.prepare('DELETE FROM checkins WHERE user_id = ? AND landmark_id = ?');
@@ -188,26 +213,61 @@ export function openStore({ dataDir }) {
 
   // 保存收集进度快照，并把打卡台账对齐到当前 discoveredIds：
   // 仍在集合里的保留首次打卡时间，被移除的（如重置进度）一并删除，重新发现时记录新时间。
-  const saveProgress = (userId, raw) => {
+  const toPhotoRecord = row => ({ id:row.id, landmarkId:row.landmark_id, createdAt:row.created_at, width:row.width, height:row.height, mimeType:row.mime_type, bytes:row.byte_length });
+  const getPhotoCheckins = userId => db.prepare('SELECT id, landmark_id, created_at, width, height, mime_type, length(image) AS byte_length FROM photo_checkins WHERE user_id=? ORDER BY created_at DESC').all(userId).map(toPhotoRecord);
+  const getPhotoImage = (userId, id) => {
+    const row = db.prepare('SELECT image, mime_type FROM photo_checkins WHERE user_id=? AND id=?').get(userId, id);
+    return row ? {bytes:Buffer.from(row.image),mimeType:row.mime_type} : null;
+  };
+  const hasPhotoRequest = (userId, requestId) => Boolean(db.prepare('SELECT 1 FROM photo_checkins WHERE user_id=? AND request_id=?').get(userId, requestId));
+  const photoEpoch = userId => db.prepare('SELECT epoch FROM photo_epochs WHERE user_id=?').get(userId)?.epoch ?? 0;
+  const withPhotos = (userId, raw) => {
     const state = sanitizeProgress(raw);
+    state.discoveredIds = [...new Set([...state.discoveredIds, ...getPhotoCheckins(userId).map(p => p.landmarkId)])];
+    state.unlockedRegionIds = [...new Set([...state.unlockedRegionIds, ...getPhotoCheckins(userId).map(p => p.landmarkId)])];
+    return sanitizeProgress(state);
+  };
+  const writeProgress = (userId, state) => {
     const idSet = new Set(state.discoveredIds);
     const at = iso();
-    transaction(() => {
-      writeProgress.run(userId, JSON.stringify(state), at);
+      progressStatement.run(userId, JSON.stringify(state), at);
       for (const id of idSet) addCheckin.run(userId, id, at);
       for (const existing of getCheckins(userId)) {
         if (!idSet.has(existing.landmarkId)) removeCheckin.run(userId, existing.landmarkId);
       }
-    });
     return at;
   };
+  // Delayed autosaves cannot erase a successfully committed photo check-in.
+  const saveProgress = (userId, raw) => transaction(() => writeProgress(userId, withPhotos(userId, raw)));
+  const commitPhotoCheckin = (userId, { landmarkId, requestId, image, epoch }) => transaction(() => {
+    if (epoch !== photoEpoch(userId)) throw new AccountError(409,'进度已在上传期间重置，请重新确认后打卡');
+    const hash = sha256(image.bytes);
+    const old = db.prepare('SELECT id, landmark_id, content_hash FROM photo_checkins WHERE user_id=? AND request_id=?').get(userId, requestId);
+    if (old && (old.landmark_id !== landmarkId || old.content_hash !== hash)) throw new AccountError(409, '此请求已用于另一张照片，请重新选择照片');
+    if (!old && db.prepare('SELECT id FROM photo_checkins WHERE user_id=? AND landmark_id=?').get(userId, landmarkId)) throw new AccountError(409, '此点位已保存打卡照片，请关闭并重新打开详情查看');
+    if (!old) db.prepare('INSERT INTO photo_checkins(id,user_id,landmark_id,request_id,created_at,width,height,mime_type,content_hash,image) VALUES(?,?,?,?,?,?,?,?,?,?)')
+      .run(randomUUID(),userId,landmarkId,requestId,iso(),image.width,image.height,image.mimeType,hash,image.bytes);
+    const previous = getProgress(userId)?.state ?? sanitizeProgress({version:2});
+    const state = withPhotos(userId, previous);
+    state.playerUV = { ...(LANDMARK_UVS[landmarkId] ?? publishedAnchors()[landmarkId]) };
+    const updatedAt = writeProgress(userId,state);
+    const record = getPhotoCheckins(userId).find(p => p.landmarkId === landmarkId);
+    return {record,state,updatedAt,replayed:Boolean(old)};
+  });
+  const resetProgress = userId => transaction(() => {
+    const state = sanitizeProgress({version:3,settings:getProgress(userId)?.state.settings});
+    db.prepare('DELETE FROM photo_checkins WHERE user_id=?').run(userId);
+    db.prepare('INSERT INTO photo_epochs(user_id,epoch) VALUES(?,1) ON CONFLICT(user_id) DO UPDATE SET epoch=epoch+1').run(userId);
+    writeProgress(userId,state);
+    return state;
+  });
 
   // Purge previously accepted unknown fields and legacy demo check-ins before serving any account.
   transaction(() => {
     for (const row of db.prepare('SELECT user_id, state_json FROM progress').all()) {
       let state;
-      try { state = sanitizeProgress(JSON.parse(row.state_json)); }
-      catch { state = sanitizeProgress({ version: 1 }); }
+      try { state = withPhotos(row.user_id,JSON.parse(row.state_json)); }
+      catch { state = withPhotos(row.user_id,{ version: 1 }); }
       const json = JSON.stringify(state);
       if (json !== row.state_json) db.prepare('UPDATE progress SET state_json = ? WHERE user_id = ?').run(json, row.user_id);
       for (const checkin of getCheckins(row.user_id)) {
@@ -219,6 +279,7 @@ export function openStore({ dataDir }) {
   return {
     db, transaction, upsertUser, migrateLegacyPassword, createSession, resolveSession, deleteSession,
     getProgress, getCheckins, saveProgress, publicUser,
+    getPhotoCheckins, getPhotoImage, hasPhotoRequest, photoEpoch, commitPhotoCheckin, resetProgress,
     close: () => db.close(),
   };
 }

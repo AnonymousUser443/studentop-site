@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T11:17:32.000Z",
+  "generatedAt": "2026-12-01T11:59:51.578Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 28777704,
+  "totalBytes": 28789047,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -166,6 +166,11 @@
       "path": "public/assets/landmarks/wencui/hero.webp",
       "bytes": 78434,
       "sha256": "3253bb87bc8876064126034f874680795deba8246b0ce1f9a9b1e6696148404b"
+    },
+    {
+      "path": "public/assets/licenses/JSQUASH-AVIF-LICENSE.txt",
+      "bytes": 11343,
+      "sha256": "8c3690b09c168f196446cf5904332023bbc15eb92b6a7cee470ac829e6a65d20"
     },
     {
       "path": "public/assets/maps/calibrated/campus_no_labels.png",

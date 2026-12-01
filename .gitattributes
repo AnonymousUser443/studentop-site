@@ -53,3 +53,4 @@ apps/liyun-explorer/src/location/vendor/*.mjs -text
 
 deploy/pi-zhuiguang/*.service text eol=lf
 deploy/pi-zhuiguang/*.timer text eol=lf
+apps/liyun-explorer/public/assets/licenses/*.txt text eol=lf -whitespace

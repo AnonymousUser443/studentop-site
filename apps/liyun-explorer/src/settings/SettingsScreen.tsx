@@ -67,7 +67,7 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
 
   const ask = (kind: Confirmation) => { setActionError(null); setConfirmation(kind); };
   const confirmationCopy = confirmation === 'progress'
-    ? { title: '重新开始这段旅途？', description: `将清空已点亮的地标、区域与探索进度，保留声音、画面等偏好设置。${account ? '空进度会同步到当前账号。' : '此操作无法撤销。'}`, label: '重置探索进度' }
+    ? { title: '重新开始这段旅途？', description: `将清空已点亮的地标、区域与探索进度，保留声音、画面等偏好设置。${account ? '同时删除当前账号的打卡照片，空进度会同步到账号。' : '此操作无法撤销。'}`, label: '重置探索进度' }
     : confirmation === 'local'
       ? { title: '清空本机存档？', description: '将清除本浏览器保存的旅途与偏好设置，不删除账号中的云端存档。登录账号后，云端旅途仍可再次恢复。', label: '清空本机存档' }
       : { title: '恢复默认设置？', description: '控制、画面、声音、消息与界面缩放将恢复初始设置。已收集的地标与探索进度会保留。', label: '恢复默认设置' };
