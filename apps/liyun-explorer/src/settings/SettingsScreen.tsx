@@ -108,9 +108,9 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
       case 'control': return <>
         <p className="settings-intro">让地图跟随你的习惯。</p>
         <div className="settings-rows">
-          <SettingRow label="拖动灵敏度" hint="数值越大，同样手势移动得越远" control={<SettingSlider value={settings.dragSensitivity} min={.6} max={2} step={.1} onChange={value => update({ dragSensitivity: value })} ariaLabel="拖动灵敏度" formatValue={value => `${value.toFixed(1)}×`} />} />
-          <SettingRow label="缩放上限" hint="地图可放大的最大倍率" control={<SettingSlider value={settings.zoomLimit} min={1.5} max={4} step={.1} onChange={value => update({ zoomLimit: value })} ariaLabel="缩放上限" formatValue={value => `${value.toFixed(1)}×`} />} />
-          <SettingRow label="双击缩放" hint="每次双击地图的放大倍率" control={<SettingSelect value={String(settings.doubleZoom)} options={[{ value: '1.2', label: '轻缓 · 1.2×' }, { value: '1.45', label: '标准 · 1.45×' }, { value: '1.8', label: '快速 · 1.8×' }]} onChange={value => update({ doubleZoom: Number(value) as GameSettings['doubleZoom'] })} ariaLabel="双击缩放" />} />
+          <SettingRow label="拖动灵敏度" control={<SettingSlider value={settings.dragSensitivity} min={.6} max={2} step={.1} onChange={value => update({ dragSensitivity: value })} ariaLabel="拖动灵敏度" formatValue={value => `${value.toFixed(1)}×`} />} />
+          <SettingRow label="缩放上限" control={<SettingSlider value={settings.zoomLimit} min={1.5} max={4} step={.1} onChange={value => update({ zoomLimit: value })} ariaLabel="缩放上限" formatValue={value => `${value.toFixed(1)}×`} />} />
+          <SettingRow label="双击缩放" control={<SettingSelect value={String(settings.doubleZoom)} options={[{ value: '1.2', label: '轻缓 · 1.2×' }, { value: '1.45', label: '标准 · 1.45×' }, { value: '1.8', label: '快速 · 1.8×' }]} onChange={value => update({ doubleZoom: Number(value) as GameSettings['doubleZoom'] })} ariaLabel="双击缩放" />} />
         </div>
         <aside className="settings-tip"><Icon name="compass" /><p>拖动地图寻找风景；双击地图、滚动鼠标滚轮，或用双指调整远近。</p></aside>
       </>;
@@ -125,16 +125,16 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
         <div className="settings-rows">
           <SettingRow label="校园配乐" control={<SettingSwitch checked={settings.music} onChange={value => update({ music: value })} ariaLabel="校园配乐" />} />
           <SettingRow label="当前曲目" control={<SettingSelect value={String(settings.track)} options={[{ value: '0', label: '校园配乐 · 壹' }, { value: '1', label: '校园配乐 · 贰' }, { value: '2', label: '校园配乐 · 叁' }]} onChange={value => update({ track: Number(value) })} ariaLabel="当前曲目" />} />
-          <SettingRow label="声音音量" hint="同时影响配乐与界面反馈" control={<SettingSlider value={settings.volume} min={0} max={1} step={.05} onChange={value => update({ volume: value })} ariaLabel="声音音量" formatValue={value => `${Math.round(value * 100)}%`} />} />
-          <SettingRow label="界面音效" hint="按钮、提示与点亮地标的反馈音" control={<SettingSwitch checked={settings.uiSound} onChange={value => update({ uiSound: value })} ariaLabel="界面音效" />} />
+          <SettingRow label="声音音量" control={<SettingSlider value={settings.volume} min={0} max={1} step={.05} onChange={value => update({ volume: value })} ariaLabel="声音音量" formatValue={value => `${Math.round(value * 100)}%`} />} />
+          <SettingRow label="界面音效" control={<SettingSwitch checked={settings.uiSound} onChange={value => update({ uiSound: value })} ariaLabel="界面音效" />} />
         </div><p className="settings-note">浏览器可能需要你先点击页面，才允许播放声音。</p>
       </>;
       case 'message': return <>
         <p className="settings-intro">按自己的节奏，接住每一次发现。</p>
         <div className="settings-rows">
-          <SettingRow label="播报停留时长" hint="普通提示会依次显示" control={<SettingSelect value={String(settings.messageDuration)} options={[{ value: '2.4', label: '简短 · 2.4 秒' }, { value: '3.6', label: '标准 · 3.6 秒' }, { value: '5', label: '从容 · 5 秒' }]} onChange={value => update({ messageDuration: Number(value) as GameSettings['messageDuration'] })} ariaLabel="播报停留时长" />} />
-          <SettingRow label="播放恭喜演出" hint="点亮地标或新区域时播放；关闭后仍正常记录进度" control={<SettingSwitch checked={settings.showCinematic} onChange={value => update({ showCinematic: value })} ariaLabel="播放恭喜演出" />} />
-          <SettingRow label="红点提示" hint="显示活动等入口的更新提示" control={<SettingSwitch checked={settings.redDot} onChange={value => update({ redDot: value })} ariaLabel="红点提示" />} />
+          <SettingRow label="播报停留时长" control={<SettingSelect value={String(settings.messageDuration)} options={[{ value: '2.4', label: '简短 · 2.4 秒' }, { value: '3.6', label: '标准 · 3.6 秒' }, { value: '5', label: '从容 · 5 秒' }]} onChange={value => update({ messageDuration: Number(value) as GameSettings['messageDuration'] })} ariaLabel="播报停留时长" />} />
+          <SettingRow label="播放恭喜演出" control={<SettingSwitch checked={settings.showCinematic} onChange={value => update({ showCinematic: value })} ariaLabel="播放恭喜演出" />} />
+          <SettingRow label="红点提示" control={<SettingSwitch checked={settings.redDot} onChange={value => update({ redDot: value })} ariaLabel="红点提示" />} />
         </div>
       </>;
       case 'account': return <>
