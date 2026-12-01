@@ -174,6 +174,11 @@ export default memo(function RegionPaper({ camera, viewport, unlockedIds, event,
         <pattern id={`${pattern}-leaves`} patternUnits="userSpaceOnUse" width="2000" height="2000">
           <image href="/assets/regions/xuan-leaves.webp" width="2000" height="2000" preserveAspectRatio="none" />
         </pattern>
+        {/* 错位的同款叶片图案：专供纸边，让溢出的叶子与纸面叶片不重复 */}
+        <pattern id={`${pattern}-leaves-edge`} patternUnits="userSpaceOnUse" width="2000" height="2000"
+          patternTransform="rotate(17) scale(1.4)">
+          <image href="/assets/regions/xuan-leaves.webp" width="2000" height="2000" preserveAspectRatio="none" />
+        </pattern>
       </defs>
       {staticPath && <g filter={`url(#${pattern}-soft)`}>
         {PAPER_FRINGE.map(([width, alpha]) => <path key={width} d={staticPath} fill="none"
@@ -182,9 +187,10 @@ export default memo(function RegionPaper({ camera, viewport, unlockedIds, event,
         <path d={staticPath} fill={`url(#${pattern}-fibre)`} opacity=".3" />
         {/* 全纸落叶堆叠 */}
         <path d={staticPath} fill={`url(#${pattern}-leaves)`} opacity=".9" />
-        {/* 纸边外溢两层银杏叶，让边界由叶堆自然盖住、变得不规则 */}
-        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves)`} strokeWidth="460" strokeOpacity=".45" strokeLinejoin="round" />
-        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves)`} strokeWidth="300" strokeOpacity=".9" strokeLinejoin="round" />
+        {/* 纸边外层：三层错位叶堆由宽到窄叠出不规则叶缘，叶片溢到纸外 */}
+        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="980" strokeOpacity=".34" strokeLinejoin="round" />
+        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="780" strokeOpacity=".55" strokeLinejoin="round" />
+        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="560" strokeOpacity=".86" strokeLinejoin="round" />
         {/* 山川原图铺在纸面下部 */}
         <image href="/assets/art/mountain-right.webp" x="820" y="2860" width="2450" height="1379" preserveAspectRatio="none" opacity=".24" />
         <path d={staticPath} fill={`url(#${pattern}-shade)`} />
