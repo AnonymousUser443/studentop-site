@@ -13,7 +13,7 @@
 .map-layer{position:absolute;inset:0;z-index:1}
 
 /* 插画底图（墨色调）+ 奶油雾池，让地图边缘化进画里 */
-.scene-painting{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.scene-painting{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 37.5% 40% at 52.5% 50%,transparent 0 90%,#000 104%);mask-image:radial-gradient(ellipse 37.5% 40% at 52.5% 50%,transparent 0 90%,#000 104%)}
 .scene-painting img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block;filter:saturate(.92) contrast(1.18) brightness(.80) sepia(.08) hue-rotate(-3deg)}
 .scene-painting::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb, var(--jade-950) 42%, transparent) 0%,color-mix(in srgb, var(--jade-950) 16%, transparent) 16%,transparent 36%),linear-gradient(0deg,color-mix(in srgb, var(--ink-900) 18%, transparent) 0%,transparent 20%)}
 .scene-painting-haze{position:absolute;inset:0;background:radial-gradient(ellipse 50% 56% at 50% 47%,color-mix(in srgb, var(--paper-map) 94.902%, transparent) 0%,color-mix(in srgb, var(--paper-map) 81.9608%, transparent) 36%,color-mix(in srgb, var(--paper-map) 54.902%, transparent) 60%,transparent 84%)}
