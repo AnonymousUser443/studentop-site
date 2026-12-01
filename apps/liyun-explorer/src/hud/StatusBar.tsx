@@ -24,6 +24,7 @@ export default function StatusBar({
       <HudButton
         type="button"
         className="hud-pill"
+        data-sfx="open"
         onClick={onOpenCollection}
         aria-label={`已收录 ${collected} / ${total} 处地标，打开收集图鉴`}
       >
@@ -36,6 +37,7 @@ export default function StatusBar({
       <HudButton
         type="button"
         className="hud-pill"
+        data-sfx="open"
         onClick={onOpenProfile}
         aria-label={accountName ? `${accountName}，已登录，打开旅途菜单` : '游客模式，打开旅途菜单'}
       >
@@ -46,6 +48,7 @@ export default function StatusBar({
       <HudButton
         type="button"
         className="hud-icon-button"
+        data-sfx="toggle"
         onClick={onToggleFullscreen}
         aria-label={isFullscreen ? '退出全屏' : '进入全屏'}
         title={isFullscreen ? '退出全屏' : '进入全屏'}

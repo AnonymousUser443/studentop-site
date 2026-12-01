@@ -95,10 +95,10 @@ test('v3 HUD 设置经保存、登出和重登完整往返，未知嵌套字段�
     const first = await request('/api/auth/login', { method:'POST', body:credentials });
     const settings = { music:false, volume:.4, track:2, quality:'high', qualityPreset:'custom', baseQualityPreset:'ultra',
       qualityOverrides:{backdropBlur:12,cssAmbient:false}, reducedMotion:true, autoDegrade:false,
-      degradedFrom:'ultra', uiSound:false, reduceFlash:true, hudScale:1.12,
+      degradedFrom:'ultra', uiSound:false, uiSoundChoices:{confirm:'click-paper',map:'map-guide'}, reduceFlash:true, hudScale:1.12,
       dragSensitivity:1.7, zoomLimit:3.5, doubleZoom:1.8, messageDuration:5, showCinematic:false, redDot:false };
     const saved = await request('/api/progress', { method:'PUT', token:first.data.token,
-      body:{state:{version:3,discoveredIds:['tower'],unlockedRegionIds:['park','beihu','park','private-region-marker'],playerUV:START_UV,settings:{...settings,qualityOverrides:{...settings.qualityOverrides,rawGPS:'private-override-marker'},secret:'private-setting-marker'}}} });
+      body:{state:{version:3,discoveredIds:['tower'],unlockedRegionIds:['park','beihu','park','private-region-marker'],playerUV:START_UV,settings:{...settings,qualityOverrides:{...settings.qualityOverrides,rawGPS:'private-override-marker'},uiSoundChoices:{...settings.uiSoundChoices,hover:'private-audio-url'},secret:'private-setting-marker'}}} });
     assert.equal(saved.status,200);
     await request('/api/auth/logout',{method:'POST',token:first.data.token});
     const second = await request('/api/auth/login',{method:'POST',body:credentials});

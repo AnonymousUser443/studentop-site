@@ -1,3 +1,4 @@
+import { emitUiSound } from '../audio/useUiSound';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { getRegion } from '../content/regions';
@@ -44,7 +45,7 @@ function Presentation({ payload, onComplete }: { payload: CinematicPayload; onCo
     heroMotion.current?.pause();
     const element = host.current;
     const finish = () => onComplete(payload.id);
-    window.dispatchEvent(new CustomEvent('liyun:ui-sfx', { detail: 'cancel' }));
+    emitUiSound('cancel');
     if (element && engine.current) exitMotion.current = engine.current.to(element, {
       opacity: 0, duration: reducedMotion ? 0.12 : 0.32, ease: 'power2.in', onComplete: finish,
     });
@@ -94,7 +95,7 @@ function Presentation({ payload, onComplete }: { payload: CinematicPayload; onCo
         root.dataset.timelineReady = 'true';
         root.dataset.timelineDuration = String(tl.duration());
       }, host);
-      window.dispatchEvent(new CustomEvent('liyun:ui-sfx', { detail: 'confirm' }));
+      emitUiSound('open');
     }).catch(() => {
       if (!disposed && host.current) { host.current.style.opacity = '1'; showDelta(payload.progressDelta); }
     });
@@ -138,7 +139,7 @@ function Presentation({ payload, onComplete }: { payload: CinematicPayload; onCo
               <p className={styles.verse} data-cinema-copy>「{verse}」</p>
               <p className={styles.body} data-cinema-copy>{story}</p>
               {!!payload.unlockedRegions?.length && <p className={styles.regionNote} data-cinema-copy>同时点亮 · {payload.unlockedRegions.map(id => getRegion(id)?.name ?? id).join('、')}</p>}
-              <button ref={continueButton} className={styles.continue} type="button" onClick={close}>继续探索 <span aria-hidden="true">◇</span></button>
+              <button ref={continueButton} className={styles.continue} type="button" data-sfx="silent" onClick={close}>继续探索 <span aria-hidden="true">◇</span></button>
             </section>
           </div>
           <span className={styles.seal} data-cinema-seal aria-hidden="true">已<br />收录</span>

@@ -47,7 +47,7 @@ describe('账号客户端安全边界', () => {
   it('saveProgress只传白名单与公共固定UV，不传GPS/口令/未知嵌套字段', async () => {
     const fetchMock = vi.fn().mockResolvedValue(okJson({ updatedAt: '2026-01-01T00:00:00.000Z' }));
     vi.stubGlobal('fetch', fetchMock);
-    const polluted = { ...state, rawGPS: 'private-gps-marker', password: 'private-password-marker', discoveredIds: ['wencui', 'wencui', 'private-id-marker'], unlockedRegionIds: ['private-region-marker'], playerUV: { u: 0.123456, v: 0.654321, rawGPS: 'private-uv-marker' }, settings: { ...state.settings, secret: 'private-setting-marker' } };
+    const polluted = { ...state, rawGPS: 'private-gps-marker', password: 'private-password-marker', discoveredIds: ['wencui', 'wencui', 'private-id-marker'], unlockedRegionIds: ['private-region-marker'], playerUV: { u: 0.123456, v: 0.654321, rawGPS: 'private-uv-marker' }, settings: { ...state.settings, secret: 'private-setting-marker', uiSoundChoices: { confirm: 'click-paper', hover: 'private-audio-path', private: 'private-cue' } } };
     await saveProgress('token-1', polluted);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit & { headers: Record<string, string> }];
     expect(url).toBe('/api/progress'); expect(init.method).toBe('PUT');
@@ -58,9 +58,10 @@ describe('账号客户端安全边界', () => {
     // v3 白名单：新增设置字段必须在这里显式出现，否则云端往返会静默丢字段。
     expect(Object.keys(saved.settings).sort()).toEqual([
       'autoDegrade', 'baseQualityPreset', 'degradedFrom', 'doubleZoom', 'dragSensitivity', 'hudScale', 'messageDuration', 'music', 'quality', 'qualityOverrides',
-      'qualityPreset', 'redDot', 'reduceFlash', 'reducedMotion', 'showCinematic', 'track', 'uiSound', 'volume', 'zoomLimit',
+      'qualityPreset', 'redDot', 'reduceFlash', 'reducedMotion', 'showCinematic', 'track', 'uiSound', 'uiSoundChoices', 'volume', 'zoomLimit',
     ]);
     expect(saved.discoveredIds).toEqual(['wencui']); expect(saved.unlockedRegionIds).toEqual([]);
+    expect(saved.settings.uiSoundChoices).toEqual({confirm: 'click-paper'});
     expect(saved.playerUV).toEqual(START_UV);
     expect(polluted.playerUV.u).toBe(0.123456); // Don't mutate the app's in-memory state.
   });

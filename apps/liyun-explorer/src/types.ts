@@ -22,6 +22,7 @@ export type GameSettings = {
   degradedFrom: 'high' | 'ultra' | null;
   /** 界面音效开关 */
   uiSound: boolean;
+  uiSoundChoices: import('../shared/game-settings.mjs').UiSoundChoices;
   /** 减少强闪光（光敏防护） */
   reduceFlash: boolean;
   /** UI 缩放 */

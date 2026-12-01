@@ -7,8 +7,15 @@ import react from '@vitejs/plugin-react';
  *  - vendor-motion：framer-motion，首屏 HUD 过渡要用
  *  - vendor-gsap：由页面动态 import 延后拉取的演出时间轴
  */
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({command, isPreview}) => ({
+  plugins: [react(), {
+    name: 'liyun-local-sfx',
+    enforce: 'pre',
+    transform(_code, id) {
+      if ((command === 'serve' && !isPreview) || process.env.LIYUN_INCLUDE_LOCAL_SFX === '1') return;
+      if (id.replaceAll('\\', '/').endsWith('/src/audio/localSoundAssets.ts')) return 'export default {};';
+    },
+  }],
   build: {
     rollupOptions: {
       output: {
@@ -42,4 +49,4 @@ export default defineConfig({
       ignored: ['**/*.tmpdir', '**/*.tmpdir/**', '**/*.tmp', /(^|[/\\])[^/\\]*\.tmpdir([/\\]|$)/, /\.tmp$/] },
   },
   preview: { host: '127.0.0.1', port: 4174, strictPort: true },
-});
+}));

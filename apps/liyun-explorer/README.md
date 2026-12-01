@@ -111,3 +111,16 @@ Framer 管界面与弹窗的进入、布局和退场；GSAP 管分区墨散与�
 | `public/assets/`、`scripts/` | 本地素材与主动维护 / 校验脚本 |
 
 继续维护请先读 [SCENE](docs/SCENE.md)、[HUD 交接](docs/hud-handoff.md)、[ASSETS](docs/ASSETS.md)、[ACCOUNT](docs/ACCOUNT.md)、[QA](docs/QA.md)。地图降采样或视口裁切不能改变地图 ID 与完整画布 UV 的含义。
+
+### 操作音效（可选本地素材包）
+
+在应用目录运行下列命令，把经确认可用的 `Genshin Impact Short Sound Collection` 中 23 条精选 WAV 生成 Ogg/Opus 短音效。需要 PATH 中的 FFmpeg（含 `libopus`）和 ffprobe，不会改动原始 WAV：
+
+```powershell
+node scripts/prepare-ui-sfx.mjs '<WAV 文件夹路径>'
+npm run dev
+```
+
+进入游戏后在「设置 → 声音 → 自定义操作音效」试听，按操作类别固定音色或轮换。界面音效开关独立于背景音乐开关，使用同一个声音音量。拖图、滚轮、捏合与滑杆不会逐帧发声；禁用控件和后台页面不发声。偏好按现有存档规则保存，只有目录中登记的合法音色 ID 可同步。没有素材或 Opus 解码失败时，保留合成提示音。
+
+第三方 Opus 仅生成在 Git 忽略的 `src/audio/local-sfx/`，不纳入本仓库的源代码许可；默认 `npm run build` 也排除这批文件。仅在确认拥有对应使用与分发权限后，才以环境变量 `LIYUN_INCLUDE_LOCAL_SFX=1` 显式构建含音效包的产物。浏览器和 API 需一起更新才会跨设备保存新增偏好；旧版专用发布脚本的 API 合同限制不因此解除。

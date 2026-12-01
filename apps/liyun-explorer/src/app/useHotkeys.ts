@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent } from 'react';
+import { emitUiSound } from '../audio/useUiSound';
 
 export interface HotkeyActions {
   onActivities: () => void;
@@ -28,16 +29,16 @@ export function useHotkeys(actions: HotkeyActions, enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || event.repeat) return;
       if (event.ctrlKey || event.altKey || event.metaKey) return;
       if (isTypingTarget(event.target)) return;
 
       switch (event.key.toLowerCase()) {
-        case 'a': event.preventDefault(); run('onActivities'); break;
-        case 'c': event.preventDefault(); run('onCollection'); break;
-        case 'm': event.preventDefault(); run('onCenter'); break;
-        case 'f': event.preventDefault(); run('onFullscreen'); break;
-        case 'l': event.preventDefault(); run('onLocate'); break;
+        case 'a': event.preventDefault(); emitUiSound('open'); run('onActivities'); break;
+        case 'c': event.preventDefault(); emitUiSound('open'); run('onCollection'); break;
+        case 'm': event.preventDefault(); emitUiSound('map'); run('onCenter'); break;
+        case 'f': event.preventDefault(); emitUiSound('toggle'); run('onFullscreen'); break;
+        case 'l': event.preventDefault(); emitUiSound('map'); run('onLocate'); break;
         default: break;
       }
     };
