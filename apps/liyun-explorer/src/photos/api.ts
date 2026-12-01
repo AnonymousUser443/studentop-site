@@ -45,8 +45,9 @@ export async function photoImage(token:string,id:string,signal:AbortSignal,jpeg=
   return res.blob();
 }
 export async function uploadPhoto(token:string,landmarkId:string,requestId:string,photo:PreparedPhoto,fix:PhotoFix,signal:AbortSignal):Promise<PhotoResult> {
-  const form=new FormData(), extension=photo.mimeType==='image/jpeg'?'jpg':photo.mimeType.split('/')[1];
-  form.append('photo',photo.blob,`campus-photo.${extension}`);
+  if(photo.mimeType!=='image/avif'||photo.blob.type!=='image/avif')throw new Error('请先将照片压缩为 AVIF 后再上传');
+  const form=new FormData();
+  form.append('photo',photo.blob,'campus-photo.avif');
   form.append('metadata',JSON.stringify({landmarkId,requestId,capturedAt:photo.capturedAt,location:{latitude:fix.latitude,longitude:fix.longitude,accuracy:fix.accuracy,timestamp:fix.timestamp}}));
   const res=await request('',token,signal,form), data=await res.json();
   if(!validPhotoRecord(data.record) || data.record.landmarkId!==landmarkId || !data.state?.discoveredIds?.includes(landmarkId))throw new Error('打卡结果响应异常，请保留照片重试以确认记录');

@@ -16,7 +16,7 @@ async function withApi(fn,options={}) {
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base=`http://127.0.0.1:${server.address().port}`;
   const login=async n=>{const user=await store.upsertUser(fixtureUser(n));return {user,token:store.createSession(user.id)};};
-  const post=async(token,metadata,bytes,mime='image/jpeg',headers={})=>{
+  const post=async(token,metadata,bytes,mime='image/avif',headers={})=>{
     const body=new FormData();body.set('photo',new Blob([bytes],{type:mime}),'untrusted-original-name.jpg');body.set('metadata',JSON.stringify(metadata));
     const res=await fetch(base+'/api/photo-checkins',{method:'POST',headers:{Authorization:`Bearer ${token}`,...headers},body});
     return {status:res.status,data:await res.json(),headers:res.headers};
@@ -25,7 +25,7 @@ async function withApi(fn,options={}) {
   try { await fn({base,store,login,post,metadata,dir}); }
   finally { await new Promise(resolve=>server.close(resolve));store.close();rmSync(dir,{recursive:true,force:true}); }
 }
-for (const [format,mime] of [['avif','image/avif'],['webp','image/webp'],['jpeg','image/jpeg']]) test(`${format}: multipart upload saves image, progress and private read; survives reopening database`,async()=>{
+for (const [format,mime] of [['avif','image/avif']]) test(`${format}: multipart upload saves image, progress and private read; survives reopening database`,async()=>{
   await withApi(async({store,base,login,post,metadata,dir})=>{
     const {user,token}=await login(format), bytes=await image(format);
     const result=await post(token,metadata(),bytes,mime);
@@ -43,7 +43,7 @@ for (const [format,mime] of [['avif','image/avif'],['webp','image/webp'],['jpeg'
 });
 test('idempotent retry recovers a lost response; conflicting request and duplicate point are rejected',async()=>{
   await withApi(async({login,post,metadata,store})=>{
-    const {user,token}=await login('retry'), bytes=await image('jpeg'), meta=metadata();
+    const {user,token}=await login('retry'), bytes=await image('avif'), meta=metadata();
     const first=await post(token,meta,bytes);meta.location.timestamp=1;meta.capturedAt=1;
     const second=await post(token,meta,bytes);assert.equal(second.status,200);assert.equal(second.data.replayed,true);assert.deepEqual(second.data.record,first.data.record);
     assert.equal(store.getPhotoCheckins(user.id).length,1);
@@ -53,8 +53,8 @@ test('idempotent retry recovers a lost response; conflicting request and duplica
 });
 test('photos are account-private; unauthenticated/cross-origin requests cannot upload/read',async()=>{
   await withApi(async({base,login,post,metadata,store})=>{
-    const a=await login('owner'),b=await login('other'),bytes=await image('jpeg'),first=await post(a.token,metadata(),bytes);
-    assert.equal((await post(b.token,metadata(),bytes,'image/jpeg',{Origin:'https://attacker.invalid'})).status,403);
+    const a=await login('owner'),b=await login('other'),bytes=await image('avif'),first=await post(a.token,metadata(),bytes);
+    assert.equal((await post(b.token,metadata(),bytes,'image/avif',{Origin:'https://attacker.invalid'})).status,403);
     const endpoint=base+`/api/photo-checkins/${first.data.record.id}/image`;
     assert.equal((await fetch(endpoint)).status,401);assert.equal((await fetch(endpoint,{headers:{Authorization:`Bearer ${b.token}`}})).status,404);
     assert.equal((await fetch(base+'/api/photo-checkins',{headers:{Authorization:`Bearer ${b.token}`}}).then(r=>r.json())).records.length,0);
@@ -69,7 +69,7 @@ for(const [name,edit] of [
 ]) test(`reject ${name} without saving photos or progress`,async()=>{
   await withApi(async({login,post,metadata,store})=>{
     const {user,token}=await login(name), meta=metadata();edit(meta);
-    assert.ok([400,422].includes((await post(token,meta,await image('jpeg'))).status));
+    assert.ok([400,422].includes((await post(token,meta,await image('avif'))).status));
     assert.equal(store.getPhotoCheckins(user.id).length,0);assert.equal(store.getProgress(user.id),null);
   });
 });
@@ -78,21 +78,21 @@ test('reject spoofed format, damaged content, oversized and original-metadata im
     const {user,token}=await login('invalid');
     assert.equal((await post(token,metadata(),await image('webp'),'image/jpeg')).status,415);
     assert.equal((await post(token,metadata(),Buffer.from('<svg onload="alert(1)"/>'))).status,415);
-    assert.equal((await post(token,metadata(),(await image('jpeg')).subarray(0,100))).status,415);
+    assert.equal((await post(token,metadata(),(await image('avif')).subarray(0,100))).status,415);
     assert.equal((await post(token,metadata(),Buffer.alloc(MAX_PHOTO_BYTES+1))).status,413);
-    const exif=await sharp({create:{width:10,height:10,channels:3,background:'#fff'}}).withMetadata().jpeg().toBuffer();
+    const exif=await sharp({create:{width:10,height:10,channels:3,background:'#fff'}}).withMetadata().avif().toBuffer();
     assert.equal((await post(token,metadata(),exif)).status,415);assert.equal(store.getPhotoCheckins(user.id).length,0);
   });
 });
 test('database error rolls back photo and progress atomically',async()=>{
   await withApi(async({login,post,metadata,store})=>{
     const {user,token}=await login('rollback');store.db.exec("CREATE TRIGGER fail_photo_progress BEFORE INSERT ON progress BEGIN SELECT RAISE(ABORT,'synthetic storage failure'); END;");
-    assert.equal((await post(token,metadata(),await image('jpeg'))).status,500);assert.equal(store.getPhotoCheckins(user.id).length,0);assert.equal(store.getProgress(user.id),null);
+    assert.equal((await post(token,metadata(),await image('avif'))).status,500);assert.equal(store.getPhotoCheckins(user.id).length,0);assert.equal(store.getProgress(user.id),null);
   });
 });
 test('late autosave cannot erase photo completion; explicit reset removes photo and progress',async()=>{
   await withApi(async({login,post,metadata,store,base})=>{
-    const {user,token}=await login('autosave');await post(token,metadata(),await image('jpeg'));
+    const {user,token}=await login('autosave');await post(token,metadata(),await image('avif'));
     store.saveProgress(user.id,{version:2,discoveredIds:[],settings:{music:false}});assert.deepEqual(store.getProgress(user.id).state.discoveredIds,['wencui']);
     const res=await fetch(base+'/api/progress/reset',{method:'POST',headers:{Authorization:`Bearer ${token}`}});
     assert.equal(res.status,200);assert.deepEqual((await res.json()).state.discoveredIds,[]);
@@ -107,9 +107,30 @@ test('backend ranges cover every calibrated point',()=>{
   assert.deepEqual(Object.fromEntries(entries),PHOTO_RADII);
 });
 
+test('new uploads require actual AVIF bytes, including clients that rename JPEG files',async()=>{
+  await withApi(async({login,post,metadata,store})=>{
+    const {user,token}=await login('avif-only');
+    for(const format of ['webp','jpeg']) {
+      const bytes=await image(format);
+      assert.equal((await post(token,metadata(),bytes,`image/${format}`)).status,415);
+      assert.equal((await post(token,metadata(),bytes,'image/avif')).status,415);
+    }
+    assert.equal(store.getPhotoCheckins(user.id).length,0);assert.equal(store.getProgress(user.id),null);
+  });
+});
+
+for(const format of ['webp','jpeg'])test(`existing ${format} photos remain privately readable`,async()=>{
+  await withApi(async({login,base,store})=>{
+    const {user,token}=await login('legacy-'+format),bytes=await image(format);
+    const result=store.commitPhotoCheckin(user.id,{landmarkId:'wencui',requestId:randomUUID(),epoch:store.photoEpoch(user.id),image:{bytes,width:96,height:64,mimeType:`image/${format}`}});
+    const response=await fetch(`${base}/api/photo-checkins/${result.record.id}/image`,{headers:{Authorization:`Bearer ${token}`}});
+    assert.equal(response.status,200);assert.equal(response.headers.get('content-type'),`image/${format}`);assert.deepEqual(Buffer.from(await response.arrayBuffer()),bytes);
+  });
+});
+
 test('every repository landmark saves and reads its own photo, including existing position-only check-ins',async()=>{
   await withApi(async({login,post,metadata,store})=>{
-    const {user,token}=await login('all-points'),bytes=await image('jpeg');
+    const {user,token}=await login('all-points'),bytes=await image('avif');
     store.saveProgress(user.id,{version:3,discoveredIds:['wencui'],unlockedRegionIds:[],settings:{qualityPreset:'low',music:false}});
     for(const id of Object.keys(PHOTO_RADII)) {
       const result=await post(token,metadata(id),bytes);
@@ -133,7 +154,7 @@ test('published new landmarks and reviewed coordinates use the same arrival rule
       const file=path.join(dir,'published.json');
       writeFileSync(file,JSON.stringify({revision:1,document:{schema:2,mapId:'campus-v04-eaa124716c51375f',boundary:{name:'测试',geometry},sites:[site]}}));
       process.env.LIYUN_CONTENT_FILE=file;
-      const {user,token}=await login('published'),bytes=await image('jpeg');
+      const {user,token}=await login('published'),bytes=await image('avif');
       assert.equal((await post(token,metadata('wencui'),bytes)).status,400);
       const meta={...metadata(),landmarkId:'new-site',location:{...center,accuracy:5,timestamp:Date.now()}};
       assert.equal((await post(token,{...meta,location:{...meta.location,latitude:center.latitude+.001}},bytes)).status,422);
@@ -148,7 +169,7 @@ test('reset while an upload is being decoded prevents the delayed upload from re
     const {user,token}=await login('reset-race');
     const commit=store.commitPhotoCheckin;
     store.commitPhotoCheckin=(userId,payload)=>{store.resetProgress(userId);return commit(userId,payload);};
-    assert.equal((await post(token,metadata(),await image('webp'),'image/webp')).status,409);
+    assert.equal((await post(token,metadata(),await image('avif'),'image/avif')).status,409);
     assert.deepEqual(store.getProgress(user.id).state.discoveredIds,[]);assert.equal(store.getPhotoCheckins(user.id).length,0);
   });
 });
