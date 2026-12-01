@@ -187,12 +187,11 @@ export default memo(function RegionPaper({ camera, viewport, unlockedIds, event,
         <path d={staticPath} fill={`url(#${pattern}-fibre)`} opacity=".3" />
         {/* 全纸落叶堆叠 */}
         <path d={staticPath} fill={`url(#${pattern}-leaves)`} opacity=".9" />
-        {/* 纸边外层：三层错位叶堆由宽到窄叠出不规则叶缘，叶片溢到纸外 */}
-        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="980" strokeOpacity=".34" strokeLinejoin="round" />
-        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="780" strokeOpacity=".55" strokeLinejoin="round" />
-        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="560" strokeOpacity=".86" strokeLinejoin="round" />
+        {/* 纸边外沿：少量叶片探出纸边，叠在地图边缘上 */}
+        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="360" strokeOpacity=".5" strokeLinejoin="round" />
+        <path d={staticPath} fill="none" stroke={`url(#${pattern}-leaves-edge)`} strokeWidth="240" strokeOpacity=".9" strokeLinejoin="round" />
         {/* 山川原图铺在纸面下部 */}
-        <image href="/assets/art/mountain-right.webp" x="820" y="2860" width="2450" height="1379" preserveAspectRatio="none" opacity=".24" />
+        <image href="/assets/art/mountain-right.webp" x="820" y="2860" width="2380" height="1339" preserveAspectRatio="none" opacity=".24" />
         <path d={staticPath} fill={`url(#${pattern}-shade)`} />
         <path d={staticPath} fill={`url(#${pattern}-sheen)`} />
       </g>}
