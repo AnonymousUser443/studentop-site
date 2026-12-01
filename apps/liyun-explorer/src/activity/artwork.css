@@ -57,13 +57,13 @@
 .activity-artwork-leaves { position: absolute; z-index: 6; inset: 0 6% 0 16%; overflow: hidden; }
 .activity-artwork-leaf {
   position: absolute;
-  width: clamp(15px, 2.3vw, 39px);
+  width: clamp(15px, 2.3cqw, 39px);
   height: auto;
   opacity: 0;
   transform-origin: 50% 72%;
   animation: artwork-leaf-drift var(--leaf-duration) linear var(--leaf-delay) infinite;
 }
-.activity-artwork-leaf:nth-child(3n) { width: clamp(11px, 1.55vw, 28px); }
+.activity-artwork-leaf:nth-child(3n) { width: clamp(11px, 1.55cqw, 28px); }
 .activity-artwork-leaf:nth-child(3n + 2) { opacity: .7; }
 .activity-artwork-water { position: absolute; z-index: 3; inset: 55% 2% 13% 27%; overflow: hidden; opacity: .48; }
 .activity-artwork-water i {
@@ -130,15 +130,15 @@
 @keyframes artwork-landscape-reveal { from { transform: translateX(98.8%) scale(1.025); } to { transform: translateX(0) scale(1); } }
 @keyframes artwork-branch-breathe { from { transform: rotate(-.14deg) translateY(-1px); } to { transform: rotate(.22deg) translateY(2px); } }
 @keyframes artwork-leaf-drift {
-  0% { opacity: 0; transform: translate3d(0, -2vh, 0) rotate(-18deg) scale(.9); }
+  0% { opacity: 0; transform: translate3d(0, -2cqh, 0) rotate(-18deg) scale(.9); }
   10% { opacity: .8; }
-  48% { opacity: .68; transform: translate3d(calc(var(--leaf-drift) * .52), 22vh, 0) rotate(108deg) scale(1); }
+  48% { opacity: .68; transform: translate3d(calc(var(--leaf-drift) * .52), 22cqh, 0) rotate(108deg) scale(1); }
   88% { opacity: .6; }
-  100% { opacity: 0; transform: translate3d(var(--leaf-drift), 54vh, 0) rotate(var(--leaf-turn)) scale(.82); }
+  100% { opacity: 0; transform: translate3d(var(--leaf-drift), 54cqh, 0) rotate(var(--leaf-turn)) scale(.82); }
 }
 @keyframes artwork-water-shimmer { from { transform: translateX(-3%) scaleX(.86); opacity: .2; } to { transform: translateX(5%) scaleX(1.05); opacity: .65; } }
 @keyframes artwork-glint { 0%, 24%, 100% { opacity: 0; transform: scale(.7); } 43% { opacity: .34; transform: scale(1); } 64% { opacity: .12; } }
-@media (max-height: 500px) {
+@container page (max-height: 500px) {
   .activity-artwork-leaf:nth-child(n + 5) { display: none; }
   .activity-artwork-journal { width: 31%; left: 30%; bottom: -5%; }
   .activity-artwork-glint { display: none; }

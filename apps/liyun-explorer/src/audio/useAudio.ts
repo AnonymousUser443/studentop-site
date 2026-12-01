@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GameSettings } from '../types';
+import type { UiCue } from '../../shared/game-settings.mjs';
+import { createSoundEffects } from './soundEffects';
+import { useSettings } from '../app/stores/useSettings';
 
 const normalTrack = (value: number) => Math.min(2, Math.max(0, Number.isFinite(value) ? Math.floor(value) : 0));
 const normalVolume = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0.55));
@@ -11,6 +14,8 @@ export function useAudio(settings: GameSettings, entered: boolean) {
   config.current = { settings, entered };
   const element = useRef<HTMLAudioElement | null>(null);
   const audioContext = useRef<AudioContext | null>(null);
+  const effects = useRef<ReturnType<typeof createSoundEffects> | null>(null);
+  effects.current ??= createSoundEffects();
   const alive = useRef(true);
   const started = useRef(false);
   const track = useRef(-1);
@@ -144,7 +149,7 @@ export function useAudio(settings: GameSettings, entered: boolean) {
    * 解锁音效：低音铺底 + 五声音阶上行 + 泛音尾音，
    * 和雾散开的那一下对齐，比普通提示音更"厚"。
    */
-  const playUnlock = useCallback(() => {
+  const playSynthUnlock = useCallback(() => {
     const { settings: sound } = config.current;
     if (!sound.uiSound || normalVolume(sound.volume) === 0 || document.hidden) return;
     unlockChime();
@@ -183,10 +188,10 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     alive.current = true;
     const visibility = () => {
       const audio = element.current;
-      if (!audio) return;
+      if (!audio && !audioContext.current) return;
       if (document.hidden) {
-        resumeWhenVisible.current = !audio.paused || resumeWhenVisible.current;
-        cancelFade(); audio.pause();
+        resumeWhenVisible.current = Boolean(audio && !audio.paused) || resumeWhenVisible.current;
+        cancelFade(); audio?.pause(); effects.current?.stop();
         if (audioContext.current?.state === 'running') void audioContext.current.suspend().catch(() => undefined);
       } else if (resumeWhenVisible.current && started.current && config.current.entered && config.current.settings.music) {
         resumeWhenVisible.current = false; unlockChime(); play();
@@ -194,7 +199,7 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     };
     document.addEventListener('visibilitychange', visibility);
     return () => {
-      alive.current = false; request.current++; cancelFade();
+      alive.current = false; effects.current?.stop(); request.current++; cancelFade();
       document.removeEventListener('visibilitychange', visibility);
       if (element.current) { element.current.pause(); element.current.removeAttribute('src'); element.current.load(); element.current = null; }
       if (audioContext.current && audioContext.current.state !== 'closed') void audioContext.current.close().catch(() => undefined);
@@ -217,8 +222,8 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     else fadeTo(normalVolume(settings.volume), 200);
   }, [settings.track, settings.volume, settings.music, entered, fadeTo, loadTrack, play]);
 
-  const playUi = useCallback((kind: 'hover' | 'confirm' | 'cancel' = 'confirm') => {
-    const sound = config.current.settings;
+  const playSynthUi = useCallback((kind: UiCue) => {
+    const sound = useSettings.getState().settings;
     if (!sound.uiSound || normalVolume(sound.volume) === 0 || document.hidden) return;
     unlockChime();
     const context = audioContext.current;
@@ -226,9 +231,9 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     const at = context.currentTime;
     const oscillator = context.createOscillator(), gain = context.createGain();
     oscillator.type = 'sine';
-    const frequency = kind === 'hover' ? 660 : kind === 'cancel' ? 392 : 880;
+    const frequency = { hover: 660, cancel: 392, confirm: 880, open: 523, tab: 740, toggle: 700, adjust: 820, map: 560, reward: 880, complete: 990, error: 260 }[kind];
     oscillator.frequency.setValueAtTime(frequency, at);
-    oscillator.frequency.exponentialRampToValueAtTime(kind === 'cancel' ? 294 : frequency * 1.25, at + .065);
+    oscillator.frequency.exponentialRampToValueAtTime(kind === 'cancel' || kind === 'error' ? frequency * .75 : frequency * 1.25, at + .065);
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(normalVolume(sound.volume) * (kind === 'hover' ? .014 : .025), at + .008);
     gain.gain.exponentialRampToValueAtTime(.0001, at + .11);
@@ -237,7 +242,28 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
   }, [unlockChime]);
 
-  return { blocked, start, playChime, playUnlock, playUi };
+  useEffect(() => {
+    if (!settings.uiSound || settings.volume === 0) effects.current?.stop();
+  }, [settings.uiSound, settings.volume]);
+
+  const playUi = useCallback((kind: UiCue = 'confirm', options?: {clip?: string; preview?: boolean}) => {
+    const read = () => {
+      const sound = useSettings.getState().settings, volume = normalVolume(sound.volume);
+      return alive.current && sound.uiSound && !document.hidden && volume > 0 ? { volume, choices: sound.uiSoundChoices } : null;
+    };
+    if (!read()) return;
+    unlockChime();
+    const context = audioContext.current;
+    if (!context) return;
+    const sfx = effects.current!;
+    sfx.play(context, {kind, ...options}, read, () => {
+      if (kind === 'complete' || kind === 'reward') playSynthUnlock();
+      else playSynthUi(kind);
+    });
+    if (kind !== 'hover') sfx.warm(context);
+  }, [unlockChime, playSynthUi, playSynthUnlock]);
+
+  return { blocked, start, playChime, playUi };
 }
 
 export default useAudio;

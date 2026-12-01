@@ -95,10 +95,10 @@ test('v3 HUD 设置经保存、登出和重登完整往返，未知嵌套字段�
     const first = await request('/api/auth/login', { method:'POST', body:credentials });
     const settings = { music:false, volume:.4, track:2, quality:'high', qualityPreset:'custom', baseQualityPreset:'ultra',
       qualityOverrides:{backdropBlur:12,cssAmbient:false}, reducedMotion:true, autoDegrade:false,
-      degradedFrom:'ultra', uiSound:false, reduceFlash:true, hudScale:1.12,
+      degradedFrom:'ultra', uiSound:false, uiSoundChoices:{confirm:'click-paper',map:'map-guide'}, reduceFlash:true, hudScale:1.12,
       dragSensitivity:1.7, zoomLimit:3.5, doubleZoom:1.8, messageDuration:5, showCinematic:false, redDot:false };
     const saved = await request('/api/progress', { method:'PUT', token:first.data.token,
-      body:{state:{version:3,discoveredIds:['tower'],unlockedRegionIds:['park','beihu','park','private-region-marker'],playerUV:START_UV,settings:{...settings,qualityOverrides:{...settings.qualityOverrides,rawGPS:'private-override-marker'},secret:'private-setting-marker'}}} });
+      body:{state:{version:3,discoveredIds:['tower'],unlockedRegionIds:['park','beihu','park','private-region-marker'],playerUV:START_UV,settings:{...settings,qualityOverrides:{...settings.qualityOverrides,rawGPS:'private-override-marker'},uiSoundChoices:{...settings.uiSoundChoices,hover:'private-audio-url'},secret:'private-setting-marker'}}} });
     assert.equal(saved.status,200);
     await request('/api/auth/logout',{method:'POST',token:first.data.token});
     const second = await request('/api/auth/login',{method:'POST',body:credentials});
@@ -199,6 +199,31 @@ test('拒绝非对象JSON/错误字段类型/非法口令，敏感字段不落�
     assert.deepEqual(old.data.state.discoveredIds, []); assert.deepEqual(old.data.checkins, []);
     assert.equal(old.data.state.settings.music, false);
   });
+});
+
+test('手机开发来源只允许显式指定的一个HTTPS地址，本机仍可用且不扩大到其他隧道',async()=>{
+  const origin='https://synthetic-mobile.trycloudflare.com';
+  await withServer(async({request,store})=>{
+    const body={nickname:'mobile-fixture',studentId:'mobile-origin-fixture',password:PASSWORD};
+    assert.equal((await request('/api/auth/login',{method:'POST',body,headers:{Origin:'https://another.trycloudflare.com'}})).status,403);
+    assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM users').get().n,0);
+    const login=await request('/api/auth/login',{method:'POST',body,headers:{Origin:origin}});
+    assert.equal(login.status,200);
+    assert.equal((await request('/api/auth/me',{token:login.data.token,headers:{Origin:'http://127.0.0.1:5174'}})).status,200);
+    assert.equal((await request('/api/auth/me',{token:login.data.token,headers:{Origin:origin,'Sec-Fetch-Site':'cross-site'}})).status,403);
+  },{developmentOrigin:origin});
+});
+test('开发手机来源必须精确HTTPS且无法用于生产配置',()=>{
+  for(const origin of ['http://mobile.trycloudflare.com','https://*.trycloudflare.com','https://mobile.trycloudflare.com/','https://mobile.trycloudflare.com/path']) {
+    assert.throws(()=>createApiServer({},{production:false,publicOrigin:null,developmentOrigin:origin}));
+  }
+  assert.throws(()=>createApiServer({},{production:true,publicOrigin:'https://production.example.test',developmentOrigin:'https://mobile.trycloudflare.com'}),/only allowed for local development/);
+});
+test('未指定手机来源时仍拒绝外部HTTPS登录',async()=>{
+  await withServer(async({request,store})=>{
+    const result=await request('/api/auth/login',{method:'POST',headers:{Origin:'https://synthetic-mobile.trycloudflare.com'},body:{nickname:'fixture',studentId:'no-mobile-opt-in',password:PASSWORD}});
+    assert.equal(result.status,403);assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM users').get().n,0);
+  },{developmentOrigin:null});
 });
 
 test('未登录访问受保护接口返回 401', async () => {

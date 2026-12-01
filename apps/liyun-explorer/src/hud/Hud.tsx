@@ -1,3 +1,4 @@
+import { emitUiSound } from '../audio/useUiSound';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { AccountUser, HudProps, IconName } from '../types';
@@ -15,7 +16,9 @@ import AnnounceLayer from './AnnounceLayer';
 import ProgressRing from './ProgressRing';
 import CollectionPanel from './panels/CollectionPanel';
 import LandmarkPanel from './panels/LandmarkPanel';
+import LandmarkPhotoPages from './panels/LandmarkPhotoPages';
 import './hud.css';
+import PhotoCheckIn from '../photos/PhotoCheckIn';
 import './hud-frame.css';
 import './progress-ring.css';
 import './hud-shells.css';
@@ -37,15 +40,15 @@ function PanelScrim({ reduced, onClose }: { reduced: boolean; onClose: () => voi
   const state = useScrollState();
   return <motion.div className="hud-modal-backdrop" data-scroll-state={state} aria-hidden="true"
     initial="rolled" animate="open" exit="closing" custom={reduced} variants={scrollScrim}
-    onPointerDown={event => { if (state === 'open' && event.target === event.currentTarget) onClose(); }} />;
+    onPointerDown={event => { if (state === 'open' && event.target === event.currentTarget) { emitUiSound('cancel'); onClose(); } }} />;
 }
 
-function Modal({ title, eyebrow, icon, children, onClose, className = '', reduced }: { title: string; eyebrow: string; icon: IconName; children: ReactNode; onClose: () => void; className?: string; reduced: boolean }) {
+function Modal({ title, eyebrow, icon, children, onClose, onEscape, photoOpen, className = '', reduced }: { title: string; eyebrow: string; icon: IconName; children: ReactNode; onClose: () => void; onEscape?: () => void; photoOpen?: boolean; className?: string; reduced: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const state = useScrollState();
-  useScrollFocus(ref, state === 'open', onClose, '.modal-close');
+  useScrollFocus(ref, state === 'open', onEscape ?? onClose, '.modal-close');
   return <motion.div className={`hud-modal scroll-surface ${className}`} role="dialog" aria-modal="true"
-    aria-label={title} tabIndex={-1} ref={ref} data-scroll-state={state} inert={state === 'closing' || undefined}
+    aria-label={title} tabIndex={-1} ref={ref} data-scroll-state={state} data-photo-open={photoOpen} data-reduced-motion={reduced} inert={state === 'closing' || undefined}
     initial="rolled" animate="open" exit="closing" custom={reduced} variants={scrollPaper}>
     <ScrollFurniture reduced={reduced} framed={className !== 'collection-modal'} />
     <header className="modal-heading">
@@ -109,7 +112,7 @@ const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEn
           <div id="entry-account-help" className="entry-login-help">首次使用该 ID 会创建存档与访问口令；下次须用相同口令。旧版无口令存档请联系管理员核验迁移。口令提交后即清空，不写入本机存档。</div>
           <button className="enter-campus" type="submit" disabled={loginBusy}><span>{loginBusy ? '登录中…' : '登录并进入'}</span><Icon name="star"/></button>
         </motion.form>
-        <motion.button className="entry-alt" onClick={() => { setPassword(''); onGuest(); }} disabled={loginBusy} variants={entryFootPart} custom={reduced}>游客模式 · 进度仅保存在本机</motion.button>
+        <motion.button className="entry-alt" data-sfx="open" onClick={() => { setPassword(''); onGuest(); }} disabled={loginBusy} variants={entryFootPart} custom={reduced}>游客模式 · 进度仅保存在本机</motion.button>
         {loginError && <motion.p className="entry-error" role="alert" variants={entryFormPart} custom={reduced}>{loginError}</motion.p>}
       </>}
       <motion.small variants={entryFootPart} custom={reduced}>轻触启程 · 开启声音与沉浸体验</motion.small>
@@ -119,10 +122,17 @@ const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEn
 
 
 function Panels(p: HudProps & { reduced: boolean }) {
+  const [photoPage, setPhotoPage] = useState({open:false, prepared:false});
+  const togglePhoto = (open: boolean) => setPhotoPage(previous => ({open, prepared:previous.prepared || open}));
   const item = p.selected;
   if (!item && p.activePanel !== 'collection') return null;
-  return <Modal title={item?.name ?? '收集图鉴'} eyebrow={item?.subtitle ?? `校园记忆 · 已点亮 ${p.collected} 处`} icon={item?.icon ?? 'chest'} onClose={p.onClose} reduced={p.reduced} className={item ? 'landmark-modal' : 'collection-modal'}>
-    {item ? <LandmarkPanel item={item} discovered={p.discovered} checkIn={p.checkIn} onClose={p.onClose} onCenter={p.onCenter} onExplore={p.onExplore} onLocate={p.onLocate} reduced={p.reduced} /> : <CollectionPanel activityReturn={p.activityReturn} onPanel={p.onPanel} landmarks={p.landmarks} state={p.state} onSelect={p.onSelect} reduced={p.reduced} />}
+  return <Modal title={item?.name ?? '收集图鉴'} eyebrow={item?.subtitle ?? `校园记忆 · 已点亮 ${p.collected} 处`} icon={item?.icon ?? 'chest'}
+    onClose={p.onClose} onEscape={photoPage.open ? () => togglePhoto(false) : undefined} photoOpen={item ? photoPage.open : undefined}
+    reduced={p.reduced} className={item ? 'landmark-modal' : 'collection-modal'}>
+    {item ? <LandmarkPhotoPages open={photoPage.open} prepared={photoPage.prepared} discovered={p.discovered} onToggle={togglePhoto}
+      detail={<LandmarkPanel item={item} discovered={p.discovered} checkIn={p.checkIn} onClose={p.onClose} onCenter={p.onCenter} onLocate={p.onLocate} reduced={p.reduced} />}
+      photo={active => <PhotoCheckIn key={`${p.photo.token ?? 'guest'}:${item.id}`} {...p.photo} landmarkId={item.id} eligibility={p.checkIn} active={active} />} />
+      : <CollectionPanel activityReturn={p.activityReturn} onPanel={p.onPanel} landmarks={p.landmarks} state={p.state} onSelect={p.onSelect} reduced={p.reduced} />}
   </Modal>;
 }
 

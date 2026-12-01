@@ -19,7 +19,7 @@ export default function LocationControls({ state, heading, following, distance, 
   };
   return <section className={`location-controls ${good ? 'location-good' : ''}`} aria-label="校园真实定位" data-status={state.status} data-heading-status={heading.status}>
     <ContextCard attention={['denied', 'error', 'stale'].includes(state.status) ? state.message : undefined} actions={<div className="location-actions">
-      <HudButton className="location-primary" onClick={onLocate} disabled={state.status === 'locating'} aria-busy={state.status === 'locating'}>
+      <HudButton className="location-primary" data-sfx="map" onClick={onLocate} disabled={state.status === 'locating'} aria-busy={state.status === 'locating'}>
         <span aria-hidden="true">◎</span> {state.status === 'locating' ? '定位中…' : state.status === 'paused' ? '继续定位' : good ? following ? '跟随中 · 定位到我' : '回到我的位置' : '定位到我'}
       </HudButton>
     </div>}>

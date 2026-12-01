@@ -1,3 +1,4 @@
+import { readPageViewport } from '../ui/pageViewport';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { tween } from '../motion/transitions';
@@ -13,7 +14,7 @@ interface ContextCardProps {
 
 /** 定位操作始终可见；手机默认收拢说明文字，手动展开后保持用户选择。 */
 export default function ContextCard({ actions, children, className = '', attention }: ContextCardProps) {
-  const [expanded, setExpanded] = useState(() => !matchMedia('(max-height: 560px), (max-width: 1000px)').matches);
+  const [expanded, setExpanded] = useState(() => { const { width, height } = readPageViewport(); return height > 560 && width > 1000; });
   const detailsId = useId();
   const { reducedMotion } = useMotionPreferences();
   useEffect(() => { if (attention) setExpanded(true); }, [attention]);

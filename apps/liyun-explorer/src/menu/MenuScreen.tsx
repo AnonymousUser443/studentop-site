@@ -1,3 +1,4 @@
+import { emitUiSound } from '../audio/useUiSound';
 import { useRef, type JSX } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -20,7 +21,7 @@ export default function MenuScreen({ open = true, onClose, onNavigate, onLoginPr
   const percent = Math.round(Math.max(0, Math.min(100, progress)));
   const rank = Math.min(10, Math.floor(percent / 10) + 1);
   return (
-    <Dialog.Root open={open} onOpenChange={next => { if (!next) onClose(); }}>
+    <Dialog.Root open={open} onOpenChange={next => { if (!next) { emitUiSound('cancel'); onClose(); } }}>
       <AnimatePresence>
         {open && <Dialog.Portal forceMount>
           <Dialog.Overlay forceMount asChild><motion.div className="menu-world-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={tween.fast} /></Dialog.Overlay>

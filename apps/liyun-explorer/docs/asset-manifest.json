@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T13:08:11.603Z",
+  "generatedAt": "2026-12-01T17:14:00.111Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 29488381,
+  "totalBytes": 29335502,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -44,8 +44,8 @@
     },
     {
       "path": "public/assets/arrival.css",
-      "bytes": 5575,
-      "sha256": "3fc43cc60577aab31121009d4f6666b718b665c1174b57101192ac60c5a7d417"
+      "bytes": 6510,
+      "sha256": "588bd7c0faf18b684a3040c123c5ff2a3c130d041f74ef1ac48bf23857b4af29"
     },
     {
       "path": "public/assets/art/mountain-right.webp",
@@ -94,8 +94,8 @@
     },
     {
       "path": "public/assets/fonts/DejaVu-LICENSE.txt",
-      "bytes": 5019,
-      "sha256": "b75490dab1ec7d4beb26272b25c8b66dd04e4b111a030071568660ce6efaf240"
+      "bytes": 4919,
+      "sha256": "32e68a20bbb06fb7b97c55146b75208fbbc5abd91a60030be2707c142f3a9d9e"
     },
     {
       "path": "public/assets/fonts/LiyunSymbols-UI.woff2",
@@ -104,8 +104,8 @@
     },
     {
       "path": "public/assets/fonts/MaShanZheng-OFL.txt",
-      "bytes": 4490,
-      "sha256": "8989e84e52586916204640b31620dd2d12a4dddfb4aec87cbf04ba7acad1e6b6"
+      "bytes": 4397,
+      "sha256": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08"
     },
     {
       "path": "public/assets/fonts/MaShanZheng-Regular.ttf",
@@ -119,8 +119,8 @@
     },
     {
       "path": "public/assets/fonts/NotoSerifSC-OFL.txt",
-      "bytes": 4444,
-      "sha256": "64538aaa923b7e75559725ecf64eff7b18f623857b8e6d31a7347743ab27e907"
+      "bytes": 4350,
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
     },
     {
       "path": "public/assets/fonts/NotoSerifSC-UI.woff2",
@@ -168,14 +168,19 @@
       "sha256": "3253bb87bc8876064126034f874680795deba8246b0ce1f9a9b1e6696148404b"
     },
     {
+      "path": "public/assets/licenses/JSQUASH-AVIF-LICENSE.txt",
+      "bytes": 11343,
+      "sha256": "8c3690b09c168f196446cf5904332023bbc15eb92b6a7cee470ac829e6a65d20"
+    },
+    {
       "path": "public/assets/maps/calibrated/campus_no_labels.png",
-      "bytes": 1973144,
-      "sha256": "ed9fae1e1ef6fea0d0998abf7a2d586d1a15bd3058411c06cd1b9268be5e447f"
+      "bytes": 1936926,
+      "sha256": "216058925ce4b4ece449da3a4d1356bc5057ee38b5f70760f1bb4f8939af3487"
     },
     {
       "path": "public/assets/maps/calibrated/campus_no_labels.webp",
-      "bytes": 1070594,
-      "sha256": "bc5f8dd0c07b6a296152cade00a11d9c32055ea01a06a837a559ab0d8a37c474"
+      "bytes": 1033528,
+      "sha256": "0ba2b938ffce11c4983a92735fbb1135801dfab7d9daf3e9e42b34e3d1575bf7"
     },
     {
       "path": "public/assets/maps/campus-enhanced-mobile.webp",
@@ -189,18 +194,18 @@
     },
     {
       "path": "public/assets/maps/campus-xuan.webp",
-      "bytes": 310314,
-      "sha256": "e99ed3be3138c33646fda62931bf80e9e6222db5cb8808a13d9f5cef7d747f82"
+      "bytes": 292012,
+      "sha256": "5228df788b8afaf868af4c27318260fd5d29bb127eba4b2164c15af43ed5d15d"
     },
     {
       "path": "public/assets/maps/campus.png",
-      "bytes": 1973144,
-      "sha256": "ed9fae1e1ef6fea0d0998abf7a2d586d1a15bd3058411c06cd1b9268be5e447f"
+      "bytes": 1936926,
+      "sha256": "216058925ce4b4ece449da3a4d1356bc5057ee38b5f70760f1bb4f8939af3487"
     },
     {
       "path": "public/assets/maps/campus.webp",
-      "bytes": 1070594,
-      "sha256": "bc5f8dd0c07b6a296152cade00a11d9c32055ea01a06a837a559ab0d8a37c474"
+      "bytes": 1033528,
+      "sha256": "0ba2b938ffce11c4983a92735fbb1135801dfab7d9daf3e9e42b34e3d1575bf7"
     },
     {
       "path": "public/assets/maps/metadata.json",

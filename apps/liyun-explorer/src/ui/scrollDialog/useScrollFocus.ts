@@ -1,3 +1,4 @@
+import { emitUiSound } from '../../audio/useUiSound';
 import { useEffectEvent, useLayoutEffect, type RefObject } from 'react';
 
 const selector = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
@@ -9,7 +10,7 @@ export function useScrollFocus(root: RefObject<HTMLElement | null>, open: boolea
   useLayoutEffect(() => {
     const dialog = root.current;
     if (!open || !dialog) return;
-    const unavailable = () => dialog.closest('[inert]') || document.querySelector('.orientation-gate');
+    const unavailable = () => dialog.closest('[inert]');
     const targets = () => Array.from(dialog.querySelectorAll<HTMLElement>(selector))
       .filter(element => element.tabIndex >= 0 && element.getClientRects().length > 0 && !element.closest('[inert], [hidden], [aria-hidden="true"]'));
     if (!unavailable()) (first ? dialog.querySelector<HTMLElement>(first) ?? dialog : dialog).focus({ preventScroll: true });
@@ -18,7 +19,7 @@ export function useScrollFocus(root: RefObject<HTMLElement | null>, open: boolea
       if (event.key === 'Escape' && canClose) {
         event.preventDefault();
         event.stopPropagation();
-        handleClose();
+        if (!event.repeat) { emitUiSound('cancel'); handleClose(); }
       } else if (event.key === 'Tab') {
         const all = targets();
         const active = document.activeElement;

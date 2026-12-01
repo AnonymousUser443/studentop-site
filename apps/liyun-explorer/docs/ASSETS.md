@@ -23,6 +23,8 @@
 
 玩家端 `MapScene.tsx` 使用宣纸设色版 `campus-xuan.webp`，失败时回退原标定 WebP。校准页与 Studio 仍使用原底图。标定 WebP 和 PNG 均从 v0.4 标定包原样保留，完整画布为 4000×4958。`npm run verify:map` 校验两张原图、模型、元数据及 SDK 的固定 SHA-256；映射代码未经重拟合或修改。
 
+2026-12-01 所有者确认：删除地图右下角的「附属实验学校」独立建筑块（14 个要素，含广场框线、内部广场线与标注）。源 `scripts/map-source.svg` 移除对应 28 个元素并重生成增强版；标定 PNG / WebP 在 4000×4958 像素网格的同一矩形内填充周边广场纸色并重新无损编码；玩家端 `campus-xuan.webp` 对应区域置透明（周边宣纸区本就透明）。UV、锚点与地标坐标不变；校验哈希已同步更新。
+
 宣纸设色版由 `node scripts/prepare-map-art.mjs`（需要 ImageMagick）从原标定 PNG 逐像素生成：北湖与河道用青玉色，植被用松石绿，路面采用暖象牙色，建筑保留石色和原描边。在同一像素位置着色，保持原画幅；从画布四边识别连通的空白纸色，仅处理外缘羽化，校内道路、建筑、定位和图钉坐标均沿用原图。`--check` 校验输出尺寸与最终 Alpha。纸纹和边缘均已烘进 WebP，无需运行时迷雾或实时模糊。
 
 未解锁区域使用 `xuan-watermarked.webp`：`node scripts/prepare-watermarked-paper.mjs` 把现有宣纸纤维、浅色套方纹、祥云线稿和来自本地《霜降雅集》信笺页的校徽小印烘成一张平铺纹理。遮盖与短时揭纸演出使用同一套纹样及地图坐标；纸沿软化只用于绘制，不改分区多边形、判定或标记。
@@ -120,7 +122,7 @@ pwsh -File scripts/fonts-build.ps1 -SerifSource "C:/Windows/Fonts/NotoSerifSC-VF
 | 文件或模块 | 来源与用途 |
 | --- | --- |
 | `public/assets/paintings/*.webp` | 取自本项目「霜降雅集」应用的手绘校园插画（frost.studentop.cn，1400×880），用作备选底图 |
-| `public/assets/paintings/frost-frame.webp` | 霜降雅集主界面的边框原画截取（1920×1080）；仅作抠图源，构建时从 dist 移除，不随玩家包分发 |
+| `public/assets/paintings/frost-frame.webp` | 霜降雅集主界面的边框原画截取（1920×1080）；用于首屏入场，也是透明取景框的抠图源 |
 | `public/assets/paintings/frost-frame-keyed.webp` | 由上述原画按底色色差抠出的图案蒙版（树枝 / 人物 / 山川透明边）；作为玩家端取景框叠在地图上（`.scene-art`，z-index 5），画面图案本身围出地图边界 |
 | `src/hud/Scenery.tsx` | 程序内 SVG：地图四周的远山、雾带、湖面、坡岸、松枝、山亭与扁舟 |
 | `src/hud/Ornaments.tsx` | 程序内 SVG：品牌门景、菜单底形、罗盘、纸片云纹与边饰 |

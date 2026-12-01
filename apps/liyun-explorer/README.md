@@ -111,3 +111,15 @@ Framer 管界面与弹窗的进入、布局和退场；GSAP 管分区墨散与�
 | `public/assets/`、`scripts/` | 本地素材与主动维护 / 校验脚本 |
 
 继续维护请先读 [SCENE](docs/SCENE.md)、[HUD 交接](docs/hud-handoff.md)、[ASSETS](docs/ASSETS.md)、[ACCOUNT](docs/ACCOUNT.md)、[QA](docs/QA.md)。地图降采样或视口裁切不能改变地图 ID 与完整画布 UV 的含义。
+
+## 拍照打卡
+
+地标详情支持现场相机取景、本机压缩、上传后点亮及账号私有照片回显。须登录并以有效定位到达范围。运行、接口和部署要求见 [PHOTO-CHECKIN.md](docs/PHOTO-CHECKIN.md)。
+
+## 操作音效
+
+默认构建使用 23 条项目原创的 Ogg/Opus 提示音。在「设置 → 声音 → 自定义操作音效」可逐类试听、固定或轮换。界面音效开关不影响背景音乐开关；关闭界面音效或将总音量调至零会停止试听。没有对应音频或浏览器不能解码时使用合成提示音。
+
+本地试听自备音效库：在本应用目录执行 `node scripts/prepare-ui-sfx.mjs '<WAV 文件夹路径>'`，然后重启开发服务器。只生成 Git 忽略的 `src/audio/local-sfx/`，不改动原 WAV。开发预览中这批素材优先于原声音色；默认生产构建严格排除第三方本地素材。只有具备相应分发权限时，才允许以 `LIYUN_INCLUDE_LOCAL_SFX=1` 显式构建含第三方素材的包。
+
+项目原创版可用 `node scripts/synthesize-ui-sfx.mjs` 重建。两个版本共享音色 ID，账号和本机设置均按现有存档规则保存；服务端只接受登记的 ID。

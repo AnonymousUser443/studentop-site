@@ -69,7 +69,7 @@
 .hud-modal .collection-return { margin: 0 0 12px; }
 .hud-modal .panel-footnote { margin: 9px 0 0; color: var(--ink-700); text-align: center; font-size: 12px; line-height: 1.65; }
 
-@media (max-height: 560px), (max-width: 1000px) {
+@container page (max-height: 560px) or (max-width: 1000px) {
   .hud-modal .collection-item { grid-template-columns: 21px 44px minmax(0, 1fr) 33px; gap: 9px; padding: 8px 4px; min-height: 61px; }
   .collection-mark, .landmark-paper-card { width: 39px; height: 40px; }
   .collection-mark .ly-icon, .landmark-paper-card .ly-icon { width: 23px; height: 23px; }

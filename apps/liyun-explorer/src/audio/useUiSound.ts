@@ -1,29 +1,55 @@
 import { useEffect, type RefObject } from 'react';
+import { isUiCue, type UiCue } from '../../shared/game-settings.mjs';
+import type { CueRequest } from './soundEffects';
 
-type UiSound = (kind?: 'hover' | 'confirm' | 'cancel') => void;
+export function emitUiSound(kind: UiCue, options?: Omit<CueRequest, 'kind'>) {
+  window.dispatchEvent(new CustomEvent('liyun:ui-sfx', {detail: {kind, ...options}}));
+}
 
-/** Native clicks include keyboard activation. Portal controls belong to this app too. */
-export function useUiSound(stage: RefObject<HTMLElement | null>, play: UiSound, enabled: boolean) {
+type PlayUi = (kind: UiCue, options?: Omit<CueRequest, 'kind'>) => void;
+const controls = 'button,a[href],summary,[role="button"],[role="link"],[role="switch"],[role="tab"],[role="option"],[data-sfx]';
+const disabled = '[inert],:disabled,[aria-disabled="true"],[data-disabled]';
+const closeButtons = '.settings-close,.menu-close,.menu-rail-return,.modal-close,.collection-return,.location-stop';
+const openButtons = '.menu-login,.menu-rail-button,.enter-campus,[data-testid="dock-activities"],[data-testid="dock-collection"],[data-testid="activity-entry"]';
+
+export function soundForControl(element: HTMLElement): UiCue | null {
+  const explicit = element.dataset.sfx;
+  if (explicit === 'silent') return null;
+  if (isUiCue(explicit)) return explicit;
+  const role = element.getAttribute('role');
+  if (role === 'tab') return 'tab';
+  if (role === 'switch' || role === 'option') return 'toggle';
+  if (element.matches('summary')) return element.parentElement?.hasAttribute('open') ? 'cancel' : 'open';
+  if (element.matches(closeButtons)) return 'cancel';
+  if (element.matches(openButtons)) return 'open';
+  return 'confirm';
+}
+
+/** Delegates native mouse, touch and keyboard clicks, including this app's portal controls. */
+export function useUiSound(stage: RefObject<HTMLElement | null>, play: PlayUi, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
-    let lastHover = 0;
-    const button = (target: EventTarget | null) => {
+    const control = (target: EventTarget | null) => {
       if (!(target instanceof Element)) return null;
-      const element = target.closest<HTMLElement>('button,[role="button"],[role="switch"],[role="tab"],[role="option"]');
-      if (!element || element.closest('[inert]') || element.getAttribute('aria-disabled') === 'true' || element.hasAttribute('disabled')) return null;
-      const owned = stage.current?.contains(element) || element.closest('[data-radix-popper-content-wrapper],[role="dialog"],.menu-screen,.settings-screen');
-      return owned ? element : null;
+      const element = target.closest<HTMLElement>(controls);
+      if (!element || element.closest(disabled)) return null;
+      return stage.current?.contains(element) || element.closest('[data-radix-popper-content-wrapper],[role="dialog"],.menu-screen,.settings-screen') ? element : null;
     };
-    const click = (event: MouseEvent) => { if (button(event.target)) play('confirm'); };
+    const click = (event: MouseEvent) => {
+      const item = control(event.target);
+      const kind = item && soundForControl(item);
+      if (kind) play(kind);
+    };
     const hover = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || !button(event.target)) return;
-      const now = performance.now();
-      if (now - lastHover < 100) return;
-      lastHover = now; play('hover');
+      if (event.pointerType !== 'mouse' || !navigator.userActivation?.hasBeenActive) return;
+      const item = control(event.target);
+      if (item && item !== control(event.relatedTarget) && soundForControl(item)) play('hover');
     };
     const cue = (event: Event) => {
-      const kind = (event as CustomEvent).detail;
-      if (kind === 'confirm' || kind === 'cancel' || kind === 'hover') play(kind);
+      const value = (event as CustomEvent<unknown>).detail;
+      if (!value || typeof value !== 'object') return;
+      const request = value as CueRequest | null;
+      if (isUiCue(request?.kind)) play(request.kind, {clip: request.clip, preview: request.preview});
     };
     document.addEventListener('click', click, true);
     document.addEventListener('pointerover', hover, true);

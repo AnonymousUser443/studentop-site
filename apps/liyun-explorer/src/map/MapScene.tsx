@@ -1,3 +1,5 @@
+import { clientPointInPageRect, isPageRotated, PORTRAIT_PAGE_QUERY } from '../ui/pageViewport';
+import { emitUiSound } from '../audio/useUiSound';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { MAP_HEIGHT, MAP_WIDTH } from '../data';
@@ -20,7 +22,7 @@ const campusTextures = [
 ];
 
 type Point = { x: number; y: number };
-type ViewOrigin = { left: number; top: number; viewport: MapSceneProps['viewport'] };
+type ViewOrigin = { left: number; top: number; right: number; rotated: boolean; viewport: MapSceneProps['viewport'] };
 type Gesture = { camera: MapCamera; origin: Point; distance: number; anchor: UV };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -115,14 +117,14 @@ export default memo(function MapScene(props: MapSceneProps) {
   const cancelWheel = useRef<() => void>(() => undefined);
 
   const viewOrigin = (): ViewOrigin => {
-    const { left, top } = surface.current!.getBoundingClientRect();
-    return { left, top, viewport: propsRef.current.viewport };
+    const { left, top, right } = surface.current!.getBoundingClientRect();
+    return { left, top, right, rotated: isPageRotated(), viewport: propsRef.current.viewport };
   };
   const localPoint = (e: {clientX: number; clientY: number}, duringGesture = false): Point => {
     const rect = duringGesture
       ? gestureRect.current?.viewport === propsRef.current.viewport ? gestureRect.current : (gestureRect.current = viewOrigin())
       : viewOrigin();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    return clientPointInPageRect(e, rect, rect.rotated);
   };
   const startGesture = () => {
     const list = [...pointers.current.values()];
@@ -165,7 +167,10 @@ export default memo(function MapScene(props: MapSceneProps) {
     if (!pointers.current.delete(e.pointerId)) return;
     if (surface.current?.hasPointerCapture(e.pointerId)) surface.current.releasePointerCapture(e.pointerId);
     if (dragged.current) suppressClickUntil.current = performance.now() + 350;
-    if (pointers.current.size === 0) { showDragging(false); gesture.current = null; gestureRect.current = undefined; }
+    if (pointers.current.size === 0) {
+      if (dragged.current && e.type === 'pointerup') emitUiSound('map');
+      showDragging(false); gesture.current = null; gestureRect.current = undefined;
+    }
     else startGesture();
   };
   const resetPointers = () => {
@@ -183,7 +188,7 @@ export default memo(function MapScene(props: MapSceneProps) {
   }, [disabled]);
   useEffect(() => {
     const element = surface.current!;
-    let frame = 0, last = 0, target: MapCamera | null = null, origin: ViewOrigin | undefined;
+    let frame = 0, last = 0, lastWheel = -Infinity, target: MapCamera | null = null, origin: ViewOrigin | undefined;
     const velocity = { x: 0, y: 0, scale: 0 };
     const cancel = () => { cancelAnimationFrame(frame); frame=0;target=null;velocity.x=velocity.y=velocity.scale=0; };
     cancelWheel.current = cancel;
@@ -201,24 +206,29 @@ export default memo(function MapScene(props: MapSceneProps) {
       if (current.disabled || document.hidden) return;
       e.preventDefault();
       if (!target || origin?.viewport !== current.viewport) origin = viewOrigin();
-      const rect = origin!;
+      const { x, y } = clientPointInPageRect(e, origin!, origin!.rotated);
       const limits = cameraLimits(current.viewport, controls.current.zoomLimit);
       const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? current.viewport.height : 1);
       const before = target ?? gestureCamera.current;
-      const next = clampCamera(zoomAt(before, Math.exp(-clamp(delta,-200,200)*.0018), e.clientX-rect.left, e.clientY-rect.top, limits.min, limits.max), current.viewport, controls.current.zoomLimit);
+      const next = clampCamera(zoomAt(before, Math.exp(-clamp(delta,-200,200)*.0018), x, y, limits.min, limits.max), current.viewport, controls.current.zoomLimit);
       if (sameCamera(next, before)) return;
+      const now = performance.now();
+      if (now - lastWheel > 220) emitUiSound('map');
+      lastWheel = now;
       target = next;
       if (current.reducedMotion) { changeCamera(target);cancel(); }
       else if (!frame) { last=performance.now();frame=requestAnimationFrame(step); }
     };
-    const visibility = () => {
-      if (!document.hidden) return;
+    const reset = () => {
       cancel(); cancelMove(); gestureCamera.current = propsRef.current.camera;
       resetPointers();
     };
+    const visibility = () => { if (document.hidden) reset(); };
+    const orientation = matchMedia(PORTRAIT_PAGE_QUERY);
+    orientation.addEventListener('change', reset);
     element.addEventListener('wheel', wheel, { passive: false });
     document.addEventListener('visibilitychange',visibility);
-    return () => { cancel();cancelMove();element.removeEventListener('wheel',wheel);document.removeEventListener('visibilitychange',visibility); };
+    return () => { cancel();cancelMove();orientation.removeEventListener('change',reset);element.removeEventListener('wheel',wheel);document.removeEventListener('visibilitychange',visibility); };
   }, []);
   useLayoutEffect(() => {
     onVisualPosition?.(visualPlayer(propsRef.current, performance.now()).position, camera);
@@ -257,7 +267,7 @@ export default memo(function MapScene(props: MapSceneProps) {
   const pendingId = event?.landmarkId;
   const markers = useMemo(() => positions.map(({ landmark, x, y, tower, unlocked, left }) => {
     const beacon = tower && !unlocked;
-    return <button key={landmark.id} type="button" className={`map-marker ${unlocked ? 'is-discovered' : 'is-locked'} ${tower ? 'is-beacon' : ''} ${selectedId === landmark.id ? 'is-selected' : ''} ${left ? 'label-left' : ''} ${pendingId === landmark.id ? 'is-newly-found' : ''}`} style={{ '--pin-x': `${x}px`, '--pin-y': `${y}px` } as CSSProperties} data-map-pin={landmark.id} data-testid={`poi-${landmark.id}`} data-u={landmark.uv.u} data-v={landmark.uv.v} aria-label={`${landmark.name}，${unlocked ? '已发现' : '待发现'}`} disabled={disabled} onClick={() => { if (performance.now() >= suppressClickUntil.current) onSelect(landmark.id); }}>
+    return <button key={landmark.id} type="button" className={`map-marker ${unlocked ? 'is-discovered' : 'is-locked'} ${tower ? 'is-beacon' : ''} ${selectedId === landmark.id ? 'is-selected' : ''} ${left ? 'label-left' : ''} ${pendingId === landmark.id ? 'is-newly-found' : ''}`} style={{ '--pin-x': `${x}px`, '--pin-y': `${y}px` } as CSSProperties} data-sfx="silent" data-map-pin={landmark.id} data-testid={`poi-${landmark.id}`} data-u={landmark.uv.u} data-v={landmark.uv.v} aria-label={`${landmark.name}，${unlocked ? '已发现' : '待发现'}`} disabled={disabled} onClick={() => { if (performance.now() >= suppressClickUntil.current) { emitUiSound('map'); onSelect(landmark.id); } }}>
       {tower && <Beacon/>}
       <span className="map-marker-gem"><span className="map-marker-glyph"><MarkerGlyph icon={landmark.icon} locked={!unlocked && !beacon}/></span></span>
       <span className="map-marker-name"><strong>{landmark.name}</strong>{!unlocked && <small>{beacon ? '抵达此处以解锁区域' : '待发现'}</small>}</span>
@@ -270,7 +280,8 @@ export default memo(function MapScene(props: MapSceneProps) {
   return <div ref={surface} className={`map-scene ${dragging ? 'is-dragging' : ''} ${reducedMotion ? 'map-reduced-motion' : ''}`} role="region" aria-label="良乡校区探索地图" data-testid="map-scene" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={e => { if (e.target === e.currentTarget) up(e); }} onDoubleClick={e => {
     if (disabled || (e.target as Element).closest('button')) return;
     const point = localPoint(e); const limits = cameraLimits(viewport, controls.current.zoomLimit);
-    changeCamera(clampCamera(zoomAt(gestureCamera.current, controls.current.doubleZoom, point.x, point.y, limits.min, limits.max), viewport, controls.current.zoomLimit));
+    const next = clampCamera(zoomAt(gestureCamera.current, controls.current.doubleZoom, point.x, point.y, limits.min, limits.max), viewport, controls.current.zoomLimit);
+    if (!sameCamera(next, gestureCamera.current)) { emitUiSound('map'); changeCamera(next); }
   }}>
     <div className="map-world" style={worldStyle} aria-hidden="true">
       <img className={`map-base-image${imageIndex ? ' is-calibrated-fallback' : ''}`} src={campusTextures[imageIndex]} onError={() => {

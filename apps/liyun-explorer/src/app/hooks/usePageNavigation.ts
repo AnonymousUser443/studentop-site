@@ -1,12 +1,13 @@
+import { emitUiSound } from '../../audio/useUiSound';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { LANDMARKS } from '../../content/catalog';
 import type { PanelId } from '../../types';
 import { useUi, type AppRoute } from '../stores/useUi';
 
 type ActivityReturn = { kind: 'map'; landmarkId: string } | { kind: 'collection' } | null;
-type Options = { stage: RefObject<HTMLDivElement | null>; entered: boolean; portrait: boolean; cinematicOpen: boolean; stopFollowing: () => void; focusPlace: (id: string) => void };
+type Options = { stage: RefObject<HTMLDivElement | null>; entered: boolean; cinematicOpen: boolean; stopFollowing: () => void; focusPlace: (id: string) => void };
 
-export function usePageNavigation({ stage, entered, portrait, cinematicOpen, stopFollowing, focusPlace }: Options) {
+export function usePageNavigation({ stage, entered, cinematicOpen, stopFollowing, focusPlace }: Options) {
   const route = useUi(store => store.route), activePanel = useUi(store => store.activePanel), selectedId = useUi(store => store.selectedId);
   const [activityReturn, setActivityReturn] = useState<ActivityReturn>(null);
   const [initialCategory, setInitialCategory] = useState<'control' | 'other'>('control');
@@ -65,23 +66,23 @@ export function usePageNavigation({ stage, entered, portrait, cinematicOpen, sto
 
   // Radix pages and existing HUD/activity modals own Escape. No document-level route listener.
   useEffect(() => {
-    if (!entered || portrait || route !== 'map' || cinematicOpen || !activityReturn || activePanel || selectedId) return;
+    if (!entered || route !== 'map' || cinematicOpen || !activityReturn || activePanel || selectedId) return;
     const closePreview = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setActivityReturn(null); }
+      if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); emitUiSound('cancel'); setActivityReturn(null); }
     };
     document.addEventListener('keydown', closePreview);
     return () => document.removeEventListener('keydown', closePreview);
-  }, [entered, portrait, route, cinematicOpen, activityReturn, activePanel, selectedId]);
+  }, [entered, route, cinematicOpen, activityReturn, activePanel, selectedId]);
   useEffect(() => {
-    if (activityOpen || !entered || portrait || activePanel || selectedId || route !== 'map' || cinematicOpen) return;
+    if (activityOpen || !entered || activePanel || selectedId || route !== 'map' || cinematicOpen) return;
     if (!activityReturn) return;
     const frame = requestAnimationFrame(() => stage.current?.querySelector<HTMLButtonElement>('[data-testid="activity-return"]')?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(frame);
-  }, [activityOpen, activityReturn, entered, portrait, activePanel, selectedId, route, cinematicOpen, stage]);
+  }, [activityOpen, activityReturn, entered, activePanel, selectedId, route, cinematicOpen, stage]);
   useEffect(() => {
-    if (portrait || !activityOpen) return;
+    if (!activityOpen) return;
     const frame = requestAnimationFrame(() => stage.current?.querySelector<HTMLButtonElement>('[data-testid="activity-screen"] [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(frame);
-  }, [portrait, activityOpen, stage]);
+  }, [activityOpen, stage]);
   return { route, activePanel, selectedId, activityReturn, activityOpen, initialCategory, menuReturnFocus: menuReturnFocus.current, setRoute, select, showPanel, openActivities, close, closeAll, closeActivities, visitActivityMap, viewActivityCollection, navigateMenu };
 }

@@ -1,0 +1,25 @@
+/* Radix computes its fixed wrapper in physical viewport axes. In the rotated
+   shell, place that wrapper in the body's logical axes instead. */
+@media (aspect-ratio < 1/1) {
+  [data-radix-popper-content-wrapper]:has(> .settings-select-content) {
+    position: fixed;
+    left: var(--settings-menu-left, 12px) !important;
+    top: var(--settings-menu-top, 12px) !important;
+    bottom: var(--settings-menu-bottom, auto);
+    min-width: 0 !important;
+    width: max-content;
+    max-width: var(--settings-menu-max-width, calc(100cqw - 24px));
+    transform: none !important;
+  }
+
+  [data-radix-popper-content-wrapper] > .settings-select-content {
+    min-width: var(--settings-menu-min-width, 0px);
+    max-width: 100%;
+    max-height: var(--settings-menu-max-height, calc(100cqh - 24px));
+    overflow-wrap: anywhere;
+  }
+
+  .settings-select-content .settings-select-viewport {
+    touch-action: pinch-zoom;
+  }
+}

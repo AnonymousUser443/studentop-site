@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { DISPLAY_LANDMARKS as LANDMARKS } from '../map/displayLandmarks';
+import { uploadPhoto } from '../photos/api';
+import type { PreparedPhoto } from '../photos/compress';
+import { checkInEligibility } from '../location/checkIn';
 import { useAudio } from '../audio/useAudio';
 import { useUiSound } from '../audio/useUiSound';
 import { useMotionPreferences } from '../motion/useMotionPreferences';
@@ -35,13 +38,19 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
   const environment = useStageEnvironment(stage, message);
   const motion = useMotionPreferences();
   const audio = useAudio(data.state.settings, entry.entered && !mode.isolated);
-  useUiSound(stage, audio.playUi, entry.entered && !mode.isolated && !map.portrait);
+  useUiSound(stage, audio.playUi, !mode.isolated && route !== 'calibration');
   const session = useAccountSession({ isolated: mode.isolated, suspended: route === 'calibration', replace: data.replace, message });
-  const presentationEnabled = entry.entered && !map.portrait && !environment.hidden && route === 'map' && !activePanel && !selectedId && data.state.settings.showCinematic;
+  const previousLocationStatus = useRef(map.location.state.status);
+  useEffect(() => {
+    const next = map.location.state.status;
+    if (entry.entered && !mode.isolated && next !== previousLocationStatus.current && (next === 'denied' || next === 'error')) audio.playUi('error');
+    previousLocationStatus.current = next;
+  }, [audio.playUi, entry.entered, map.location.state.status]);
+  const presentationEnabled = entry.entered && !environment.hidden && route === 'map' && !activePanel && !selectedId && data.state.settings.showCinematic;
   const cinematic = useCinematicPresentation(presentationEnabled);
-  const ui = usePageNavigation({ stage, entered: entry.entered, portrait: map.portrait, cinematicOpen: Boolean(cinematic), stopFollowing: map.stopFollowing, focusPlace: map.focusPlace });
-  const journey = useJourneyActions({ qa: mode.isolated, location: map.location.state, message, playUnlock: audio.playUnlock, visual: map.visual, frameDiscovery: map.frameDiscovery });
-  const worldPaused = environment.hidden || map.portrait || !entry.entered || Boolean(activePanel) || Boolean(selectedId) || route !== 'map' || Boolean(cinematic);
+  const ui = usePageNavigation({ stage, entered: entry.entered, cinematicOpen: Boolean(cinematic), stopFollowing: map.stopFollowing, focusPlace: map.focusPlace });
+  const journey = useJourneyActions({ qa: mode.isolated, location: map.location.state, message, playUi: audio.playUi, visual: map.visual, frameDiscovery: map.frameDiscovery });
+  const worldPaused = environment.hidden || !entry.entered || Boolean(activePanel) || Boolean(selectedId) || route !== 'map' || Boolean(cinematic);
   const announceDowngrade = useCallback(() => message('为了让旅途更流畅，画质已自动调整；可在图像设置中恢复原档'), [message]);
   useAutoDegrade(worldPaused, announceDowngrade);
   const announcement = useAnnounceQueue(worldPaused);
@@ -57,11 +66,26 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
   const handleLogout = useCallback(async () => { ui.closeAll(); journey.clear(); entry.showEntry(); await session.detach(); }, [ui.closeAll, journey.clear, entry.showEntry, session.detach]);
   const guest = useCallback(() => { session.clearError(); enter(); }, [session.clearError, enter]);
   const reset = useCallback(async () => {
-    const snapshot = data.replace(resetSnapshot(useExploration.getState().state));
-    journey.clear(); ui.closeAll(true); map.resetCamera();
-    try { await session.persistNow(snapshot); message('探索进度已重置，个人设置已保留'); }
-    catch { message('本机探索已重置，云端同步失败；请保持登录并在网络恢复后重试'); throw new Error('本机已重置，云端同步失败，请重试'); }
-  }, [data.replace, journey.clear, ui.closeAll, map.resetCamera, session.persistNow, message]);
+    const snapshot = resetSnapshot(useExploration.getState().state);
+    try { await session.resetCloud(snapshot); journey.clear(); ui.closeAll(true); map.resetCamera(); message('探索进度与打卡照片已重置，个人设置已保留'); }
+    catch { message('重置失败，原旅途与照片已保留，请重试'); throw new Error('重置失败，请检查网络后重试'); }
+  }, [journey.clear, ui.closeAll, map.resetCamera, session.resetCloud, message]);
+  const photo = {
+    token: session.token, onLocate: map.locate, onLogin: () => { void session.detach().then(loginPrompt); },
+    onSubmit: (prepared: PreparedPhoto, requestId: string, signal: AbortSignal) => session.runWrite(async token => {
+      signal.throwIfAborted();
+      const id = useUi.getState().selectedId;
+      const fix = map.location.state.reading;
+      if (!id || !fix) throw new Error('请重新打开点位并定位');
+      const eligibility = checkInEligibility(id, map.location.state);
+      if (!eligibility.allowed) throw new Error(eligibility.message);
+      // GPS receipt uses a monotonic clock; send the equivalent wall-clock age.
+      const timestamp = Date.now() - Math.max(0, performance.now() - fix.receivedAt);
+      return uploadPhoto(token, id, requestId, prepared, {...fix, timestamp}, signal);
+    }),
+    onComplete: (result: import('../photos/api').PhotoResult) => journey.discover(result.record.landmarkId, result.state),
+    onReconcile: (_ids: string[]) => { /* Cloud progress is read by the account session. */ },
+  };
   const clearLocalSave = useCallback(async () => {
     await session.detach();
     try { data.clearLocalArchive(); }
@@ -97,7 +121,7 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
 
   const retained = useRef({ menu: false, settings: false, activity: false, atmosphere: false, cinematic: false });
   retained.current.menu ||= route === 'menu'; retained.current.settings ||= route === 'settings'; retained.current.activity ||= ui.activityOpen;
-  retained.current.atmosphere ||= entry.entered && !map.portrait && route !== 'calibration'; retained.current.cinematic ||= Boolean(cinematic);
-  return { state: data.state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained: retained.current,
+  retained.current.atmosphere ||= entry.entered && route !== 'calibration'; retained.current.cinematic ||= Boolean(cinematic);
+  return { photo, state: data.state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained: retained.current,
     actions: { enter, guest, loginPrompt, logout: handleLogout, reset, clearLocalSave, exportSave, completeCinematic, updateSettings: useSettings.getState().update } };
 }

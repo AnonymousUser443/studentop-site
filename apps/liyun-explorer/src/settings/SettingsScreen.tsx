@@ -15,6 +15,8 @@ import SettingsRail, { SETTINGS_CATEGORIES, type SettingsCategoryId } from './ui
 import ConfirmActionDialog from './ConfirmActionDialog';
 import AboutPanel from './AboutPanel';
 import QualitySettings from './QualitySettings';
+import SoundChoices from './SoundChoices';
+import { emitUiSound } from '../audio/useUiSound';
 import './settings.css';
 
 type Action = () => void | Promise<void>;
@@ -67,7 +69,7 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
 
   const ask = (kind: Confirmation) => { setActionError(null); setConfirmation(kind); };
   const confirmationCopy = confirmation === 'progress'
-    ? { title: '重新开始这段旅途？', description: `将清空已点亮的地标、区域与探索进度，保留声音、画面等偏好设置。${account ? '空进度会同步到当前账号。' : '此操作无法撤销。'}`, label: '重置探索进度' }
+    ? { title: '重新开始这段旅途？', description: `将清空已点亮的地标、区域与探索进度，保留声音、画面等偏好设置。${account ? '同时删除当前账号的打卡照片，空进度会同步到账号。' : '此操作无法撤销。'}`, label: '重置探索进度' }
     : confirmation === 'local'
       ? { title: '清空本机存档？', description: '将清除本浏览器保存的旅途与偏好设置，不删除账号中的云端存档。登录账号后，云端旅途仍可再次恢复。', label: '清空本机存档' }
       : { title: '恢复默认设置？', description: '控制、画面、声音、消息与界面缩放将恢复初始设置。已收集的地标与探索进度会保留。', label: '恢复默认设置' };
@@ -108,9 +110,9 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
       case 'control': return <>
         <p className="settings-intro">让地图跟随你的习惯。</p>
         <div className="settings-rows">
-          <SettingRow label="拖动灵敏度" hint="数值越大，同样手势移动得越远" control={<SettingSlider value={settings.dragSensitivity} min={.6} max={2} step={.1} onChange={value => update({ dragSensitivity: value })} ariaLabel="拖动灵敏度" formatValue={value => `${value.toFixed(1)}×`} />} />
-          <SettingRow label="缩放上限" hint="地图可放大的最大倍率" control={<SettingSlider value={settings.zoomLimit} min={1.5} max={4} step={.1} onChange={value => update({ zoomLimit: value })} ariaLabel="缩放上限" formatValue={value => `${value.toFixed(1)}×`} />} />
-          <SettingRow label="双击缩放" hint="每次双击地图的放大倍率" control={<SettingSelect value={String(settings.doubleZoom)} options={[{ value: '1.2', label: '轻缓 · 1.2×' }, { value: '1.45', label: '标准 · 1.45×' }, { value: '1.8', label: '快速 · 1.8×' }]} onChange={value => update({ doubleZoom: Number(value) as GameSettings['doubleZoom'] })} ariaLabel="双击缩放" />} />
+          <SettingRow label="拖动灵敏度" control={<SettingSlider value={settings.dragSensitivity} min={.6} max={2} step={.1} onChange={value => update({ dragSensitivity: value })} ariaLabel="拖动灵敏度" formatValue={value => `${value.toFixed(1)}×`} />} />
+          <SettingRow label="缩放上限" control={<SettingSlider value={settings.zoomLimit} min={1.5} max={4} step={.1} onChange={value => update({ zoomLimit: value })} ariaLabel="缩放上限" formatValue={value => `${value.toFixed(1)}×`} />} />
+          <SettingRow label="双击缩放" control={<SettingSelect value={String(settings.doubleZoom)} options={[{ value: '1.2', label: '轻缓 · 1.2×' }, { value: '1.45', label: '标准 · 1.45×' }, { value: '1.8', label: '快速 · 1.8×' }]} onChange={value => update({ doubleZoom: Number(value) as GameSettings['doubleZoom'] })} ariaLabel="双击缩放" />} />
         </div>
         <aside className="settings-tip"><Icon name="compass" /><p>拖动地图寻找风景；双击地图、滚动鼠标滚轮，或用双指调整远近。</p></aside>
       </>;
@@ -125,16 +127,17 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
         <div className="settings-rows">
           <SettingRow label="校园配乐" control={<SettingSwitch checked={settings.music} onChange={value => update({ music: value })} ariaLabel="校园配乐" />} />
           <SettingRow label="当前曲目" control={<SettingSelect value={String(settings.track)} options={[{ value: '0', label: '校园配乐 · 壹' }, { value: '1', label: '校园配乐 · 贰' }, { value: '2', label: '校园配乐 · 叁' }]} onChange={value => update({ track: Number(value) })} ariaLabel="当前曲目" />} />
-          <SettingRow label="声音音量" hint="同时影响配乐与界面反馈" control={<SettingSlider value={settings.volume} min={0} max={1} step={.05} onChange={value => update({ volume: value })} ariaLabel="声音音量" formatValue={value => `${Math.round(value * 100)}%`} />} />
-          <SettingRow label="界面音效" hint="按钮、提示与点亮地标的反馈音" control={<SettingSwitch checked={settings.uiSound} onChange={value => update({ uiSound: value })} ariaLabel="界面音效" />} />
+          <SettingRow label="声音音量" control={<SettingSlider value={settings.volume} min={0} max={1} step={.05} onChange={value => update({ volume: value })} ariaLabel="声音音量" formatValue={value => `${Math.round(value * 100)}%`} />} />
+          <SettingRow label="界面音效" control={<SettingSwitch checked={settings.uiSound} manualCue onChange={value => { update({uiSound: value}); if (value) emitUiSound('toggle'); }} ariaLabel="界面音效" />} />
+          <SoundChoices choices={settings.uiSoundChoices} audible={settings.uiSound && settings.volume > 0} onChange={uiSoundChoices => update({uiSoundChoices})} />
         </div><p className="settings-note">浏览器可能需要你先点击页面，才允许播放声音。</p>
       </>;
       case 'message': return <>
         <p className="settings-intro">按自己的节奏，接住每一次发现。</p>
         <div className="settings-rows">
-          <SettingRow label="播报停留时长" hint="普通提示会依次显示" control={<SettingSelect value={String(settings.messageDuration)} options={[{ value: '2.4', label: '简短 · 2.4 秒' }, { value: '3.6', label: '标准 · 3.6 秒' }, { value: '5', label: '从容 · 5 秒' }]} onChange={value => update({ messageDuration: Number(value) as GameSettings['messageDuration'] })} ariaLabel="播报停留时长" />} />
-          <SettingRow label="播放恭喜演出" hint="点亮地标或新区域时播放；关闭后仍正常记录进度" control={<SettingSwitch checked={settings.showCinematic} onChange={value => update({ showCinematic: value })} ariaLabel="播放恭喜演出" />} />
-          <SettingRow label="红点提示" hint="显示活动等入口的更新提示" control={<SettingSwitch checked={settings.redDot} onChange={value => update({ redDot: value })} ariaLabel="红点提示" />} />
+          <SettingRow label="播报停留时长" control={<SettingSelect value={String(settings.messageDuration)} options={[{ value: '2.4', label: '简短 · 2.4 秒' }, { value: '3.6', label: '标准 · 3.6 秒' }, { value: '5', label: '从容 · 5 秒' }]} onChange={value => update({ messageDuration: Number(value) as GameSettings['messageDuration'] })} ariaLabel="播报停留时长" />} />
+          <SettingRow label="播放恭喜演出" control={<SettingSwitch checked={settings.showCinematic} onChange={value => update({ showCinematic: value })} ariaLabel="播放恭喜演出" />} />
+          <SettingRow label="红点提示" control={<SettingSwitch checked={settings.redDot} onChange={value => update({ redDot: value })} ariaLabel="红点提示" />} />
         </div>
       </>;
       case 'account': return <>
@@ -152,7 +155,7 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
     }
   };
 
-  return <Dialog.Root open={open} onOpenChange={next => { if (!next && !confirmation) onClose(); }}>
+  return <Dialog.Root open={open} onOpenChange={next => { if (!next && !confirmation) { emitUiSound('cancel'); onClose(); } }}>
     <AnimatePresence>
       {open && <Dialog.Portal forceMount>
         <Dialog.Overlay asChild forceMount><motion.div className="settings-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={tween.fast} /></Dialog.Overlay>
@@ -166,7 +169,7 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
               </svg>
               <Dialog.Title asChild><h1>设置 <span aria-hidden="true">/</span> {label}</h1></Dialog.Title></div><button ref={closeRef} type="button" className="settings-close" aria-label="关闭设置" onClick={onClose}><Icon name="close" /></button></header>
             <div className="settings-body"><SettingsRail active={active} onChange={setActive} /><main ref={panelRef} id={`settings-panel-${active}`} className="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${active}`} tabIndex={0}><AnimatePresence mode="wait" initial={false}><motion.div key={active} className="settings-panel-inner" initial={reducedMotion ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={tween.fast}><h2 className="settings-category-title">{active === 'other' ? '关于这段旅途' : label}<span aria-hidden="true">◆</span></h2>{renderCategory()}</motion.div></AnimatePresence></main></div>
-            <footer className="settings-footer"><button type="button" className="settings-btn settings-btn--secondary" onClick={() => ask('defaults')} disabled={busy !== null}>恢复默认</button><p className="settings-save-status" role="status" aria-live="polite">{status ?? '修改自动保存并生效'}</p><button type="button" className="settings-btn settings-btn--primary" onClick={onClose}>返回旅途 <span aria-hidden="true">↩</span></button></footer>
+            <footer className="settings-footer"><button type="button" className="settings-btn settings-btn--secondary" onClick={() => ask('defaults')} disabled={busy !== null}>恢复默认</button><p className="settings-save-status" role="status" aria-live="polite">{status ?? '修改自动保存并生效'}</p><button type="button" className="settings-btn settings-btn--primary" data-sfx="cancel" onClick={onClose}>返回旅途 <span aria-hidden="true">↩</span></button></footer>
           </motion.section>
         </Dialog.Content>
       </Dialog.Portal>}

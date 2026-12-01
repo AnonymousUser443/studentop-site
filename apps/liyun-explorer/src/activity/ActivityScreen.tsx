@@ -1,3 +1,4 @@
+import { emitUiSound } from '../audio/useUiSound';
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '../hud/Icon';
 import { EVENTS, REWARDS, STATUS_LABELS, previewMapTarget, recordedLandmarkCount, resolveEventAction, type EventEntry } from './events';
@@ -129,6 +130,8 @@ export default memo(function ActivityScreen(props: ActivityScreenProps) {
       const dialog = screen.current;
       if (!dialog || dialog.hidden || dialog.closest('[inert]')) return;
       if (event.key === 'Escape') {
+        if (event.repeat) return;
+        emitUiSound('cancel');
         event.preventDefault(); event.stopPropagation();
         if (rewardId || hoverRewardId) { setRewardId(null); setHoverRewardId(null); return; }
         close(); return;
@@ -175,7 +178,7 @@ export default memo(function ActivityScreen(props: ActivityScreenProps) {
         else callbacks.current.onViewCollection();
         changePhase('closed');
       } catch {
-        changePhase('open'); setNavigationError('暂时未能展开目的地，请重试或返回地图。');
+        emitUiSound('error'); changePhase('open'); setNavigationError('暂时未能展开目的地，请重试或返回地图。');
       }
     });
   };
@@ -198,7 +201,7 @@ export default memo(function ActivityScreen(props: ActivityScreenProps) {
     <div className="activity-ambient" aria-hidden="true"/>
     <div className="activity-dimmer" aria-hidden="true"/>
     <header className="activity-page-header"><span className="activity-header-icon"><Icon name="scroll"/></span><div><p>校园纪事 · 理韵寻踪</p><h2 id="activity-screen-title">活动一览</h2></div><span className="activity-header-rule" aria-hidden="true">◇</span></header>
-    <button type="button" className="activity-close" onClick={close} aria-label="关闭活动一览" data-testid="activity-close"><Icon name="close"/></button>
+    <button type="button" className="activity-close" data-sfx="cancel" onClick={close} aria-label="关闭活动一览" data-testid="activity-close"><Icon name="close"/></button>
 
     <div className="activity-strip">
       <div className="activity-strip-border" aria-hidden="true"/>
@@ -229,10 +232,10 @@ export default memo(function ActivityScreen(props: ActivityScreenProps) {
             {navigationError && <p className="activity-navigation-error" role="alert">{navigationError}</p>}
           </div>
           <div className="activity-footer"><p className="activity-availability"><span/>{entry.availability}</p><div className="activity-actions">
-            <button type="button" className="activity-primary" data-testid="activity-cta" data-action={action.kind} disabled={busy || phase === 'switching'} onClick={primary}>
+            <button type="button" className="activity-primary" data-testid="activity-cta" data-action={action.kind} data-sfx={action.kind === 'map' ? 'map' : action.kind === 'collection' ? 'open' : 'confirm'} disabled={busy || phase === 'switching'} onClick={primary}>
               <span>{phase === 'navigating' ? '正在展开…' : action.label}</span><span className={phase === 'navigating' ? 'activity-action-spinner' : 'activity-action-arrow'} aria-hidden="true">{phase === 'navigating' ? '' : '›'}</span>
             </button>
-            {mapPreview && <button type="button" className="activity-map-preview" data-testid="activity-map-preview" disabled={busy || phase === 'switching'} onClick={() => navigate({ kind: 'map', landmarkId: mapPreview })}>{mapPreview === 'beihu' ? '北湖地图预览' : '图书馆地图预览'}<span aria-hidden="true"> ↗</span></button>}
+            {mapPreview && <button type="button" className="activity-map-preview" data-sfx="map" data-testid="activity-map-preview" disabled={busy || phase === 'switching'} onClick={() => navigate({ kind: 'map', landmarkId: mapPreview })}>{mapPreview === 'beihu' ? '北湖地图预览' : '图书馆地图预览'}<span aria-hidden="true"> ↗</span></button>}
           </div></div>
         </div>
       </article>
@@ -252,7 +255,7 @@ export default memo(function ActivityScreen(props: ActivityScreenProps) {
               if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = index - 1;
               if (event.key === 'Home') next = 0;
               if (event.key === 'End') next = EVENTS.length - 1;
-              if (next !== null) { event.preventDefault(); event.stopPropagation(); select(next, true); }
+              if (next !== null) { event.preventDefault(); event.stopPropagation(); emitUiSound('tab'); select(next, true); }
             }}>
             <span className="activity-tab-icon"><EventMark entry={item}/></span><span className="activity-tab-copy"><strong>{item.title}</strong><small>{item.status === 'archived' ? '个人回顾' : STATUS_LABELS[item.status]}</small></span><span className="activity-tab-seal" aria-hidden="true">{item.category}</span>
           </button>)}

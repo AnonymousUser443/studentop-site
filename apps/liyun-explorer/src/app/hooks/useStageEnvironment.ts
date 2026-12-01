@@ -13,10 +13,7 @@ export function useStageEnvironment(stage: RefObject<HTMLDivElement | null>, mes
     // Include body-mounted Radix portals in the same fullscreen subtree.
     const target = stage.current?.ownerDocument.documentElement;
     if (!target?.requestFullscreen) { message('当前浏览器不支持全屏，仍可横屏探索'); return; }
-    void target.requestFullscreen({ navigationUI: 'hide' }).then(() => {
-      const orientation = screen.orientation as ScreenOrientation & { lock?: (mode: string) => Promise<void> };
-      void orientation?.lock?.('landscape').catch(() => undefined);
-    }).catch(() => message('未能进入全屏，仍可横屏继续探索'));
+    void target.requestFullscreen({ navigationUI: 'hide' }).catch(() => message('未能进入全屏，仍可横屏继续探索'));
   }, [stage, message]);
   return { hidden, isFullscreen, fullscreen };
 }

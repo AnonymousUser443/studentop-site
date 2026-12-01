@@ -257,7 +257,7 @@ async function apiChild(requestedPort) {
     const { createApiServer } = await import(pathToFileURL(path.join(ACCOUNT_API.root, 'server/server.mjs')).href);
     store = openStore({ dataDir: process.env.LIYUN_DATA_DIR || path.join(ACCOUNT_API.root, 'server/data') });
     // This is a loopback development companion. Standalone production validation is unchanged.
-    server = createApiServer(store, { production: false, publicOrigin: null });
+    server = createApiServer(store, { production: false, publicOrigin: null, developmentOrigin:process.env.LIYUN_DEV_PUBLIC_ORIGIN });
     await new Promise((resolve, reject) => {
       server.once('error', reject);
       server.listen({ host: HOST, port, exclusive: true }, resolve);

@@ -1,3 +1,4 @@
+import { clientRectInPageRect, isPageRotated, PORTRAIT_PAGE_QUERY } from '../ui/pageViewport';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { Viewport } from '../types';
 
@@ -73,9 +74,10 @@ export function useLabelOcclusion(surface: RefObject<HTMLDivElement | null>, pos
       if (nodesDirty) refreshLabels();
       let scene: DOMRect | undefined;
       const origin = () => scene ??= root!.getBoundingClientRect();
+      const rotated = isPageRotated();
       if (hudDirty) {
         hudBoxes = hud?.getAttribute('aria-hidden') === 'true' ? [] :
-          anchors.map(anchor => offsetBy(anchor.getBoundingClientRect(), -origin().left, -origin().top));
+          anchors.map(anchor => clientRectInPageRect(anchor.getBoundingClientRect(), origin(), rotated));
         hudDirty = false;
       }
       const accepted: Box[] = [];
@@ -87,7 +89,7 @@ export function useLabelOcclusion(surface: RefObject<HTMLDivElement | null>, pos
         if (!label.offset || label.left !== left || label.unlocked !== unlocked) {
           label.left = left;
           label.unlocked = unlocked;
-          label.offset = offsetBy(label.text.getBoundingClientRect(), -origin().left - x, -origin().top - y);
+          label.offset = offsetBy(clientRectInPageRect(label.text.getBoundingClientRect(), origin(), rotated), -x, -y);
         }
         const box = offsetBy(label.offset, x, y);
         const hide = hudBoxes.some(other => intersects(box, other)) || accepted.some(other => intersects(box, other));
@@ -106,6 +108,8 @@ export function useLabelOcclusion(surface: RefObject<HTMLDivElement | null>, pos
     });
     structure.observe(layer, { childList: true });
     if (hud) structure.observe(hud, { childList: true, attributes: true, attributeFilter: ['aria-hidden'] });
+    const orientation = matchMedia(PORTRAIT_PAGE_QUERY);
+    orientation.addEventListener('change', invalidateLayout);
     layout.observe(root);
     refreshHud();
     updateInputs.current = (positions, viewport, disabled) => {
@@ -118,6 +122,7 @@ export function useLabelOcclusion(surface: RefObject<HTMLDivElement | null>, pos
     };
     return () => {
       updateInputs.current = () => {};
+      orientation.removeEventListener('change', invalidateLayout);
       layout.disconnect();
       structure.disconnect();
       cancelAnimationFrame(frame);

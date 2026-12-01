@@ -141,27 +141,28 @@ export default memo(function RegionPaper({ camera, viewport, unlockedIds, event,
     return job ? [[region.id, job] as const] : [];
   })), [covered, reducedMotion, unlocked]);
   const sheet = useMemo(() => {
-    // 宣纸铺满整个地图画幅；已解锁的区域在纸上挖洞露出地图，洞沿用原版羽化。
-    const revealedPath = arrivalPending ? '' : SECTIONS.filter(region => unlocked.has(region.id)).map(region => region.path).join(' ');
+    // Waiting regions stay opaque until their prepared canvas or the reveal takes over.
+    const revealedPath = arrivalPending ? '' : SECTIONS.filter(region =>
+      unlocked.has(region.id) && (!waiting.has(region.id) || preparedCovers.has(region.id))
+    ).map(region => region.path).join(' ');
     return <svg className={styles.sheet} viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} data-testid="region-paper-base">
       <defs>
         <pattern id={pattern} patternUnits="userSpaceOnUse" width={PAPER_TILE} height={PAPER_TILE}>
           <rect width={PAPER_TILE} height={PAPER_TILE} fill={PAPER_COLOR} />
           <image href={PAPER_TEXTURE} width={PAPER_TILE} height={PAPER_TILE} preserveAspectRatio="none" />
         </pattern>
-        <mask id={`${pattern}-hole`} maskUnits="userSpaceOnUse" x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT}>
+        {revealedPath && <mask id={`${pattern}-hole`} maskUnits="userSpaceOnUse" x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT}>
           <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#fff" />
-          {revealedPath && <path d={revealedPath} fill="#000" />}
-        </mask>
+          <path d={revealedPath} fill="#000" />
+        </mask>}
       </defs>
-      <g mask={`url(#${pattern}-hole)`}>
-        {revealedPath && PAPER_FRINGE.map(([width, alpha]) => <path key={width} d={revealedPath} fill="none"
-          stroke={`url(#${pattern}) ${PAPER_COLOR}`} strokeWidth={width} strokeOpacity={alpha} strokeLinejoin="round" />)}
-        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill={`url(#${pattern}) ${PAPER_COLOR}`} />
-      </g>
+      <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill={`url(#${pattern}) ${PAPER_COLOR}`}
+        mask={revealedPath ? `url(#${pattern}-hole)` : undefined} />
+      {revealedPath && PAPER_FRINGE.map(([width, alpha]) => <path key={width} d={revealedPath} fill="none"
+        stroke={`url(#${pattern}) ${PAPER_COLOR}`} strokeWidth={width} strokeOpacity={alpha} strokeLinejoin="round" />)}
       {covered.map(region => <path key={region.id} d={region.path} fill="none" data-region-id={region.id} />)}
     </svg>;
-  }, [arrivalPending, unlocked, covered, pattern]);
+  }, [arrivalPending, unlocked, waiting, preparedCovers, covered, pattern]);
   const candidates = useMemo(() => new Map([...preparedCovers, ...active]), [preparedCovers, active]);
   const crops = useMemo(() => {
     const visible = new Set<string>();

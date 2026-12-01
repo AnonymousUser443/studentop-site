@@ -1,10 +1,8 @@
 :root{font-family:var(--font-ui);color:var(--paper-200);background:var(--jade-800);font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;--jade:var(--jade-800);--jade-deep:var(--jade-900);--gold:var(--gold-400);--cream:var(--paper-200);--muted:var(--sage-200);--ease:var(--e-soft)}
-*{box-sizing:border-box}html,body,#root{width:100%;height:100%;margin:0;overflow:hidden}body{overscroll-behavior:none}button,input,select{font:inherit}button{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold-200);outline-offset:5px}button{cursor:pointer}button:disabled{cursor:default}button:focus:not(:focus-visible){outline:none}.game-stage{position:relative;isolation:isolate;width:100%;height:100dvh;overflow:hidden;background:var(--sage-200);touch-action:none}.scene-vignette{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 58% 48%,transparent 30%,color-mix(in srgb, var(--jade-800) 14.902%, transparent) 70%,color-mix(in srgb, var(--ink-900) 61.1765%, transparent) 100%)}.game-stage::after{position:absolute;inset:0;z-index:8;content:'';pointer-events:none;box-shadow:inset 0 0 90px color-mix(in srgb, var(--jade-900) 26.6667%, transparent)}.border-art{position:absolute;pointer-events:none;z-index:7;object-fit:contain}.border-art.pine{left:-3%;bottom:-3%;width:31%;max-height:43%;object-position:left bottom}.border-art.mountain{right:-4%;bottom:-5%;width:31%;max-height:42%;object-position:right bottom}.orientation-gate{position:absolute;inset:0;z-index:100;background:var(--jade-800);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:36px;color:var(--gold-200);background-image:radial-gradient(ellipse at 50% 25%,var(--jade-500),transparent 65%)}.orientation-gate h1{font-size:28px;letter-spacing:.18em;font-weight:500;margin:32px 0 8px}.orientation-gate p{font-size:14px;line-height:2;color:var(--sage-200)}.orientation-gate svg{width:94px;height:94px;color:var(--gold-soft)}.orientation-gate .rotate-line{transform-origin:50% 50%;animation:rotate-invitation 3s ease-in-out infinite}.orientation-gate small{position:absolute;bottom:36px;letter-spacing:.3em;color:var(--paper-400)}@keyframes rotate-invitation{0%,20%{transform:rotate(0)}50%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}.build-error{padding:30px;background:var(--jade-800);color:var(--paper-200)}
-@media(max-height:520px),(max-width:950px){.border-art.pine{width:27%;max-height:30%}.border-art.mountain{width:26%;max-height:30%}.game-stage::after{box-shadow:inset 0 0 40px color-mix(in srgb, var(--jade-900) 26.6667%, transparent)}}
+*{box-sizing:border-box}html,#root{width:100%;height:100%;margin:0;overflow:hidden}body{overscroll-behavior:none}button,input,select{font:inherit}button{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold-200);outline-offset:5px}button{cursor:pointer}button:disabled{cursor:default}button:focus:not(:focus-visible){outline:none}.game-stage{position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;background:var(--sage-200);touch-action:auto}.scene-vignette{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 58% 48%,transparent 30%,color-mix(in srgb, var(--jade-800) 14.902%, transparent) 70%,color-mix(in srgb, var(--ink-900) 61.1765%, transparent) 100%)}.game-stage::after{position:absolute;inset:0;z-index:8;content:'';pointer-events:none;box-shadow:inset 0 0 90px color-mix(in srgb, var(--jade-900) 26.6667%, transparent)}.border-art{position:absolute;pointer-events:none;z-index:7;object-fit:contain}.border-art.pine{left:-3%;bottom:-3%;width:31%;max-height:43%;object-position:left bottom}.border-art.mountain{right:-4%;bottom:-5%;width:31%;max-height:42%;object-position:right bottom}.build-error{padding:30px;background:var(--jade-800);color:var(--paper-200)}
+@container page (max-height: 520px) or (max-width: 950px) {.border-art.pine{width:27%;max-height:30%}.border-art.mountain{width:26%;max-height:30%}.game-stage::after{box-shadow:inset 0 0 40px color-mix(in srgb, var(--jade-900) 26.6667%, transparent)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .border-art{z-index:9}
-/* MapScene owns gesture suppression; dialogs retain native touch scrolling. */
-.game-stage{height:100vh;height:100dvh;touch-action:auto}
 
 /* 纸浪背景：与底部纸浪同一套语言 */
 
@@ -19,14 +17,12 @@
 
 /* 纸底：颜色取自地图图片自身的纸边（236,230,211） */
 .scene-paper{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--paper-map)}
-
 /* 云流：与霜降雅集同款背景动效，缓慢横向漂移 */
 .scene-clouds{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;transform:translate3d(var(--par-x,0px),var(--par-y,0px),0)}
-.scene-clouds .cloud-layer{position:absolute;left:-45%;right:-45%;top:-30%;bottom:-30%;background-image:url('/assets/regions/ink-cloud-soft.webp');background-repeat:repeat}
-.scene-clouds .cloud-layer.far{background-size:1500px auto;opacity:.13;animation:cloud-drift 240s linear infinite}
-.scene-clouds .cloud-layer.near{background-size:2100px auto;opacity:.09;animation:cloud-drift-near 180s linear infinite}
-@keyframes cloud-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-1500px,0,0)}}
-@keyframes cloud-drift-near{from{transform:translate3d(0,0,0)}to{transform:translate3d(-2100px,0,0)}}
+.scene-clouds .cloud-layer{position:absolute;inset:-12px calc(-12px - var(--cloud-step)) -12px -12px;background:url('/assets/regions/ink-cloud-soft.webp') repeat;background-size:var(--cloud-step) auto;animation:cloud-drift var(--cloud-period) linear infinite}
+.scene-clouds .cloud-layer.far{--cloud-step:1500px;--cloud-period:240s;opacity:.13}
+.scene-clouds .cloud-layer.near{--cloud-step:2100px;--cloud-period:180s;opacity:.09}
+@keyframes cloud-drift{to{transform:translate3d(calc(-1 * var(--cloud-step)),0,0)}}
 
 /* 松冠与山影随风轻摆 */
 .border-art.pine{transform-origin:50% 100%;animation:canopy-sway 9s ease-in-out infinite alternate}
@@ -35,6 +31,8 @@
 
 /* 纵深：画面层随指针轻微反向位移 */
 .scene-art img{transform:translate3d(calc(var(--par-x,0px) * -.4),calc(var(--par-y,0px) * -.3),0)}
-html[data-motion='reduced'] .scene-clouds .cloud-layer,html[data-motion='reduced'] .border-art.pine,html[data-motion='reduced'] .border-art.mountain{animation:none}
-.content-preview-banner { position: fixed; z-index: 9999; top: 8px; left: 50%; transform: translateX(-50%); max-width: 85vw; padding: 8px 14px; background: var(--jade-950); color: var(--paper-100); border: 1px solid var(--gold-500); font-size: 12px; box-shadow: var(--sh-soft); }
+.game-stage[data-world-paused='true'] :is(.cloud-layer,.border-art){animation-play-state:paused}
+.game-stage[data-scenery-motion='false'] :is(.cloud-layer,.border-art){animation:none}
+
+.content-preview-banner { position: fixed; z-index: 9999; top: 8px; left: 50%; transform: translateX(-50%); max-width: 85cqw; padding: 8px 14px; background: var(--jade-950); color: var(--paper-100); border: 1px solid var(--gold-500); font-size: 12px; box-shadow: var(--sh-soft); }
 .content-preview-banner a { color: var(--gold-200); margin-left: 14px; }

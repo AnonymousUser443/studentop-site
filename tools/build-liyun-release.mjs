@@ -5,7 +5,7 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const allowed=/^(?:index\.html|sw\.js|favicon\.svg|assets\/[A-Za-z0-9_./-]+)$/;
 const extensions=new Set(['.html','.css','.js','.mjs','.json','.svg','.png','.jpg','.jpeg','.webp','.avif','.gif','.ico','.woff','.woff2','.ttf','.otf','.mp3','.opus','.ogg','.wav','.m4a','.mp4','.webm','.wasm']);
-const licenses=new Set(['assets/fonts/MaShanZheng-OFL.txt','assets/fonts/NotoSerifSC-OFL.txt','assets/fonts/DejaVu-LICENSE.txt']);
+const licenses=new Set(['assets/fonts/MaShanZheng-OFL.txt','assets/fonts/NotoSerifSC-OFL.txt','assets/fonts/DejaVu-LICENSE.txt','assets/licenses/JSQUASH-AVIF-LICENSE.txt']);
 function files(root,dir=''){
  const out=[];for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name,'en'))){
   const name=dir?dir+'/'+entry.name:entry.name;if(entry.isSymbolicLink()||name.split('/').some(s=>!s||s.startsWith('.')||s==='..'))throw Error('Unsafe public artifact');

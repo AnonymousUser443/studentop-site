@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError, fetchMe, fetchProgress, isAuthError, login, logout, readToken, saveProgress, writeToken } from '../../account';
+import { ApiError, fetchMe, fetchProgress, isAuthError, login, logout, readToken, saveProgress, writeToken, resetCloudProgress } from '../../account';
 import type { AccountUser, ExplorationState } from '../../types';
+import { createInitialState } from '../../state';
 import { createCloudWriter } from '../saveLifecycle';
 import { useExploration } from '../stores/useExploration';
 
@@ -38,7 +39,7 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
       const progress = await fetchProgress(sessionToken, signal);
       if (lifecycle.current !== generation || token.current !== sessionToken) return false;
       if (progress.state && localIntent.current === intent) replace(progress.state);
-      else if (!progress.state) await writer.current(sessionToken, useExploration.getState().state, signal);
+      else if (!progress.state && localIntent.current === intent) { const fresh = createInitialState(); replace(fresh); await writer.current(sessionToken, fresh, signal); }
       if (lifecycle.current !== generation || token.current !== sessionToken) return false;
       setSyncedToken(sessionToken);
       return true;
@@ -116,10 +117,12 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
     if (isolated) { setLoginError('当前为独立演示 / 标定模式，不连接真实账号；请在普通页面登录'); return; }
     setLoginBusy(true); setLoginError(null);
     const generation = ++lifecycle.current, intent = localIntent.current;
+    clearPending();
     try {
       const result = await login(nickname, studentId, password);
       if (lifecycle.current !== generation) return;
       token.current = result.token; writeToken(result.token);
+      replace(createInitialState());
       await syncRemote(result.token, generation, intent);
       if (lifecycle.current === generation) setAccount(result.user);
     } catch (error) {
@@ -127,7 +130,7 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
       if (isAuthError(error)) { token.current = null; writeToken(null); }
       setLoginError(error instanceof ApiError ? `登录失败：${error.message}` : '无法连接账号服务，请检查网络后重试，或先以游客身份进入');
     } finally { if (lifecycle.current === generation) setLoginBusy(false); }
-  }, [isolated, loginBusy, syncRemote]);
+  }, [isolated, loginBusy, syncRemote, replace, clearPending]);
 
   const persistNow = useCallback(async (snapshot: ExplorationState) => {
     localIntent.current += 1;
@@ -141,5 +144,18 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
     catch (error) { if (isAuthError(error) && token.current === sessionToken) void detach(); throw error; }
   }, [isolated, clearPending, detach]);
 
-  return { account, restoring, loginBusy, loginError, login: handleLogin, detach, persistNow, clearError: () => setLoginError(null) };
+  const runWrite = useCallback(<T,>(task: (sessionToken: string) => Promise<T>) => {
+    const expected = token.current; localIntent.current += 1; clearPending();
+    return writer.current.run(async () => {
+      if (!expected || token.current !== expected) throw new Error('请先登录账号');
+      const result = await task(expected);
+      if (token.current !== expected) throw new Error('账号已切换，请重新读取记录');
+      setSyncedToken(expected); return result;
+    });
+  }, [clearPending]);
+  const resetCloud = useCallback(async (snapshot: ExplorationState) => {
+    if (isolated || !token.current) { replace(snapshot); return; }
+    await runWrite(async t => { await resetCloudProgress(t); replace(snapshot); });
+  }, [isolated, runWrite, replace]);
+  return { token: account ? token.current : null, runWrite, resetCloud, account, restoring, loginBusy, loginError, login: handleLogin, detach, persistNow, clearError: () => setLoginError(null) };
 }

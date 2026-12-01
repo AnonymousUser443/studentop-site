@@ -8,6 +8,7 @@ import LocationControls from './location/LocationControls';
 import { useExplorerController } from './app/useExplorerController';
 import type { CameraStore } from './app/cameraStore';
 import { ActivityScreen, Atmosphere, CalibrationScreen, CinematicScreen, MenuScreen, SettingsScreen } from './app/lazyPages';
+import { clientPointInPageRect } from './ui/pageViewport';
 
 function PageLoading() {
   return <div className="app-page-loading" role="status" aria-live="polite" style={{ position: 'absolute', inset: 0, zIndex: 90, display: 'grid', placeItems: 'center', background: 'var(--paper-warm, #f6ecd8)', color: 'var(--ink-primary, #273a32)' }}>正在翻开旅途手札…</div>;
@@ -27,24 +28,45 @@ function WorldLayer({ cameraStore, map, light }: {
 
 export default function App() {
   const stage = useRef<HTMLDivElement>(null);
-  const { state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained, actions } = useExplorerController(stage);
+  const { photo, state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained, actions } = useExplorerController(stage);
   const [art, setArt] = useState({ pine: true, mountain: true });
   const [arrivalReady, setArrivalReady] = useState(() => !document.getElementById('arrival'));
   const [entryDismissed, setEntryDismissed] = useState(entry.entered);
   const [paperInFlight, setPaperInFlight] = useState(false);
   const [ambientReady, setAmbientReady] = useState(false);
+  const sceneryMotion = qualitySpec.cssAmbient && !motion.reducedMotion;
   useEffect(() => {
-    if (motion.reducedMotion) return;
-    const root = document.documentElement;
-    const onMove = (event: PointerEvent) => {
-      const x = (event.clientX / innerWidth - .5) * 2;
-      const y = (event.clientY / innerHeight - .5) * 2;
-      root.style.setProperty('--par-x', (x * 6).toFixed(2) + 'px');
-      root.style.setProperty('--par-y', (y * 4).toFixed(2) + 'px');
+    const scene = stage.current;
+    if (!scene || !sceneryMotion || worldPaused) return;
+    let frame = 0;
+    let point: PointerEvent;
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      scene.style.removeProperty('--par-x');
+      scene.style.removeProperty('--par-y');
     };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [motion.reducedMotion]);
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      point = event;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const { x, y } = clientPointInPageRect(point, scene.getBoundingClientRect());
+        const offset = (position: number, size: number, limit: number) =>
+          Math.min(1, Math.max(-1, position / size * 2 - 1)) * limit;
+        scene.style.setProperty('--par-x', offset(x, scene.clientWidth, 6).toFixed(2) + 'px');
+        scene.style.setProperty('--par-y', offset(y, scene.clientHeight, 4).toFixed(2) + 'px');
+      });
+    };
+    scene.addEventListener('pointermove', onMove, { passive: true });
+    scene.addEventListener('pointerleave', reset);
+    return () => {
+      scene.removeEventListener('pointermove', onMove);
+      scene.removeEventListener('pointerleave', reset);
+      reset();
+    };
+  }, [sceneryMotion, worldPaused]);
   useEffect(() => {
     const curtain = document.getElementById('arrival');
     if (!curtain?.parentElement) { setArrivalReady(true); return; }
@@ -63,10 +85,10 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [paperArrivalPending, paperInFlight]);
   const mapDisabled = worldPaused;
-  const pageOpen = entry.entered && !map.portrait && !cinematic;
+  const pageOpen = entry.entered && !cinematic;
   const progress = progressOf(state);
   const previewId = ui.activityReturn?.kind === 'map' ? ui.activityReturn.landmarkId : null;
-  return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused}>
+  return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused} data-scenery-motion={sceneryMotion}>
     <div className="scene-paper" aria-hidden="true" />
     <div className="scene-clouds" aria-hidden="true"><i className="cloud-layer far"/><i className="cloud-layer near"/></div>
     <WorldLayer cameraStore={map.cameraStore} map={{
@@ -82,23 +104,23 @@ export default function App() {
     <div className="scene-art" aria-hidden="true"><img src="/assets/paintings/frost-frame-keyed.webp" alt="" decoding="async" /></div>
     {art.pine && <img className="border-art pine" src="/assets/art/pine-left.webp" alt="" onError={() => setArt(current => ({ ...current, pine: false }))} />}
     {art.mountain && <img className="border-art mountain" src="/assets/art/mountain-right.webp" alt="" onError={() => setArt(current => ({ ...current, mountain: false }))} />}
-    <div className="hud-layer" inert={map.portrait || ui.activityOpen || ui.route !== 'map' || Boolean(cinematic)}><Hud
+    <div className="hud-layer" inert={ui.activityOpen || ui.route !== 'map' || Boolean(cinematic)}><Hud
       progress={progress} collected={state.discoveredIds.length} activePanel={ui.activePanel} selected={selected} discovered={Boolean(selected && state.discoveredIds.includes(selected.id))}
       checkIn={selected ? checkInEligibility(selected.id, map.location.state) : null} state={state} landmarks={LANDMARKS} entered={entry.entered}
       toast={announcement?.text ?? null} announcement={announcement} activityReturn={Boolean(ui.activityReturn)} isFullscreen={environment.isFullscreen} audioBlocked={audio.blocked}
-      account={session.account} loginBusy={session.loginBusy || session.restoring} loginError={session.loginError} onPanel={ui.showPanel} onSelect={ui.select} onClose={ui.close}
+      photo={photo} account={session.account} loginBusy={session.loginBusy || session.restoring} loginError={session.loginError} onPanel={ui.showPanel} onSelect={ui.select} onClose={ui.close}
       onExplore={() => ui.selectedId && journey.discover(ui.selectedId)} onLocate={map.locate} onSettings={actions.updateSettings} onReset={() => { void actions.reset().catch(() => undefined); }}
       onFullscreen={environment.fullscreen} onCenter={map.center} onEnter={actions.enter} onLogin={session.login} onGuest={actions.guest} onLogout={actions.logout}
       onEntryDismissed={() => setEntryDismissed(true)}
       entryVisible={arrivalReady}
       onLoginPrompt={actions.loginPrompt} onOpenMenu={() => ui.setRoute('menu')}
-      context={entry.entered && !map.portrait ? <LocationControls state={map.location.state} heading={map.location.heading} following={map.following} distance={map.distanceLabel} onLocate={map.locate} onStop={map.stopLocation} /> : null}
+      context={entry.entered ? <LocationControls state={map.location.state} heading={map.location.heading} following={map.following} distance={map.distanceLabel} onLocate={map.locate} onStop={map.stopLocation} /> : null}
     /></div>
     {pageOpen && ui.route === 'map' && ui.activityReturn?.kind === 'map' && !ui.activePanel && !ui.selectedId && <section className="activity-map-return" aria-label="活动地图预览">
       <small>{LANDMARKS.find(item => item.id === previewId)?.name} · 校园地图预览</small>
       <button type="button" data-testid="activity-return" onClick={ui.openActivities}><span aria-hidden="true">←</span>返回活动一览</button>
     </section>}
-    {retained.activity && <div className="activity-layer" inert={map.portrait || Boolean(cinematic)}>
+    {retained.activity && <div className="activity-layer" inert={Boolean(cinematic)}>
       <ActivityScreen open={ui.activityOpen} reducedMotion={motion.reducedMotion} quality={state.settings.quality} discoveredIds={state.discoveredIds}
         onClose={ui.closeActivities} onVisitMap={ui.visitActivityMap} onViewCollection={ui.viewActivityCollection} />
     </div>}
@@ -112,9 +134,5 @@ export default function App() {
         <h1>地图标定工具</h1><p>仅本地开发环境开放</p><a href="http://127.0.0.1:5174/?tool=calibration" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '8px 16px', border: '1px solid currentColor', width: 'fit-content' }}>打开标定工具 ↗</a>
       </section>)}
     {retained.cinematic && <Suspense fallback={cinematic ? <PageLoading /> : null}><CinematicScreen payload={cinematic} onComplete={actions.completeCinematic} /></Suspense>}
-    {map.portrait && ui.route !== 'calibration' && <div className="orientation-gate" role="dialog" aria-modal="true" aria-label="请横屏探索">
-      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><g className="rotate-line"><rect x="30" y="12" width="40" height="76" rx="7" stroke="currentColor" strokeWidth="2" /><path d="M43 20h14M46 80h8" stroke="currentColor" strokeWidth="2" /></g><path d="M83 32a38 38 0 0 0-56-15m-2-8 1 10 10-2M17 68a38 38 0 0 0 56 15m2 8-1-10-10 2" stroke="currentColor" strokeWidth="2" /></svg>
-      <h1>展开一方天地</h1><p>{matchMedia('(pointer: coarse)').matches ? '请手动旋转手机，横屏开启校园之旅' : '请将浏览器窗口调整为横向，开启校园之旅'}<br />你的探索进度会为你保留</p><small>理韵寻踪 · 北理校园探索</small>
-    </div>}
   </div>;
 }

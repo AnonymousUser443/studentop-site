@@ -13,7 +13,7 @@ export default memo(function MenuGrid({ onNavigate }: { onNavigate: (target: Men
     <nav className="menu-grid" aria-label="旅途功能">
       {entries.map(({ entry, style }) => (
         <div key={entry.id} className="menu-tile-motion" style={style}>
-          <button type="button" className={`menu-tile${entry.to ? '' : ' is-locked'}`} disabled={!entry.to} aria-label={entry.to ? entry.label : `${entry.label}，${entry.detail}`} onClick={() => { if (entry.to) onNavigate(entry.to); }}>
+          <button type="button" data-sfx="open" className={`menu-tile${entry.to ? '' : ' is-locked'}`} disabled={!entry.to} aria-label={entry.to ? entry.label : `${entry.label}，${entry.detail}`} onClick={() => { if (entry.to) onNavigate(entry.to); }}>
             <span className="menu-tile-icon"><Icon name={entry.icon} /></span>
             <span className="menu-tile-label">{entry.label}</span>
             <span className="menu-tile-detail">{entry.detail}</span>

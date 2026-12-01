@@ -26,17 +26,19 @@ export function createCloudWriter(
   save: (token: string, state: ExplorationState, signal?: AbortSignal) => Promise<unknown>,
   currentToken: () => string | null,
 ) {
-  let tail = Promise.resolve();
-  return (token: string, state: ExplorationState, signal?: AbortSignal): Promise<void> => {
+  let tail: Promise<unknown> = Promise.resolve();
+  const run = <T,>(task: () => Promise<T>): Promise<T> => {
+    const next = tail.catch(() => undefined).then(task); tail = next; return next;
+  };
+  const write = (token: string, state: ExplorationState, signal?: AbortSignal): Promise<void> => {
     const snapshot = sanitizeCloudState(state);
-    const task = tail.catch(() => undefined).then(async () => {
+    return run(async () => {
       signal?.throwIfAborted();
       if (currentToken() === token) {
         if (signal) await save(token, snapshot, signal);
         else await save(token, snapshot);
       }
     });
-    tail = task;
-    return task;
   };
+  return Object.assign(write, { run });
 }

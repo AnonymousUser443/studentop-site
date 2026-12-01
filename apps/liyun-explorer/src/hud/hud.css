@@ -3,13 +3,13 @@
 .activity-layer { position: absolute; inset: 0; z-index: var(--z-activity); pointer-events: none; }
 .activity-layer[inert] { visibility: hidden; }
 .activity-layer[inert] * { animation-play-state: paused!important; }
-.activity-map-return { position: absolute; z-index: var(--z-context); left: clamp(22px, 2.25vw, 46px); top: clamp(160px, 23vh, 260px); max-width: 280px; padding: 10px 13px; border-left: 2px solid var(--gold-400); color: var(--paper-200); background: color-mix(in srgb, var(--jade-700) 91%, transparent); box-shadow: var(--q-shadow); }
+.activity-map-return { position: absolute; z-index: var(--z-context); left: clamp(22px, 2.25cqw, 46px); top: clamp(160px, 23cqh, 260px); max-width: 280px; padding: 10px 13px; border-left: 2px solid var(--gold-400); color: var(--paper-200); background: color-mix(in srgb, var(--jade-700) 91%, transparent); box-shadow: var(--q-shadow); }
 .activity-map-return > small { display: block; margin-bottom: 5px; font-size: 12px; line-height: 1.5; }
 .activity-map-return > button { display: flex; align-items: center; gap: 10px; min-width: 170px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--gold-400); border-radius: var(--r-cut); background: var(--paper-200); color: var(--jade-700); font-size: 14px; transition: background var(--d-fast) var(--e-soft), transform var(--d-tap) var(--e-soft); }
 .activity-map-return > button:hover { background: var(--paper-100); }
 .activity-map-return > button:active { transform: translateY(1px); }
-@media (max-height: 560px), (max-width: 1000px) {
-  .activity-map-return { top: 86px; left: max(12px, env(safe-area-inset-left)); max-width: 235px; padding: 7px 10px; }
+@container page (max-height: 560px) or (max-width: 1000px) {
+  .activity-map-return { top: 86px; left: max(12px, var(--page-safe-left)); max-width: 235px; padding: 7px 10px; }
   .activity-map-return > button { min-width: 160px; }
 }
 .hud-modal button, .entrance-overlay button { color: inherit; }
@@ -29,7 +29,7 @@
 .hud-modal-backdrop { position: absolute; inset: 0; z-index: var(--z-panel); background: color-mix(in srgb, var(--jade-950) 61%, transparent); backdrop-filter: blur(var(--q-blur)); -webkit-backdrop-filter: blur(var(--q-blur)); pointer-events: auto; touch-action: auto; }
 .hud-modal-backdrop[data-scroll-state='closing'] { pointer-events: none; }
 .hud-modal-stage { position: absolute; inset: 0; z-index: var(--z-panel); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; padding: 28px; pointer-events: none; }
-.hud-modal { position: relative; width: min(540px, 100%); max-height: min(740px, calc(100dvh - 62px)); display: flex; flex-direction: column; padding: 14px 35px 14px; pointer-events: auto; touch-action: pan-y; }
+.hud-modal { position: relative; width: min(540px, 100%); max-height: min(740px, calc(100cqh - 62px)); display: flex; flex-direction: column; padding: 14px 35px 14px; pointer-events: auto; touch-action: pan-y; }
 .hud-modal[data-scroll-state='closing'] { pointer-events: none; }
 .modal-heading { position: relative; display: flex; align-items: center; gap: 14px; padding-bottom: 9px; border-bottom: 1px solid var(--letter-line); flex: none; }
 .modal-edition { flex: 1; min-width: 0; margin: 0; color: #7e683c; font-size: 12px; letter-spacing: .22em; }
@@ -38,7 +38,7 @@
 .modal-emblem .ly-icon { width: 28px; height: 28px; }
 .letter-title-block { padding: 2px 0 18px; text-align: center; }
 .letter-title-block .eyebrow { margin: 6px 0 0; color: #716544; font-size: 12px; letter-spacing: .11em; }
-.letter-title-block h2 { margin: 0; font-size: clamp(27px, 2.6vw, 39px); line-height: 1.35; font-weight: 600; letter-spacing: .11em; overflow-wrap: anywhere; }
+.letter-title-block h2 { margin: 0; font-size: clamp(27px, 2.6cqw, 39px); line-height: 1.35; font-weight: 600; letter-spacing: .11em; overflow-wrap: anywhere; }
 .modal-close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: 7px; padding: 11px; border: 1px solid var(--letter-line); border-radius: 50%; background: none; flex: none; transition: background var(--d-fast) var(--e-soft), border-color var(--d-fast) var(--e-soft); }
 .modal-close:hover, .modal-close:focus-visible { background: #e8d9b8; border-color: #8d7242; }
 .modal-close .ly-icon { width: 100%; height: 100%; transition: transform var(--d-fast) var(--e-out); }
@@ -50,8 +50,8 @@
 .collection-modal { width: min(690px, 100%); }
 .entrance-overlay { position: absolute; z-index: 40; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; background: color-mix(in srgb, var(--jade-950) 58.0392%, transparent); pointer-events: auto; touch-action: manipulation; }
 .entrance-overlay[data-scroll-state='closing'] { pointer-events: none; }
-.entry-card { position: relative; text-align: center; width: min(460px, calc(100vw - 48px)); }
-.entry-content { position: relative; z-index: 1; max-height: calc(100dvh - 26px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 32px 42px 30px; }
+.entry-card { position: relative; text-align: center; width: min(460px, calc(100cqw - 48px)); }
+.entry-content { position: relative; z-index: 1; max-height: calc(100cqh - 26px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 32px 42px 30px; }
 .entry-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .entry-scene::before { content: ''; position: absolute; inset: 0; background: radial-gradient(130% 70% at 50% -12%, color-mix(in srgb, var(--gold-200) 16%, transparent), transparent 58%); }
 .scene-cloud { position: absolute; left: 0; background: var(--paper-100); border-radius: 999px; filter: blur(6px); opacity: .5; will-change: transform; }
@@ -99,12 +99,12 @@
 @keyframes water-flow { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--wave-tile))); } }
 
 /* Landscape devices keep a 44px interaction target without crowding the map. */
-@media (max-height: 560px), (max-width: 1000px) {
+@container page (max-height: 560px) or (max-width: 1000px) {
   .edge-bottom { height: 26%; min-height: 0; }
   .edge-top { height: 16%; }
   .brand-gate { width: 35%; }
-  .hud-modal-stage { padding: 17px max(24px, env(safe-area-inset-right)) 17px max(24px, env(safe-area-inset-left)); }
-  .hud-modal { width: min(520px, 100%); max-height: calc(100dvh - 34px); padding: 7px 24px 10px; }
+  .hud-modal-stage { padding: 17px max(24px, var(--page-safe-right)) 17px max(24px, var(--page-safe-left)); }
+  .hud-modal { width: min(520px, 100%); max-height: calc(100cqh - 34px); padding: 7px 24px 10px; }
   .modal-heading { gap: 11px; padding-bottom: 4px; }
   .modal-emblem { width: 27px; height: 27px; }
   .modal-emblem .ly-icon { width: 23px; height: 23px; }
@@ -113,14 +113,14 @@
   .letter-title-block .eyebrow { margin-top: 4px; font-size: 11px; }
   .modal-body { padding-top: 10px; }
   .collection-modal { width: min(580px, 100%); }
-  .entry-card { width: min(332px, calc(100vw - 42px)); }
+  .entry-card { width: min(332px, calc(100cqw - 42px)); }
   .entry-content { padding: 22px 30px; }
   .entry-content > p { font-size: 22px; margin: 17px 0; }
   .enter-campus { min-height: 46px; width: 216px; font-size: 17px; }
   .entry-content > small { margin-top: 14px; font-size: 9px; }
 }
 
-@media (max-width: 720px) and (orientation: landscape) {
+@container page (max-width: 720px) {
   .brand-gate { width: 34%; }
 }
 
