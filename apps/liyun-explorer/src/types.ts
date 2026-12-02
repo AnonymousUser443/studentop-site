@@ -17,7 +17,7 @@ export type GameSettings = {
   /** custom 覆盖项的原始基底；必须随存档一起保存，避免刷新后回到 high。 */
   baseQualityPreset: Exclude<QualityPreset, 'custom'>;
   qualityOverrides: Partial<QualitySpec>;
-  /** 自动降级总开关；默认 true。关闭后不采样、不降档、不提示。见 V2 计划 6.3 */
+  /** 智能稳帧开关。关闭时不采样、不应用会话渲染预算。 */
   autoDegrade: boolean;
   /** 被动降级的来源档位，供设置页"恢复原档"；null 表示未被降级 */
   degradedFrom: 'high' | 'ultra' | null;

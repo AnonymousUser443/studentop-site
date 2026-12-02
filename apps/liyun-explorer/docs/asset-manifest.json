@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T17:14:00.111Z",
+  "generatedAt": "2026-12-01T17:29:00.973Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 29335502,
+  "totalBytes": 29827236,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -213,11 +213,6 @@
       "sha256": "2998857bea6918e6b4bc8ca6a54f7c58f9be22012fa3e5e576962e9ae5014907"
     },
     {
-      "path": "public/assets/paintings/frost-frame-keyed.webp",
-      "bytes": 295380,
-      "sha256": "8a1f80999d4a6e39385aedc57b101bf586abdd6b4e9f333ed5dbe8e0b97a4983"
-    },
-    {
       "path": "public/assets/paintings/frost-frame.webp",
       "bytes": 194266,
       "sha256": "555143850816eed4fa95101afebcc2c3165fa1d68d71ac4facd1ac46ec5d445a"
@@ -238,11 +233,6 @@
       "sha256": "6b813d1088107eedb43fafbbc6cd3e22f3ef109745c888e1f7bf476d557528bb"
     },
     {
-      "path": "public/assets/regions/ink-cloud-soft.webp",
-      "bytes": 250240,
-      "sha256": "cb9086539d70b923ab3b42c078a6e797de24c3e9da0fe5ef9ba9335b520a97e5"
-    },
-    {
       "path": "public/assets/regions/ink-cloud.webp",
       "bytes": 61868,
       "sha256": "17d09d25b05626fe11d123a168e44bd5b00348c1a3a8be8b1530846d4218ecf8"
@@ -256,6 +246,26 @@
       "path": "public/assets/regions/xuan-watermarked.webp",
       "bytes": 9758,
       "sha256": "702de7db840bf054c7375ecd500d804d88c9023447e46a9ab22efc65d8069d4d"
+    },
+    {
+      "path": "public/assets/scenery/backplate-v1.webp",
+      "bytes": 335288,
+      "sha256": "800813feed2473e690de7388d456440ee9a4e6738aa21df745f1a037d242875e"
+    },
+    {
+      "path": "public/assets/scenery/cloud-v1.webp",
+      "bytes": 115594,
+      "sha256": "4aebe9ce80116ec2089f30838dc1a05280185c0457bd8736d4f19542dbe3d50c"
+    },
+    {
+      "path": "public/assets/scenery/ginkgo-v1.webp",
+      "bytes": 312344,
+      "sha256": "d418967ea4a06bf226089d258b305a6ed394fdf17638faa03b7aed3530db8f46"
+    },
+    {
+      "path": "public/assets/scenery/maple-v1.webp",
+      "bytes": 274128,
+      "sha256": "715ad57b2c53fcb96c9ba7c0893a47d1849ff98b19cd75e1d0c23336508cd14f"
     }
   ]
 }

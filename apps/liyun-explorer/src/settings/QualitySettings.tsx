@@ -1,4 +1,5 @@
 import { useSettings } from '../app/stores/useSettings';
+import { useFrameBudget } from '../app/useFrameBudget';
 import { useMotionPreferences } from '../motion/useMotionPreferences';
 import { QUALITY_LABELS, QUALITY_PRESETS, type QualityPreset, type QualitySpec } from './spec';
 import SettingRow from './ui/SettingRow';
@@ -12,6 +13,7 @@ export default function QualitySettings({ isFullscreen, onFullscreen }: { isFull
   const setPreset = useSettings(s => s.setPreset);
   const setOverride = useSettings(s => s.setOverride);
   const restoreDegraded = useSettings(s => s.restoreDegraded);
+  const frameBudget = useFrameBudget();
   const { systemReduced, reducedMotion } = useMotionPreferences();
   const base = settings.qualityPreset === 'custom' ? settings.baseQualityPreset : settings.qualityPreset;
   const configured = { ...QUALITY_PRESETS[base], ...settings.qualityOverrides };
@@ -46,8 +48,11 @@ export default function QualitySettings({ isFullscreen, onFullscreen }: { isFull
     <div className="settings-rows">
       <SettingRow label="减少动态效果" control={<SettingSwitch checked={settings.reducedMotion} onChange={value => update({ reducedMotion: value })} ariaLabel="减少动态效果" />} />
       <SettingRow label="减少强闪光" control={<SettingSwitch checked={settings.reduceFlash} onChange={value => update({ reduceFlash: value })} ariaLabel="减少强闪光" />} />
-      <SettingRow label="自动降低画质" control={<SettingSwitch checked={settings.autoDegrade} onChange={value => update({ autoDegrade: value })} ariaLabel="自动降级" />} />
+      <SettingRow label="智能稳帧" control={<SettingSwitch checked={settings.autoDegrade} onChange={value => update({ autoDegrade: value })} ariaLabel="智能稳帧" />} />
     </div>
-    {settings.degradedFrom && <div className="settings-degrade-note"><span>曾因性能自动降级，原档位为{QUALITY_LABELS[settings.degradedFrom]}。</span><button type="button" className="settings-inline-button" onClick={restoreDegraded}>恢复原档</button></div>}
+    {settings.autoDegrade && <p className="settings-policy-note">{frameBudget === 'full'
+      ? '连续掉帧时，优先调整环境光效和背景模糊；稳定后自动恢复，不改画质预设。'
+      : '智能稳帧正在调整环境光效和背景模糊，交互动画和画质预设保持不变。'}</p>}
+    {settings.degradedFrom && <div className="settings-degrade-note"><span>旧版本曾自动降低画质，原档位为{QUALITY_LABELS[settings.degradedFrom]}。</span><button type="button" className="settings-inline-button" onClick={restoreDegraded}>恢复原档</button></div>}
   </>;
 }

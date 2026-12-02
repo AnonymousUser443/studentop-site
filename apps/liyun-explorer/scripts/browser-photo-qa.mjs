@@ -134,50 +134,86 @@ async function openPhotoDrawer(page) {
   await photoSheet(page).getByRole('region',{name:'拍照打卡',exact:true}).waitFor();
 }
 async function checkLayeredPhotoMotion(page, rotated) {
+  await page.waitForFunction(()=>{
+    const modal=document.querySelector('.landmark-modal');
+    const flat=element=>{
+      const transform=getComputedStyle(element).transform;
+      const matrix=new DOMMatrixReadOnly(transform==='none'?undefined:transform);
+      return matrix.a===1&&matrix.d===1&&matrix.e===0&&matrix.f===0&&matrix.m23===0;
+    };
+    return flat(modal)&&flat(modal.querySelector('.modal-close'))&&
+      !modal.getAnimations({subtree:true}).some(animation=>['translate','scale'].includes(animation.transitionProperty));
+  });
   const frames=await page.evaluate(async rotated=>{
     const modal=document.querySelector('.landmark-modal');
     const pages=modal.querySelector('.landmark-pages');
     const detail=pages.querySelector('.landmark-copy');
     const sheet=pages.querySelector('.landmark-photo-sheet');
+    const entry=detail.querySelector('.landmark-photo-entry');
+    const title=modal.querySelector('.letter-title-block');
+    const close=modal.querySelector('.modal-close');
     const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const left=rect=>rotated?rect.top:rect.left;
+    const right=rect=>rotated?rect.bottom:rect.right;
     const position=()=>{
+      const dialog=modal.getBoundingClientRect();
       const clip=pages.getBoundingClientRect(), front=sheet.getBoundingClientRect(), rear=detail.getBoundingClientRect();
-      const [top,bottom,sheetTop]=rotated?[0,clip.width,clip.right-front.right]:[0,clip.height,front.top-clip.top];
+      const heading=title.getBoundingClientRect();
+      const paper=new DOMMatrixReadOnly(getComputedStyle(modal,'::before').transform);
+      const paperWidth=(right(dialog)-left(dialog))*paper.a;
+      const paperLeft=(left(dialog)+right(dialog)-paperWidth)/2;
+      const cross=rotated?(dialog.left+dialog.right)/2:(dialog.top+dialog.bottom)/2;
+      const hitsPaper=x=>modal.contains(document.elementFromPoint(...(rotated?[cross,x]:[x,cross])));
       return {
-        sheetTop:sheetTop-top, pageHeight:bottom-top,
-        overlap:rotated?rear.bottom-front.top:rear.right-front.left,
-        detailX:rotated?rear.top:rear.left,
-        translateX:new DOMMatrixReadOnly(getComputedStyle(sheet).transform).e,
+        paperWidth, paperHit:hitsPaper(paperLeft+4), scrimHit:!hitsPaper(paperLeft-8),
+        layout:[modal.clientWidth,pages.clientWidth,detail.clientWidth,sheet.clientWidth,pages.clientHeight],
+        sheetTop:rotated?clip.right-front.right:front.top-clip.top,
+        pageHeight:rotated?clip.width:clip.height,
+        overlap:right(rear)-left(front),
+        detailX:left(rear), sheetX:right(front), closeX:right(close.getBoundingClientRect()),
+        titleX:(left(heading)+right(heading))/2,
+        liftX:new DOMMatrixReadOnly(getComputedStyle(sheet).transform).e,
       };
     };
-    const transition=(el,property)=>el.getAnimations().find(animation=>animation.transitionProperty===property);
     const hold=async button=>{
       button.click();
       await nextFrame();
-      const lift=transition(sheet,'transform'), spread=transition(modal,'width');
-      for(const animation of [lift,spread].filter(Boolean)) animation.pause();
-      return {lift,spread};
+      const animations=modal.getAnimations({subtree:true}).filter(animation=>
+        ['translate','transform','scale','visibility'].includes(animation.transitionProperty));
+      animations.forEach(animation=>animation.pause());
+      return animations;
     };
-    const at=({lift,spread},ms)=>{
-      lift.currentTime=ms;
-      if(spread)spread.currentTime=ms;
+    const at=(animations,ms)=>{
+      animations.forEach(animation=>{animation.currentTime=ms;});
       return position();
     };
-    const opening=await hold(modal.querySelector('.landmark-photo-entry'));
-    const start=at(opening,0), mid=at(opening,230), end=at(opening,565);
-    for(const animation of [opening.lift,opening.spread].filter(Boolean))animation.finish();
+    const opening=await hold(entry);
+    const start=at(opening,0), lead=at(opening,40), mid=at(opening,230), end=at(opening,565);
+    opening.forEach(animation=>animation.finish());
+    const back=sheet.querySelector('.landmark-photo-back');
+    const focusedBack=document.activeElement===back;
     await nextFrame();
-    const closing=await hold(modal.querySelector('.landmark-photo-back'));
+    const closing=await hold(back);
     const retreat=at(closing,220), tucked=at(closing,440);
-    for(const animation of [closing.lift,closing.spread].filter(Boolean))animation.finish();
-    return {start,mid,end,retreat,tucked};
+    closing.forEach(animation=>animation.finish());
+    return {start,lead,mid,end,retreat,tucked,focusedBack,focusedEntry:document.activeElement===entry};
   },rotated);
-  const {start,mid,end,retreat,tucked}=frames;
+  const {start,lead,mid,end,retreat,tucked,focusedBack,focusedEntry}=frames;
+  const samples=[start,lead,mid,end,retreat,tucked];
+  const same=(a,b)=>Math.abs(a-b)<1;
   check(`${rotated?'Rotated portrait':'Landscape'}: camera sheet rises from below, overlaps the receding detail, and retracts downward`,
-    start.sheetTop>=start.pageHeight&&mid.sheetTop>0&&mid.sheetTop<mid.pageHeight&&
-    Math.abs(end.sheetTop)<1&&end.detailX<start.detailX-20&&end.overlap>8&&
-    Object.values(frames).every(frame=>Math.abs(frame.translateX)<1)&&
-    retreat.sheetTop>0&&retreat.sheetTop<retreat.pageHeight&&tucked.sheetTop>=tucked.pageHeight);
+    start.sheetTop>=start.pageHeight&&same(lead.sheetTop,start.sheetTop)&&lead.detailX<start.detailX-1&&
+    mid.sheetTop>0&&mid.sheetTop<mid.pageHeight&&same(end.sheetTop,0)&&end.overlap>8&&
+    end.detailX<mid.detailX&&mid.detailX<start.detailX-20&&
+    retreat.detailX>end.detailX&&same(tucked.detailX,start.detailX)&&
+    retreat.sheetTop>0&&retreat.sheetTop<retreat.pageHeight&&tucked.sheetTop>=tucked.pageHeight&&
+    samples.every(frame=>same(frame.liftX,0)&&same(frame.titleX,start.titleX)));
+  check(`${rotated?'Rotated portrait':'Landscape'}: paper and right-hand controls move together over a stable layout`,
+    end.paperWidth>mid.paperWidth&&mid.paperWidth>start.paperWidth+40&&same(tucked.paperWidth,start.paperWidth)&&
+    samples.every(frame=>frame.paperHit&&frame.scrimHit&&frame.layout.every((value,index)=>value===start.layout[index])&&
+      same(frame.closeX-start.closeX,(frame.paperWidth-start.paperWidth)/2)&&
+      same(frame.sheetX-start.sheetX,frame.closeX-start.closeX)));
+  check(`${rotated?'Rotated portrait':'Landscape'}: drawer hands focus to Back and restores it to the entry`,focusedBack&&focusedEntry);
 }
 async function checkReturnedToDetails(page,action) {
   await page.getByTestId('photo-live-video').waitFor({state:'detached'});
@@ -210,7 +246,7 @@ try {
   await animated.page.setViewportSize({width:390,height:844});
   await checkPageOrientation(animated.page,{width:390,height:844});
   await checkLayeredPhotoMotion(animated.page,true);
-  const scenery=animated.page.locator('.scene-clouds .cloud-layer.far');
+  const scenery=animated.page.locator('.scenery-cloud-far .scenery-cloud');
   check('Cloud animation pauses while the landmark dialog is open',await scenery.evaluate(el=>getComputedStyle(el).animationPlayState)==='paused');
   await animated.page.locator('.landmark-modal .modal-close').click();
   await animated.page.locator('.landmark-modal').waitFor({state:'detached'});
@@ -221,10 +257,22 @@ try {
     return parseFloat(scheme.getPropertyValue('--par-x'))>2&&Math.abs(parseFloat(scheme.getPropertyValue('--par-y')))<.5;
   });
   check('Scenery parallax follows the logical X axis in portrait',true);
-  check('Framed map, cloud texture and arrival artwork are requested',
-    ['frost-frame-keyed.webp','ink-cloud-soft.webp','frost-frame.webp'].every(name=>network.some(n=>n.path.endsWith('/'+name))));
+  await animated.page.waitForFunction(()=>[...document.querySelectorAll('.campus-scenery img')].every(img=>img.complete&&img.naturalWidth>0));
+  check('Native frame layers and arrival artwork are requested',
+    ['backplate-v1.webp','ginkgo-v1.webp','maple-v1.webp','cloud-v1.webp','frost-frame.webp'].every(name=>network.some(n=>n.path.endsWith('/'+name))));
+  check('The artwork sits below pins and cannot intercept map gestures',await animated.page.evaluate(()=>{
+    const frame=document.querySelector('.campus-scenery'), markers=document.querySelector('.map-markers');
+    return frame.parentElement===markers.parentElement && getComputedStyle(frame).pointerEvents==='none'
+      && Number(getComputedStyle(frame).zIndex)<Number(getComputedStyle(markers).zIndex);
+  }));
+  await animated.page.screenshot({path:path.join(out,'scenery-portrait.png')});
+  await animated.page.setViewportSize({width:1440,height:900});
+  await checkPageOrientation(animated.page,{width:1440,height:900});
+  await animated.page.screenshot({path:path.join(out,'scenery-landscape.png')});
   await animated.context.close();
   const guest=await open('avif',{width:390,height:844});await guest.page.getByRole('button',{name:'游客模式 · 进度仅保存在本机'}).click();
+  check('Reduced motion keeps foliage and clouds static',await guest.page.locator('.campus-scenery img.scenery-branch,.campus-scenery img.scenery-cloud')
+    .evaluateAll(layers=>layers.length===4&&layers.every(layer=>getComputedStyle(layer).animationName==='none')));
   await checkPageOrientation(guest.page,{width:390,height:844});
   await checkPortraitMapGesture(guest.page);
   await selectWencui(guest.page);
@@ -234,6 +282,11 @@ try {
     await photoSheet(guest.page).locator('.photo-checkin').count()===0);
   check('AVIF worker/wasm not loaded before opening the photo drawer',!network.some(n=>/\.wasm$|avif\.worker/.test(n.path)));
   await openPhotoDrawer(guest.page);
+  check('Reduced motion lands the sheet without animating its geometry',await photoSheet(guest.page).evaluate(sheet=>{
+    const modal=sheet.closest('.landmark-modal');
+    return modal.dataset.reducedMotion==='true'&&getComputedStyle(sheet).transform==='none'&&
+      !modal.getAnimations({subtree:true}).some(animation=>['transform','translate','scale','width'].includes(animation.transitionProperty));
+  }));
   check('Guest sees honest login requirement and cannot fake an uploaded check-in',await guest.page.getByRole('button',{name:'登录后拍照打卡'}).isVisible());
   await guest.context.close();
   const unavailable=await open('unavailable');

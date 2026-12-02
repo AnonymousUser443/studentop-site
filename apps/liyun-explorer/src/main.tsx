@@ -7,6 +7,7 @@ import VersionNotice from './startup/VersionNotice';
 import {loadPublication} from './content/bootstrap';
 import {prepareOpeningActivityArtwork,prepareLaterActivityArtwork,warmArtwork} from './activity/artworkAssets';
 import { PAPER_TEXTURE } from './world/paper/scorch';
+import { SCENERY_ART } from './world/sceneryArt';
 // 样式加载顺序：令牌 → 画质 → 基线 → 旧全局（逐步被替代）
 import './styles/tokens.css';
 import './styles/quality.css';
@@ -28,9 +29,7 @@ async function start(){
   // art cannot keep the entrance blocked; slower images continue in the background.
   const artwork=Promise.all([
    warmArtwork('/assets/maps/campus-xuan.webp'),
-   warmArtwork('/assets/paintings/frost-frame-keyed.webp'),
-   warmArtwork('/assets/art/pine-left.webp'),
-   warmArtwork('/assets/art/mountain-right.webp'),
+   warmArtwork(SCENERY_ART.structure),
    warmArtwork('/assets/regions/xuan-paper.webp'),
    warmArtwork(PAPER_TEXTURE),
   ]).then(prepareOpeningActivityArtwork);

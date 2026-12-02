@@ -1,0 +1,67 @@
+.campus-scenery {
+  position: absolute; inset: 0; z-index: 5;
+  overflow: hidden; pointer-events: none;
+}
+.scenery-depth {
+  position: absolute;
+  transform: translate3d(calc(var(--par-x, 0px) * var(--depth)), calc(var(--par-y, 0px) * var(--depth)), 0);
+  transition: transform .34s cubic-bezier(.2, .65, .25, 1);
+}
+.scenery-structure {
+  --depth: .18;
+  inset: -6px;
+  opacity: .98;
+  /* Tone down the overlap toward the map, but keep the outer artwork intact. */
+  mask-image: radial-gradient(ellipse 51% 58% at 51% 48%, transparent 43%, #000c 65%, #000 85%);
+}
+.scenery-structure img {
+  display: block; position: absolute; inset: -4%; width: 108%; height: 108%;
+  object-fit: cover; object-position: 50% 48%;
+}
+.scenery-sprite img { display: block; width: 100%; height: auto; }
+.scenery-ginkgo {
+  --depth: .62; --sway: 1.55deg; --sway-time: 9.2s;
+  top: -4%; left: -6%; width: min(36%, 590px);
+  opacity: .88;
+}
+.scenery-maple {
+  --depth: .78; --sway: -.95deg; --sway-time: 11.4s;
+  top: -8%; right: -6%; width: min(24%, 440px);
+  opacity: .84;
+}
+.scenery-branch { transform-origin: 3% 45%; animation: scenery-sway var(--sway-time) ease-in-out infinite; }
+.scenery-maple .scenery-branch { transform-origin: 94% 14%; animation-delay: -3.2s; }
+@keyframes scenery-sway {
+  0%, 100% { transform: rotate(0); }
+  38% { transform: rotate(var(--sway)); }
+  70% { transform: rotate(calc(var(--sway) * -.35)); }
+}
+.scenery-cloud-far {
+  --depth: .38; --drift: 8%; --rise: -5%; --cloud-time: 31s;
+  bottom: -8%; left: -19%; width: 56%; opacity: .33;
+}
+.scenery-cloud-near {
+  --depth: .96; --drift: -7%; --rise: -4%; --cloud-time: 24s;
+  bottom: -9%; right: -17%; width: 58%; opacity: .54;
+}
+.scenery-cloud {
+  transform-origin: center bottom;
+  animation: scenery-cloud-flow var(--cloud-time) ease-in-out infinite alternate;
+}
+.scenery-cloud-near .scenery-cloud { animation-delay: -5s; }
+@keyframes scenery-cloud-flow {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(var(--drift), var(--rise), 0) scale(1.025); }
+}
+.game-stage[data-world-paused='true'] .campus-scenery :is(.scenery-branch, .scenery-cloud) { animation-play-state: paused; }
+.game-stage[data-scenery-motion='false'] .campus-scenery :is(.scenery-branch, .scenery-cloud) { animation: none; }
+.game-stage[data-scenery-motion='false'] .scenery-depth { transition: none; transform: none; }
+@container page (max-height: 540px) {
+  .scenery-structure {
+    mask-image: radial-gradient(ellipse 53% 67% at 51% 48%, transparent 47%, #000b 70%, #000 90%);
+  }
+  .scenery-ginkgo { top: -9%; width: 33%; }
+  .scenery-maple { top: -13%; width: 22%; }
+  .scenery-cloud-far { bottom: -14%; width: 52%; }
+  .scenery-cloud-near { bottom: -18%; width: 53%; }
+}

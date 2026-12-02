@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { useSettings } from './stores/useSettings';
 import { useMotionPreferences } from '../motion/useMotionPreferences';
+import { budgetBlur } from './frameBudget';
+import { useFrameBudget } from './useFrameBudget';
 
 /**
  * 全局 Provider：
@@ -16,6 +18,7 @@ export default function Providers({ children }: { children: ReactNode }) {
   const { systemReduced, reducedMotion, reduceFlash, ambient } = useMotionPreferences();
   const hudScale = useSettings((s) => s.settings.hudScale);
   const blur = useSettings((s) => s.spec.backdropBlur);
+  const frameBudget = useFrameBudget();
   const shadowStyle = useSettings((s) => s.spec.dropShadows);
   const refreshQuality = useSettings((s) => s.refreshQuality);
 
@@ -35,7 +38,7 @@ export default function Providers({ children }: { children: ReactNode }) {
     root.dataset.motion = reducedMotion ? 'reduced' : 'full';
     root.dataset.reduceFlash = reduceFlash ? 'true' : 'false';
     root.style.setProperty('--hud-scale', String(hudScale));
-    root.style.setProperty('--q-blur', `${blur}px`);
+    root.style.setProperty('--q-blur', `${budgetBlur(blur, frameBudget)}px`);
     root.style.setProperty('--q-shadow', shadowStyle === 'flat'
       ? '0 1px 2px color-mix(in srgb, var(--jade-950) 20%, transparent)'
       : shadowStyle === 'rich' ? 'var(--sh-soft), var(--sh-deep)' : 'var(--sh-soft)');
@@ -43,7 +46,7 @@ export default function Providers({ children }: { children: ReactNode }) {
     visibility();
     document.addEventListener('visibilitychange', visibility);
     return () => document.removeEventListener('visibilitychange', visibility);
-  }, [ambient, reducedMotion, reduceFlash, hudScale, blur, shadowStyle]);
+  }, [ambient, reducedMotion, reduceFlash, hudScale, blur, shadowStyle, frameBudget]);
 
   return (
     <MotionConfig reducedMotion={reducedMotion ? 'always' : 'never'}>

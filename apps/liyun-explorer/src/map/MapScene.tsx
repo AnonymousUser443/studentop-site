@@ -13,6 +13,7 @@ import { useLabelOcclusion } from './useLabelOcclusion';
 import { useSettings } from '../app/stores/useSettings';
 import { useExploration } from '../app/stores/useExploration';
 import RegionPaper from '../world/paper/RegionPaper';
+import CampusScenery from '../world/CampusScenery';
 
 // Same calibrated canvas; only the colour and paper grain differ in the player.
 const campusTextures = [
@@ -60,6 +61,21 @@ const Beacon = memo(function Beacon() {
   </svg>;
 });
 
+// Camera updates move the button without changing its contents.
+const MarkerContents = memo(function MarkerContents({ name, icon, tower, unlocked }: {
+  name: string;
+  icon: IconName;
+  tower: boolean;
+  unlocked: boolean;
+}) {
+  return <>
+    {tower && <Beacon/>}
+    <span className="map-marker-gem"><span className="map-marker-glyph"><MarkerGlyph icon={icon} locked={!unlocked && !tower}/></span></span>
+    <span className="map-marker-name"><strong>{name}</strong>{!unlocked && <small>{tower ? '抵达此处以解锁区域' : '待发现'}</small>}</span>
+    {unlocked && <span className="map-marker-underline"/>}
+  </>;
+});
+
 export default memo(function MapScene(props: MapSceneProps) {
   const { camera, viewport, landmarks, discoveredIds, selectedId, playerUV, event, reducedMotion, disabled, fixedTime, paused, onSelect, onVisualPosition } = props;
   const surface = useRef<HTMLDivElement>(null);
@@ -102,6 +118,12 @@ export default memo(function MapScene(props: MapSceneProps) {
     if (changed) emitCamera(next);
   };
   const pointers = useRef(new Map<number, Point>());
+  const captureAttempted = useRef(new Set<number>());
+  const ensureCapture = (element: HTMLElement, id: number) => {
+    if (captureAttempted.current.has(id)) return;
+    captureAttempted.current.add(id);
+    capturePointer(element, id);
+  };
   const gesture = useRef<Gesture | null>(null);
   const gestureRect = useRef<ViewOrigin | undefined>(undefined);
   const suppressClickUntil = useRef(0);
@@ -138,23 +160,24 @@ export default memo(function MapScene(props: MapSceneProps) {
     if (propsRef.current.disabled || document.hidden || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (!pointers.current.size) gestureRect.current = undefined;
     pointers.current.set(e.pointerId, localPoint(e, true));
-    if (!(e.target as Element).closest('button')) capturePointer(e.currentTarget,e.pointerId);
+    if (!(e.target as Element).closest('button')) ensureCapture(e.currentTarget, e.pointerId);
     if (pointers.current.size === 1) { dragged.current = false; }
     if (pointers.current.size > 1) { dragged.current = true; suppressClickUntil.current = performance.now() + 600; }
     startGesture();
   };
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (propsRef.current.disabled || document.hidden || !pointers.current.has(e.pointerId) || !gesture.current) return;
-    pointers.current.set(e.pointerId, localPoint(e, true));
-    const points = [...pointers.current.values()];
+    const point = localPoint(e, true);
+    pointers.current.set(e.pointerId, point);
+    const points = pointers.current.size > 1 ? [...pointers.current.values()] : null;
     const base = gesture.current;
-    const origin = points.length > 1 ? midpoint(points[0], points[1]) : points[0];
-    if (distance(origin, base.origin) > 5 || points.length > 1) dragged.current = true;
+    const origin = points ? midpoint(points[0], points[1]) : point;
+    if (points || distance(origin, base.origin) > 5) dragged.current = true;
     if (!dragged.current) return;
     showDragging(true);
-    capturePointer(e.currentTarget, e.pointerId);
+    ensureCapture(e.currentTarget, e.pointerId);
     const current = propsRef.current;
-    if (points.length > 1 && base.distance > 0) {
+    if (points && base.distance > 0) {
       const limits = cameraLimits(current.viewport, controls.current.zoomLimit);
       const scale = clamp(base.camera.scale * distance(points[0], points[1]) / base.distance, limits.min, limits.max);
       queueCamera(clampCamera({ scale, x: origin.x - base.anchor.u * MAP_WIDTH * scale, y: origin.y - base.anchor.v * MAP_HEIGHT * scale }, current.viewport, controls.current.zoomLimit));
@@ -165,6 +188,7 @@ export default memo(function MapScene(props: MapSceneProps) {
   };
   const up = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!pointers.current.delete(e.pointerId)) return;
+    captureAttempted.current.delete(e.pointerId);
     if (surface.current?.hasPointerCapture(e.pointerId)) surface.current.releasePointerCapture(e.pointerId);
     if (dragged.current) suppressClickUntil.current = performance.now() + 350;
     if (pointers.current.size === 0) {
@@ -177,6 +201,7 @@ export default memo(function MapScene(props: MapSceneProps) {
     const element = surface.current;
     const ids = [...pointers.current.keys()];
     pointers.current.clear();
+    captureAttempted.current.clear();
     for (const id of ids) if (element?.hasPointerCapture(id)) element.releasePointerCapture(id);
     gesture.current = null; gestureRect.current = undefined; showDragging(false);
   };
@@ -255,9 +280,7 @@ export default memo(function MapScene(props: MapSceneProps) {
     return landmarks.flatMap(landmark => {
       const { x, y } = uvToScreen(landmark.uv, camera);
       const inView = x >= -25 && x <= viewport.width + 25 && y >= 35 && y <= viewport.height + 20;
-      // Keep the original geographic anchor when the scenery or HUD obscures it.
-      const behindBorder = y > viewport.height * .76 && (x < viewport.width * .26 || x > viewport.width * .72);
-      if (!inView || behindBorder) return [];
+      if (!inView) return [];
       const tower = Boolean(landmark.isBeacon), unlocked = discoveredIds.includes(landmark.id);
       const labelWidth = mobile ? (tower ? 190 : landmark.name.length * 13 + 80) : (tower ? 275 : landmark.name.length * 18 + 100);
       return [{ landmark, id: landmark.id, x, y, tower, unlocked, left: x + labelWidth > viewport.width - 16 }];
@@ -266,12 +289,8 @@ export default memo(function MapScene(props: MapSceneProps) {
   useLabelOcclusion(surface, positions, viewport, disabled);
   const pendingId = event?.landmarkId;
   const markers = useMemo(() => positions.map(({ landmark, x, y, tower, unlocked, left }) => {
-    const beacon = tower && !unlocked;
     return <button key={landmark.id} type="button" className={`map-marker ${unlocked ? 'is-discovered' : 'is-locked'} ${tower ? 'is-beacon' : ''} ${selectedId === landmark.id ? 'is-selected' : ''} ${left ? 'label-left' : ''} ${pendingId === landmark.id ? 'is-newly-found' : ''}`} style={{ '--pin-x': `${x}px`, '--pin-y': `${y}px` } as CSSProperties} data-sfx="silent" data-map-pin={landmark.id} data-testid={`poi-${landmark.id}`} data-u={landmark.uv.u} data-v={landmark.uv.v} aria-label={`${landmark.name}，${unlocked ? '已发现' : '待发现'}`} disabled={disabled} onClick={() => { if (performance.now() >= suppressClickUntil.current) { emitUiSound('map'); onSelect(landmark.id); } }}>
-      {tower && <Beacon/>}
-      <span className="map-marker-gem"><span className="map-marker-glyph"><MarkerGlyph icon={landmark.icon} locked={!unlocked && !beacon}/></span></span>
-      <span className="map-marker-name"><strong>{landmark.name}</strong>{!unlocked && <small>{beacon ? '抵达此处以解锁区域' : '待发现'}</small>}</span>
-      {unlocked && <span className="map-marker-underline"/>}
+      <MarkerContents name={landmark.name} icon={landmark.icon} tower={tower} unlocked={unlocked}/>
     </button>;
   }), [positions, selectedId, pendingId, disabled, onSelect]);
   const live = props.liveLocation?.insideImage ? props.liveLocation : null;
@@ -291,6 +310,7 @@ export default memo(function MapScene(props: MapSceneProps) {
         reduceFlash={props.reduceFlash} paused={paused} fixedTime={fixedTime} arrivalKey={props.paperArrivalKey} arrivalPending={props.paperArrivalPending} detail={props.paperDetail} onArrivalBusy={props.onPaperArrivalBusy} />
     </div>
     <div className="map-ground-vignette" aria-hidden="true"/>
+    <CampusScenery />
     <div className="map-markers">{markers}</div>
     {live && liveScreen && <div className={`map-real-location ${reliable ? '' : 'is-unreliable'}`} style={{ left: 0, top: 0, transform: `translate3d(${liveScreen.x}px,${liveScreen.y}px,0)` }} aria-label={props.locationFresh ? '设备实际位置' : '上次定位位置'} data-testid="real-location-marker" data-u={live.uv.u} data-v={live.uv.v}>
       <span className="map-location-accuracy" style={{ width: live.radius.x * 2 * camera.scale, height: live.radius.y * 2 * camera.scale }}/>

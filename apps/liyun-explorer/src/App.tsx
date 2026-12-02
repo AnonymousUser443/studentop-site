@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from 'react';
 import { DISPLAY_LANDMARKS as LANDMARKS, displayPlayerUV } from './map/displayLandmarks';
 import { progressOf } from './state';
 import { checkInEligibility } from './location/checkIn';
@@ -9,6 +9,8 @@ import { useExplorerController } from './app/useExplorerController';
 import type { CameraStore } from './app/cameraStore';
 import { ActivityScreen, Atmosphere, CalibrationScreen, CinematicScreen, MenuScreen, SettingsScreen } from './app/lazyPages';
 import { clientPointInPageRect } from './ui/pageViewport';
+import { budgetLight } from './app/frameBudget';
+import { useFrameBudget } from './app/useFrameBudget';
 
 function PageLoading() {
   return <div className="app-page-loading" role="status" aria-live="polite" style={{ position: 'absolute', inset: 0, zIndex: 90, display: 'grid', placeItems: 'center', background: 'var(--paper-warm, #f6ecd8)', color: 'var(--ink-primary, #273a32)' }}>正在翻开旅途手札…</div>;
@@ -29,12 +31,13 @@ function WorldLayer({ cameraStore, map, light }: {
 export default function App() {
   const stage = useRef<HTMLDivElement>(null);
   const { photo, state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained, actions } = useExplorerController(stage);
-  const [art, setArt] = useState({ pine: true, mountain: true });
   const [arrivalReady, setArrivalReady] = useState(() => !document.getElementById('arrival'));
   const [entryDismissed, setEntryDismissed] = useState(entry.entered);
   const [paperInFlight, setPaperInFlight] = useState(false);
   const [ambientReady, setAmbientReady] = useState(false);
   const sceneryMotion = qualitySpec.cssAmbient && !motion.reducedMotion;
+  const frameBudget = useFrameBudget();
+  const lightSpec = useMemo(() => budgetLight(qualitySpec, frameBudget), [qualitySpec, frameBudget]);
   useEffect(() => {
     const scene = stage.current;
     if (!scene || !sceneryMotion || worldPaused) return;
@@ -47,7 +50,7 @@ export default function App() {
       scene.style.removeProperty('--par-y');
     };
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
+      if (event.pointerType !== 'mouse' || event.buttons) return;
       point = event;
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -61,9 +64,11 @@ export default function App() {
     };
     scene.addEventListener('pointermove', onMove, { passive: true });
     scene.addEventListener('pointerleave', reset);
+    scene.addEventListener('pointerdown', reset);
     return () => {
       scene.removeEventListener('pointermove', onMove);
       scene.removeEventListener('pointerleave', reset);
+      scene.removeEventListener('pointerdown', reset);
       reset();
     };
   }, [sceneryMotion, worldPaused]);
@@ -88,9 +93,8 @@ export default function App() {
   const pageOpen = entry.entered && !cinematic;
   const progress = progressOf(state);
   const previewId = ui.activityReturn?.kind === 'map' ? ui.activityReturn.landmarkId : null;
-  return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused} data-scenery-motion={sceneryMotion}>
+  return <div className="game-stage" ref={stage} data-testid="game-stage" data-entered={entry.entered} data-progress={progress} data-activity-open={ui.activityOpen} data-route={ui.route} data-world-paused={worldPaused} data-scenery-motion={sceneryMotion} data-frame-budget={frameBudget}>
     <div className="scene-paper" aria-hidden="true" />
-    <div className="scene-clouds" aria-hidden="true"><i className="cloud-layer far"/><i className="cloud-layer near"/></div>
     <WorldLayer cameraStore={map.cameraStore} map={{
       viewport: map.viewport, landmarks: LANDMARKS, discoveredIds: state.discoveredIds, selectedId: ui.selectedId, playerUV: displayPlayerUV(state.playerUV),
       liveLocation: map.reading, locationFresh: map.freshLocation, headingAngle: map.headingAngle, event: journey.event, reducedMotion: motion.reducedMotion,
@@ -98,12 +102,9 @@ export default function App() {
       paperArrivalKey, paperArrivalPending, reduceFlash: state.settings.reduceFlash, paperDetail: qualitySpec.inkRevealFidelity, onPaperArrivalBusy: setPaperInFlight,
     }} light={retained.atmosphere && ambientReady ? {
       viewport: map.viewport, landmarks: LANDMARKS, discoveredIds: state.discoveredIds, event: journey.event, settings: { ...state.settings, reducedMotion: motion.reducedMotion },
-      spec: qualitySpec, paused: worldPaused || paperInFlight, seed: 42, fixedTime: journey.fixedTime,
+      spec: lightSpec, paused: worldPaused || paperInFlight, seed: 42, fixedTime: journey.fixedTime,
     } : undefined} />
     <div className="scene-vignette" />
-    <div className="scene-art" aria-hidden="true"><img src="/assets/paintings/frost-frame-keyed.webp" alt="" decoding="async" /></div>
-    {art.pine && <img className="border-art pine" src="/assets/art/pine-left.webp" alt="" onError={() => setArt(current => ({ ...current, pine: false }))} />}
-    {art.mountain && <img className="border-art mountain" src="/assets/art/mountain-right.webp" alt="" onError={() => setArt(current => ({ ...current, mountain: false }))} />}
     <div className="hud-layer" inert={ui.activityOpen || ui.route !== 'map' || Boolean(cinematic)}><Hud
       progress={progress} collected={state.discoveredIds.length} activePanel={ui.activePanel} selected={selected} discovered={Boolean(selected && state.discoveredIds.includes(selected.id))}
       checkIn={selected ? checkInEligibility(selected.id, map.location.state) : null} state={state} landmarks={LANDMARKS} entered={entry.entered}

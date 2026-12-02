@@ -14,12 +14,6 @@
 }
 .hud-modal button, .entrance-overlay button { color: inherit; }
 
-/* The border remains separate from the interactive HUD and the moving map. */
-.edge-ornaments { position: absolute; inset: 0; z-index: var(--z-edge); overflow: hidden; pointer-events: none; }
-.edge-ornaments svg { position: absolute; width: 100%; display: block; }
-.edge-bottom { bottom: -1px; height: 33%; min-height: 220px; }
-.edge-top { top: -1px; height: 20%; opacity: .8; }
-
 .brand-gate { width: 37%; height: 100%; flex: none; overflow: visible; padding: 0; border: 0; background: none; cursor: pointer; transition: filter .2s ease, transform .2s ease; }
 .brand-gate:hover { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--gold-soft) 66.6667%, transparent)); }
 .brand-gate:active { transform: translateY(1px); }
@@ -28,9 +22,11 @@
 /* A fixed letterhead above the scrolling sheet keeps the close control in reach. */
 .hud-modal-backdrop { position: absolute; inset: 0; z-index: var(--z-panel); background: color-mix(in srgb, var(--jade-950) 61%, transparent); backdrop-filter: blur(var(--q-blur)); -webkit-backdrop-filter: blur(var(--q-blur)); pointer-events: auto; touch-action: auto; }
 .hud-modal-backdrop[data-scroll-state='closing'] { pointer-events: none; }
+.hud-modal-backdrop { will-change: opacity; }
 .hud-modal-stage { position: absolute; inset: 0; z-index: var(--z-panel); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; padding: 28px; pointer-events: none; }
 .hud-modal { position: relative; width: min(540px, 100%); max-height: min(740px, calc(100cqh - 62px)); display: flex; flex-direction: column; padding: 14px 35px 14px; pointer-events: auto; touch-action: pan-y; }
 .hud-modal[data-scroll-state='closing'] { pointer-events: none; }
+.hud-modal[data-paper-moving='true'] { will-change: transform, clip-path; }
 .modal-heading { position: relative; display: flex; align-items: center; gap: 14px; padding-bottom: 9px; border-bottom: 1px solid var(--letter-line); flex: none; }
 .modal-edition { flex: 1; min-width: 0; margin: 0; color: #7e683c; font-size: 12px; letter-spacing: .22em; }
 .modal-emblem-flight { flex: none; }
@@ -100,8 +96,6 @@
 
 /* Landscape devices keep a 44px interaction target without crowding the map. */
 @container page (max-height: 560px) or (max-width: 1000px) {
-  .edge-bottom { height: 26%; min-height: 0; }
-  .edge-top { height: 16%; }
   .brand-gate { width: 35%; }
   .hud-modal-stage { padding: 17px max(24px, var(--page-safe-right)) 17px max(24px, var(--page-safe-left)); }
   .hud-modal { width: min(520px, 100%); max-height: calc(100cqh - 34px); padding: 7px 24px 10px; }
