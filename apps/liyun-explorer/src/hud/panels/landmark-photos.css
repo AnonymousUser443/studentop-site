@@ -1,26 +1,94 @@
 .hud-modal.landmark-modal {
+  /* Match the horizontal padding of the centered HUD stage. */
+  --landmark-stage-width: calc(100cqw - 56px);
   --landmark-leaf: min(458px, calc((100cqw - 158px) * .54));
   --landmark-camera: min(386px, calc((100cqw - 158px) * .46));
   --landmark-frame: 82px;
   --landmark-overlap: clamp(14px, 2.4cqw, 25px);
+  --landmark-closed: min(var(--landmark-stage-width), calc(var(--landmark-leaf) + 92px));
+  --landmark-expanded: min(var(--landmark-stage-width), calc(var(--landmark-leaf) + var(--landmark-camera) + var(--landmark-frame) - var(--landmark-overlap)));
+  --landmark-paper-width: var(--landmark-closed);
+  --landmark-inset: calc((var(--landmark-expanded) - var(--landmark-paper-width)) / 2);
+  /* The ratio of two CSS lengths, usable in a unitless scale. */
+  --landmark-paper-scale: tan(atan2(var(--landmark-paper-width), var(--landmark-expanded)));
+  --landmark-heading-insets: calc(var(--landmark-frame) - 10px);
   --leaf-glide: cubic-bezier(.34, .06, .22, 1);
   --leaf-duration: .44s;
   --leaf-delay: 0s;
-  width: min(100%, calc(var(--landmark-leaf) + 92px));
+  --sheet-hide-delay: var(--leaf-duration);
+  --spread-delay: .05s;
+  --paper-spread: .36s var(--leaf-glide) var(--spread-delay);
+  width: var(--landmark-expanded);
   height: min(680px, calc(100cqh - 62px));
-  transition: width .36s var(--leaf-glide) .05s;
 }
 .hud-modal.landmark-modal[data-photo-open='true'] {
+  --landmark-paper-width: var(--landmark-expanded);
   --leaf-duration: .52s;
   --leaf-delay: .045s;
-  width: min(100%, calc(var(--landmark-leaf) + var(--landmark-camera) + var(--landmark-frame) - var(--landmark-overlap)));
-  transition-delay: 0s;
+  --sheet-hide-delay: 0s;
+  --spread-delay: 0s;
+}
+/* Keep the letter at its expanded layout size. Only the flat paper artwork
+   scales. The ink, corners and controls travel with its edges at full size. */
+.hud-modal.landmark-modal.scroll-surface {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.landmark-modal::before {
+  content: '';
+  position: absolute; inset: -1px; z-index: -1;
+  background-color: var(--letter-paper);
+  background-image: linear-gradient(105deg, #f7efd8ed, #f7efd8df 62%, #f1e7c9ec), url('/assets/regions/xuan-paper.webp');
+  background-size: auto, 360px;
+  border: 1px solid var(--letter-edge);
+  border-radius: 1px;
+  box-shadow: 0 16px 27px #071e1a57, inset 0 0 0 6px #d8c59525;
+  transform: scaleX(var(--landmark-paper-scale));
+  transition: transform var(--paper-spread);
+}
+.landmark-modal:not([data-scroll-state='closing'])::before,
+.landmark-modal:not([data-scroll-state='closing']) :is(.modal-close, .letter-title-block),
+.landmark-modal:not([data-scroll-state='closing'])[data-photo-open='false'] .landmark-copy {
+  pointer-events: auto;
+}
+.landmark-modal .letter-fret-outline,
+.landmark-modal .scroll-paper-edge {
+  scale: var(--landmark-paper-scale) 1;
+  transition: scale var(--paper-spread);
+}
+.landmark-modal .modal-heading { border-bottom-color: transparent; }
+.landmark-modal .modal-heading::after {
+  content: '';
+  position: absolute; inset: auto 0 -1px; height: 1px;
+  background: var(--letter-line);
+  transform: scaleX(tan(atan2(
+    calc(var(--landmark-paper-width) - var(--landmark-heading-insets)),
+    calc(var(--landmark-expanded) - var(--landmark-heading-insets))
+  )));
+  transition: transform var(--paper-spread);
+}
+/* Individual translate leaves the dialog's entrance transforms intact. */
+.landmark-modal :is(.modal-edition, .letter-fret-tl, .letter-fret-bl) {
+  translate: var(--landmark-inset);
+  transition: translate var(--paper-spread);
+}
+.landmark-modal :is(.modal-emblem-flight, .letter-fret-tr, .letter-fret-br, .modal-close) {
+  translate: calc(-1 * var(--landmark-inset));
+  transition: translate var(--paper-spread);
+}
+.landmark-modal .modal-close {
+  transition: translate var(--paper-spread), background var(--d-fast) var(--e-soft), border-color var(--d-fast) var(--e-soft);
 }
 .landmark-modal .modal-body {
   flex: 1; display: flex; flex-direction: column;
   overflow: hidden; scrollbar-gutter: auto;
 }
-.landmark-modal .letter-title-block { flex: none; }
+.landmark-modal .letter-title-block {
+  flex: none; align-self: center;
+  width: min(100%, calc(var(--landmark-closed) - var(--landmark-frame)));
+}
 .landmark-pages {
   display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr);
   flex: 1; min-height: 0; isolation: isolate; overflow: clip;
@@ -33,7 +101,8 @@
   scrollbar-color: var(--letter-edge) transparent;
   padding: 0 calc(var(--landmark-overlap) + 9px) 8px 7px;
   background: linear-gradient(90deg, #f7efd8, #f6edd4 95%, #f6edd400);
-  transition: opacity .28s ease;
+  translate: var(--landmark-inset);
+  transition: translate var(--paper-spread), opacity .28s ease;
 }
 .landmark-modal[data-photo-open='true'] .landmark-copy { opacity: .82; }
 /* The paper's bottom edge clips the sheet until it rises in front of the detail. */
@@ -44,12 +113,13 @@
   background: linear-gradient(145deg,#fff7e4,#eee3c7);
   box-shadow: -6px -4px 18px #59451e29;
   visibility: hidden; pointer-events: none;
+  translate: calc(-1 * var(--landmark-inset));
   transform: translateY(calc(100% + 20px));
-  transition: transform var(--leaf-duration) var(--leaf-glide) var(--leaf-delay), visibility 0s var(--leaf-duration);
+  transition: translate var(--paper-spread), transform var(--leaf-duration) var(--leaf-glide) var(--leaf-delay),
+    visibility 0s var(--sheet-hide-delay);
 }
 .landmark-modal[data-photo-open='true'] .landmark-photo-sheet {
   visibility: visible; pointer-events: auto; transform: translateY(0);
-  transition-delay: var(--leaf-delay), 0s;
 }
 .landmark-photo-toolbar, .landmark-photo-heading {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -80,9 +150,12 @@
   .landmark-photo-heading { padding: 0 8px; }
 }
 @container page (max-height: 560px) or (max-width: 1000px) {
-  .hud-modal.landmark-modal { --landmark-frame: 60px; }
+  .hud-modal.landmark-modal {
+    --landmark-stage-width: calc(100cqw - max(24px, var(--page-safe-left)) - max(24px, var(--page-safe-right)));
+    --landmark-frame: 60px;
+  }
 }
-.hud-modal.landmark-modal[data-reduced-motion='true'] { transition: none; }
+.hud-modal.landmark-modal[data-reduced-motion='true'] { --paper-spread: 0s; }
 .landmark-modal[data-reduced-motion='true'] .landmark-copy { transition: opacity .13s ease; }
 .landmark-modal[data-reduced-motion='true'] .landmark-photo-sheet {
   opacity: 0; transform: none; transition: opacity .13s ease, visibility 0s .13s;

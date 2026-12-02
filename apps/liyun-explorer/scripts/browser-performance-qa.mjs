@@ -34,10 +34,71 @@ const server = createServer((req, res) => {
 });
 const cpuRate = Number(process.env.LIYUN_QA_CPU || '4');
 const phone = process.env.LIYUN_QA_PHONE !== '0';
-const viewport = phone ? { width: 667, height: 375 } : { width: 1440, height: 900 };
+const viewport = process.env.LIYUN_QA_PORTRAIT === '1' ? { width: 390, height: 844 }
+  : phone ? { width: 667, height: 375 } : { width: 1440, height: 900 };
+const extendedHud = process.env.LIYUN_QA_HUD_EXTENDED === '1';
 const sampleCount = Number(process.env.LIYUN_QA_RUNS || '1');
 const round = n => +n.toFixed(2);
 const report = { method: 'Chromium/Edge on loopback, software-simulated CPU; compare the same workload and environment', build: basename(dist), version, cpuRate, viewport, runs: [] };
+
+// Separately exercise the governor with controlled presentation cadence. This is
+// a wiring check, not a hardware benchmark; only the run reports above are timed.
+async function verifyGovernor(browser, url) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('liyun.exploration.v2', JSON.stringify({
+        version: 3, settings: { music: false, uiSound: false, autoDegrade: true },
+      }));
+      HTMLMediaElement.prototype.play = async function () {};
+      window.__slowHudCadence = false;
+      const request = window.requestAnimationFrame.bind(window), cancel = window.cancelAnimationFrame.bind(window);
+      let serial = 0;
+      const queued = new Map();
+      window.requestAnimationFrame = callback => {
+        const id = ++serial, started = performance.now();
+        function run(timestamp) {
+          if (window.__slowHudCadence && timestamp - started < 42) { queued.set(id, request(run)); return; }
+          queued.delete(id);
+          callback(timestamp);
+        }
+        queued.set(id, request(run));
+        return id;
+      };
+      window.cancelAnimationFrame = id => { cancel(queued.get(id)); queued.delete(id); };
+    });
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.locator('button.entry-alt').click();
+    const stage = page.getByTestId('game-stage');
+    await page.locator('[data-effect-layer]').waitFor({ state: 'attached' });
+    const snapshot = () => page.evaluate(() => ({
+      configured: JSON.parse(localStorage.getItem('liyun.exploration.v2')).settings,
+      dataset: { ...document.querySelector('.game-stage').dataset },
+      blur: getComputedStyle(document.documentElement).getPropertyValue('--q-blur').trim(),
+    }));
+    const original = await snapshot();
+    assert.equal(original.dataset.frameBudget, 'full');
+    await page.getByTestId('poi-beihu').evaluate(button => button.click());
+    await page.locator('.landmark-modal[data-scroll-state="open"]').waitFor();
+    await page.evaluate(() => { window.__slowHudCadence = true; });
+    await page.locator('[data-frame-budget="balanced"]').waitFor({timeout:12000});
+    await page.evaluate(() => { window.__slowHudCadence = false; });
+    const corrected = await snapshot();
+    assert.equal(corrected.dataset.worldPaused, 'true', 'HUD still runs its profiler while the world sleeps');
+    assert.equal(corrected.dataset.sceneryMotion, original.dataset.sceneryMotion);
+    assert.notEqual(corrected.blur, original.blur);
+    assert.deepEqual(corrected.configured, original.configured, 'No local/cloud settings mutation');
+    assert.equal(await page.getByTestId('landmark-photo-entry').getAttribute('aria-expanded'),'false');
+    await page.locator('[data-frame-budget="full"]').waitFor({timeout:30000});
+    const recovered = await snapshot();
+    assert.equal(recovered.blur, original.blur);
+    assert.deepEqual(recovered.configured, original.configured);
+    assert.equal(await stage.count(), 1);
+    return { method: 'Controlled RAF cadence', stressed: corrected.dataset.frameBudget, recovered: recovered.dataset.frameBudget,
+      onHud: true, preferencesUnchanged: true, blur: [original.blur, corrected.blur, recovered.blur] };
+  } finally { await context.close(); }
+}
 
 let browser;
 try {
@@ -116,6 +177,12 @@ try {
             if (!released && elapsed > 1300 && phase === 'letter') {
               document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); released = true;
             }
+            if (!opened && phase === 'photo' && elapsed > 40) {
+              document.querySelector('[data-testid=landmark-photo-entry]').click(); opened = true;
+            }
+            if (!released && phase === 'photo' && elapsed > 850) {
+              document.querySelector('.landmark-photo-back').click(); released = true;
+            }
             if (elapsed < duration) requestAnimationFrame(frame);
             else {
               if (phase === 'drag') pointer('pointerup', x, y);
@@ -136,6 +203,17 @@ try {
       const idle = await sample('idle', 1400);
       const letter = await sample('letter', 2120);
       await page.locator('.landmark-modal').waitFor({ state: 'detached' });
+      let photo;
+      if (extendedHud) {
+        await page.getByTestId('poi-beihu').evaluate(button => button.click());
+        await page.locator('.landmark-modal[data-scroll-state="open"]').waitFor();
+        await page.waitForFunction(()=>[...document.querySelectorAll('.landmark-modal .letter-title-block .scroll-glyph')]
+          .every(glyph=>+getComputedStyle(glyph).opacity>.999));
+        photo = await sample('photo', 1550);
+        assert.equal(await page.getByTestId('landmark-photo-entry').getAttribute('aria-expanded'),'false');
+        await page.locator('.landmark-modal .modal-close').evaluate(button => button.click());
+        await page.locator('.landmark-modal').waitFor({ state: 'detached' });
+      }
       const drag = await sample('drag', 1800);
 
       await context.setOffline(true);
@@ -151,9 +229,10 @@ try {
       await page.getByRole('tab', { name: '图像', exact: true }).click();
       assert.equal(await page.locator('.settings-rail-item[aria-selected=true]').getAttribute('id'), 'settings-tab-image');
       assert.deepEqual(errors, []);
-      report.runs.push({ cold, warm, offline, idle, drag, letter, offlineSettings: true, offlineAudioRange });
+      report.runs.push({ cold, warm, offline, idle, drag, letter, photo, offlineSettings: true, offlineAudioRange });
     } finally { await context.close(); }
   }
+  if (process.env.LIYUN_QA_BUDGET === '1') report.adaptive = await verifyGovernor(browser, url);
   const output = JSON.stringify(report, null, 2) + '\n';
   if (process.argv[3]) writeFileSync(resolve(process.argv[3]), output);
   process.stdout.write(output);

@@ -18,7 +18,7 @@ import { useEntryState, useStageEnvironment } from './hooks/useStageEnvironment'
 import { usePageNavigation } from './hooks/usePageNavigation';
 import { useJourneyActions } from './hooks/useJourneyActions';
 import { useQaBridge } from './hooks/useQaBridge';
-import { useAutoDegrade } from './useAutoDegrade';
+import { useFrameBudgetGovernor } from './useFrameBudget';
 import { useAnnounceQueue } from './useAnnounceQueue';
 import { useCinematicPresentation } from './useCinematicPresentation';
 import { useHotkeys } from './useHotkeys';
@@ -51,8 +51,8 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
   const ui = usePageNavigation({ stage, entered: entry.entered, cinematicOpen: Boolean(cinematic), stopFollowing: map.stopFollowing, focusPlace: map.focusPlace });
   const journey = useJourneyActions({ qa: mode.isolated, location: map.location.state, message, playUi: audio.playUi, visual: map.visual, frameDiscovery: map.frameDiscovery });
   const worldPaused = environment.hidden || !entry.entered || Boolean(activePanel) || Boolean(selectedId) || route !== 'map' || Boolean(cinematic);
-  const announceDowngrade = useCallback(() => message('为了让旅途更流畅，画质已自动调整；可在图像设置中恢复原档'), [message]);
-  useAutoDegrade(worldPaused, announceDowngrade);
+  // The map pauses behind overlays, but their HUD motion still needs a frame budget.
+  useFrameBudgetGovernor(entry.entered && route !== 'calibration');
   const announcement = useAnnounceQueue(worldPaused);
   const qualitySpec = useSettings(store => store.spec);
   usePagePreload(entry.entered && route !== 'calibration');

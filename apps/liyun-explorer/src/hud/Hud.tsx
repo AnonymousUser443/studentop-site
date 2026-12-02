@@ -3,7 +3,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { AnimatePresence, motion } from 'framer-motion';
 import type { AccountUser, HudProps, IconName } from '../types';
 import { Icon } from './Icon';
-import { EdgeOrnaments } from './Ornaments';
 import { useMotionPreferences } from '../motion/useMotionPreferences';
 import { ScrollFurniture, ScrollText, useScrollState } from '../ui/scrollDialog/ScrollFurniture';
 import { entryScrim, scrollIcon, scrollPaper, scrollPart, scrollScrim } from '../ui/scrollDialog/motion';
@@ -29,7 +28,6 @@ const entryFormPart = scrollPart(.20, 0, 9);
 const entryFootPart = scrollPart(.27, 0, 7);
 const titlePart = scrollPart(.17, -2, 6);
 const artPart = scrollPart(.03, 0, 3);
-const ornaments = <EdgeOrnaments />;
 const MapBrand = memo(Brand);
 const MapStatus = memo(StatusBar);
 const MapDock = memo(ActionDock);
@@ -49,6 +47,8 @@ function Modal({ title, eyebrow, icon, children, onClose, onEscape, photoOpen, c
   useScrollFocus(ref, state === 'open', onEscape ?? onClose, '.modal-close');
   return <motion.div className={`hud-modal scroll-surface ${className}`} role="dialog" aria-modal="true"
     aria-label={title} tabIndex={-1} ref={ref} data-scroll-state={state} data-photo-open={photoOpen} data-reduced-motion={reduced} inert={state === 'closing' || undefined}
+    onAnimationStart={() => { if (ref.current && !reduced) ref.current.dataset.paperMoving = 'true'; }}
+    onAnimationComplete={() => { if (ref.current) delete ref.current.dataset.paperMoving; }}
     initial="rolled" animate="open" exit="closing" custom={reduced} variants={scrollPaper}>
     <ScrollFurniture reduced={reduced} framed={className !== 'collection-modal'} />
     <header className="modal-heading">
@@ -172,7 +172,6 @@ export default function Hud(p: HudExtraProps) {
   ], [onPanel, openCollection]);
   const announceItems = useMemo(() => announcement ? [announcement] : toast ? [{ id: toast, text: toast }] : [], [announcement, toast]);
   return <>
-    {ornaments}
     <HudFrame
       visible={p.entered}
       inert={chromeInert}
