@@ -1,4 +1,4 @@
-import { m, VoxelVolume, type Face, type Point } from './voxels';
+import { m, VoxelVolume, type Face, type Point, type VoxelPiece } from './voxels';
 
 export const ground: Point[] = [[-37,0,-39],[32,0,-39],[42,0,-27],[42,0,33],[35,0,42],[-37,0,42],[-46,0,30],[-46,0,-29]];
 export const avenues: Point[][] = [
@@ -21,7 +21,7 @@ export function makeAvenue(points: Point[], width: number) {
   return [...points.map((_, i) => offset(i, -.5)), ...points.map((_, i) => offset(i, .5)).reverse()];
 }
 
-type Prop = { anchor: Point; radius: number; faces: Face[] };
+type Prop = { anchor: Point; radius: number; faces: Face[]; pieces: () => VoxelPiece[] };
 const leaves = [
   [m.pine,m.leaf,m.grass],
   [m.olive,m.moss,m.gold],
@@ -30,37 +30,41 @@ const leaves = [
   [m.clay,m.mapleDark,m.copper],
 ] as const;
 
-const trees = new Map<string, Face[]>();
+const trees = new Map<string, { faces: Face[]; pieces: VoxelPiece[] }>();
 function treeMesh(tint: number, tier: number) {
   const key = tint + ':' + tier;
   const cached = trees.get(key);
   if (cached) return cached;
   const [shade, body, tip] = leaves[tint];
   const v = new VoxelVolume();
-  v.box(-1,0,-1,1,6,1,m.bark);
-  v.box(-2,4,-1,3,5,1,m.wood);
-  v.box(-3,5,-3,3,7,3,shade);
-  v.box(-4,7,-2,4,9,2,body);
-  v.box(-2,7,-4,2,9,4,body);
-  v.box(-3,8,-3,3,10,3,body);
-  v.box(-2+tier,10,-3,2+tier,11,2,tip);
-  v.box(-3,8,1,0,10,4,shade);
-  v.box(2,8,-3,4,10,0,tip);
-  v.box(-1+tier,11,-1,1+tier,12,1,tip);
-  const {faces} = v.mesh();
-  trees.set(key, faces);
-  return faces;
+  v.box(-1,0,-1,1,6,1,m.bark,'wood');
+  v.box(-2,4,-1,3,5,1,m.wood,'wood');
+  v.box(-3,5,-3,3,7,3,shade,'crown');
+  v.box(-4,7,-2,4,9,2,body,'crown');
+  v.box(-2,7,-4,2,9,4,body,'crown');
+  v.box(-3,8,-3,3,10,3,body,'crown');
+  v.box(-2+tier,10,-3,2+tier,11,2,tip,'crown');
+  v.box(-3,8,1,0,10,4,shade,'crown');
+  v.box(2,8,-3,4,10,0,tip,'crown');
+  v.box(-1+tier,11,-1,1+tier,12,1,tip,'crown');
+  const mesh = { faces: v.mesh().faces, pieces: v.construction(0) };
+  trees.set(key, mesh);
+  return mesh;
 }
 
 function tree(x: number, z: number, h: number, width: number, tint: number, turn: number): Prop {
   const angle = Math.floor(turn*4) * Math.PI/2;
   const sin = Math.round(Math.sin(angle)), cos = Math.round(Math.cos(angle));
-  const faces = treeMesh(tint, Math.floor(turn*3)-1).map(({points,normal,color}): Face => ({
+  const worldFace = ({points,normal,color}: Face): Face => ({
     points: points.map(([a,b,c]) => [x + (a*cos + c*sin)*width*2.08, b*h/1.44, z+(c*cos-a*sin)*width*2.08]),
     normal: normal && [normal[0]*cos+normal[2]*sin,normal[1],normal[2]*cos-normal[0]*sin],
     color,
-  }));
-  return { anchor: [x, h*.5, z], radius: Math.max(h, width), faces };
+  });
+  const mesh = treeMesh(tint, Math.floor(turn*3)-1);
+  return {
+    anchor: [x, h*.5, z], radius: Math.max(h, width), faces: mesh.faces.map(worldFace),
+    pieces: () => mesh.pieces.map(piece => ({ ...piece, faces: piece.faces.map(worldFace) })),
+  };
 }
 
 function distanceToAvenue(x: number, z: number) {

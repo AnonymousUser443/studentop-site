@@ -39,14 +39,19 @@ const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh'
 const glyphs = (text: string) => segmenter ? Array.from(segmenter.segment(text), value => value.segment) : Array.from(text);
 
 /** Full text stays intact for assistive technology; only the presentation breaks into glyphs. */
-export const ScrollText = memo(function ScrollText({ text, reduced, delay = .17, limit = 22 }: { text: string; reduced: boolean; delay?: number; limit?: number }) {
+export const ScrollText = memo(function ScrollText({ text, reduced, delay = .17, limit = 22, flow = false }: {
+  text: string; reduced: boolean; delay?: number; limit?: number; flow?: boolean;
+}) {
+  if (reduced && flow) return <span>{text}</span>;
   const units = glyphs(text);
-  if (reduced || units.length > limit) return <motion.span className="scroll-copy-whole" custom={reduced} variants={scrollPart(delay, -4, 6)}>{text}</motion.span>;
-  const spacing = Math.min(.052, .38 / Math.max(1, units.length - 1));
+  if (reduced || (!flow && units.length > limit)) return <motion.span className="scroll-copy-whole" custom={reduced} variants={scrollPart(delay, -4, 6)}>{text}</motion.span>;
+  // Long entries keep their reading order without animating thousands of glyphs.
+  const visible = flow && units.length > limit ? [...units.slice(0, limit), units.slice(limit).join('')] : units;
+  const spacing = Math.min(.052, (flow ? .88 : .38) / Math.max(1, visible.length - 1));
 
   return <>
     <span className="sr-only">{text}</span>
-    <span className="scroll-copy-visual" aria-hidden="true">{units.map((glyph, index) => {
+    <span className={flow ? 'scroll-copy-visual scroll-copy-flow' : 'scroll-copy-visual'} aria-hidden="true">{visible.map((glyph, index) => {
       if (/^\s$/u.test(glyph)) return glyph;
       const timing = glyphTiming(delay + index * spacing);
       const style = { '--glyph-in': `${timing.enter}s`, '--glyph-out': `${timing.exit}s` } as CSSProperties;

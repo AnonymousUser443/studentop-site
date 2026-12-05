@@ -52,7 +52,9 @@ function Modal({ title, eyebrow, icon, children, onClose, onEscape, photoOpen, c
     initial="rolled" animate="open" exit="closing" custom={reduced} variants={scrollPaper}>
     <ScrollFurniture reduced={reduced} framed={className !== 'collection-modal'} />
     <header className="modal-heading">
-      <motion.p className="modal-edition" variants={shortCopy} custom={reduced}>{className === 'collection-modal' ? '理韵 · 校园手记' : '理韵 · 地标札记'}</motion.p>
+      {photoOpen === undefined
+        ? <motion.p className="modal-edition" variants={shortCopy} custom={reduced}>理韵 · 校园手记</motion.p>
+        : <p className="modal-edition"><ScrollText text="理韵 · 地标札记" reduced={reduced} delay={.04} /></p>}
       <motion.span className="modal-emblem-flight" variants={scrollIcon} custom={reduced} aria-hidden="true"><span className="modal-emblem"><Icon name={icon}/></span></motion.span>
       <motion.button type="button" className="modal-close" aria-label="关闭面板" onClick={onClose} variants={closePart} custom={reduced}><Icon name="close"/></motion.button>
     </header>

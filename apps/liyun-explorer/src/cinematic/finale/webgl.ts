@@ -1,20 +1,23 @@
 import type { Face, Point } from './voxels';
+import { drawGeometry, mapGeometry, type Geometry } from './assembly';
 
 type View = { eye: Point; right: Point; up: Point; forward: Point; focal: number };
 const vertex = `
 attribute vec3 aPosition;
 attribute vec3 aColor;
 attribute float aTexture;
-uniform vec3 uEye, uRight, uUp, uForward;
+uniform vec3 uEye, uRight, uUp, uForward, uOffset;
 uniform vec2 uScale;
 varying vec3 vColor, vPosition;
-varying float vTexture, vFog;
+varying float vTexture, vFog, vHeight;
 void main() {
   vColor = aColor; vPosition = aPosition; vTexture = aTexture;
+  vec3 position = aPosition + uOffset;
+  vHeight = position.y;
   if (aTexture < 0.0) {
     gl_Position = vec4(aPosition, 1.0); vFog = 0.0;
   } else {
-    vec3 relative = aPosition - uEye;
+    vec3 relative = position - uEye;
     float depth = dot(relative, uForward);
     gl_Position = vec4(dot(relative, uRight) * uScale.x,
       dot(relative, uUp) * uScale.y - depth * .02, 1.005 * depth - 1.14, depth);
@@ -28,8 +31,10 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 vColor, vPosition;
-varying float vTexture, vFog;
+varying float vTexture, vFog, vHeight;
+uniform bool uClipGround;
 void main() {
+  if (uClipGround && vHeight < 0.0) discard;
   vec3 cell = floor((vPosition + vec3(.023, .017, .025)) * 8.3333);
   float variation = fract(sin(dot(cell, vec3(14.931, 8.173, 23.619))) * 437.32);
   vec3 color = vColor * (1.0 + (variation - .57) * max(vTexture, 0.0));
@@ -40,7 +45,7 @@ function color(hex: string) {
   return [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16) / 255);
 }
 
-export function createWebGlScene(gl: WebGLRenderingContext, terrain: Face[], vegetation: Face[], buildings: Face[]) {
+export function createWebGlScene(gl: WebGLRenderingContext, terrain: Face[], vegetation: Geometry<Face[]>[], buildings: Geometry<Face[]>[]) {
   const buffer = gl.createBuffer(), program = gl.createProgram();
   if (!buffer || !program) return null;
   function compile(type: number, source: string) {
@@ -69,6 +74,7 @@ export function createWebGlScene(gl: WebGLRenderingContext, terrain: Face[], veg
   skyBand(.04, 1, '#a1a17d', '#26483f');
   const skyVertices = values.length / 7;
   function add(faces: Face[], texture: number) {
+    const start = values.length / 7;
     for (const face of faces) {
       const shade = color(face.color);
       const push = (point: Point) => values.push(...point, ...shade, texture);
@@ -76,14 +82,14 @@ export function createWebGlScene(gl: WebGLRenderingContext, terrain: Face[], veg
         push(face.points[0]); push(face.points[i]); push(face.points[i + 1]);
       }
     }
+    return { start, count: values.length / 7 - start };
   }
-  add(terrain, .045);
-  add(vegetation, .035);
-  const doubleSided = values.length / 7;
-  add(buildings, .115);
+  const land = add(terrain, .045);
+  const ranges = (objects: Geometry<Face[]>[], texture: number) =>
+    objects.map(object => mapGeometry(object, faces => add(faces, texture)));
+  const plants = ranges(vegetation, .035), sites = ranges(buildings, .115);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(values), gl.STATIC_DRAW);
-  const count = values.length / 7;
   gl.useProgram(program);
   for (const [name, size, offset] of [['aPosition',3,0],['aColor',3,12],['aTexture',1,24]] as const) {
     const location = gl.getAttribLocation(program, name);
@@ -92,8 +98,15 @@ export function createWebGlScene(gl: WebGLRenderingContext, terrain: Face[], veg
   }
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const eye = uniform('uEye'), right = uniform('uRight'), up = uniform('uUp'), forward = uniform('uForward'), scale = uniform('uScale');
+  const offset = uniform('uOffset'), clipGround = uniform('uClipGround');
+  function drawRange(range: ReturnType<typeof add>, delta: Point, clipsToGround: boolean) {
+    if (!range.count) return;
+    gl.uniform3f(offset, ...delta);
+    gl.uniform1i(clipGround, Number(clipsToGround));
+    gl.drawArrays(gl.TRIANGLES, range.start, range.count);
+  }
   return {
-    draw(view: View, width: number, height: number) {
+    draw(view: View, width: number, height: number, time: number) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(eye, ...view.eye); gl.uniform3f(right, ...view.right);
@@ -101,11 +114,13 @@ export function createWebGlScene(gl: WebGLRenderingContext, terrain: Face[], veg
       gl.uniform2f(scale, view.focal * 2 / width, view.focal * 2 / height);
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
       gl.depthMask(false);
+      gl.uniform1i(clipGround, 0);
       gl.drawArrays(gl.TRIANGLES, 0, skyVertices);
       gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
-      gl.drawArrays(gl.TRIANGLES, skyVertices, doubleSided - skyVertices);
+      drawRange(land, [0, 0, 0], false);
+      for (const plant of plants) drawGeometry(plant, time, drawRange);
       gl.enable(gl.CULL_FACE);
-      gl.drawArrays(gl.TRIANGLES, doubleSided, count - doubleSided);
+      for (const site of sites) drawGeometry(site, time, drawRange);
     },
     dispose,
   };

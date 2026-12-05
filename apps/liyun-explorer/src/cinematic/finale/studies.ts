@@ -26,12 +26,12 @@ function stairs(v: VoxelVolume, x0: number, x1: number, z: number, n: number, ma
 }
 
 function tree(v: VoxelVolume, x: number, z: number, h: number, leaf: number, tip: number, base = 1) {
-  v.box(x-1,base,z-1,x+1,base+h,z+1,m.wood);
-  v.box(x-3,base+h-6,z-2,x+4,base+h-5,z+3,m.bark);
-  v.oval(x,z,4,4,base+h-7,base+h-4,leaf);
-  v.oval(x-1,z,5,4,base+h-5,base+h-1,leaf);
-  v.oval(x+2,z-1,3,3,base+h-4,base+h,tip);
-  v.oval(x-1,z+1,3,3,base+h-1,base+h+2,tip);
+  v.box(x-1,base,z-1,x+1,base+h,z+1,m.wood,'wood');
+  v.box(x-3,base+h-6,z-2,x+4,base+h-5,z+3,m.bark,'wood');
+  v.oval(x,z,4,4,base+h-7,base+h-4,leaf,'crown');
+  v.oval(x-1,z,5,4,base+h-5,base+h-1,leaf,'crown');
+  v.oval(x+2,z-1,3,3,base+h-4,base+h,tip,'crown');
+  v.oval(x-1,z+1,3,3,base+h-1,base+h+2,tip,'crown');
 }
 
 function danfeng(v: VoxelVolume) {
@@ -333,7 +333,7 @@ const models: Partial<Record<Study, (v: VoxelVolume) => void>> = {
   },
 };
 
-export function makeStudy(kind: Study) {
+export function makeStudy(kind: Study, assemblySteps = 0) {
   const volume = new VoxelVolume();
   const build = models[kind] ?? ((v: VoxelVolume) => {
     v.oval(0,0,16,12,0,3,m.paver);
@@ -343,5 +343,5 @@ export function makeStudy(kind: Study) {
     }
   });
   build(volume);
-  return volume.mesh();
+  return { ...volume.mesh(), pieces: assemblySteps ? volume.construction(assemblySteps) : [] };
 }

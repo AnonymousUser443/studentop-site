@@ -22,7 +22,7 @@
 .landmark-place h2 { margin: 0; font: 650 clamp(24px, 5.8cqh, 46px)/1.12 var(--font-ui); letter-spacing: .075em; }
 .landmark-place > p { margin: 4px 0 0; color: #745e35; font-size: clamp(11px, 2.6cqh, 14px); letter-spacing: .1em; }
 .landmark-copy .landmark-verse {
-  margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .08em;
+  margin: 0; white-space: pre-line;
   color: #2b4d3e; border-inline-start: 1px solid #b4925b; padding-inline-start: .55em;
   font: 600 clamp(15px, 4.1cqh, 26px)/1.37 var(--font-ui); letter-spacing: .05em;
   overflow-wrap: anywhere;
@@ -90,7 +90,7 @@
 .hud-modal .landmark-photo-back { color: var(--postcard-muted); background: transparent; border-color: transparent; }
 .hud-modal .landmark-photo-back:hover { color: white; background: #ffffff19; }
 .landmark-photo-content { min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #b39661 transparent; }
-.landmark-photo-sheet .photo-checkin { display: flex; flex-direction: column; min-height: 100%; border: 0; padding: clamp(6px, 1.6cqh, 12px); background: transparent; color: var(--postcard-ink); }
+.landmark-photo-sheet .photo-checkin { display: flex; flex-direction: column; min-height: 100%; border: 0; padding: clamp(6px, 1.6cqh, 12px); background: transparent; color: var(--postcard-ink); overflow-wrap: anywhere; }
 .landmark-photo-sheet .photo-preview {
   position: relative; flex: 1; min-height: clamp(54px, 25cqh, 122px); max-height: 300px; aspect-ratio: auto;
   background: #112822; border: 3px solid #d7c29b; box-shadow: 0 2px 5px #0b1f19;

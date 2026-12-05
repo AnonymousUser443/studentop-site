@@ -122,6 +122,17 @@ const photoEntry=page=>page.getByTestId('landmark-photo-entry');
 const photoSheet=page=>page.getByTestId('landmark-photo-sheet');
 // The landmark's eligibility status lives on the details page, which is inert while the drawer is open.
 const waitForCheckIn=(page,reason)=>page.locator('[data-testid="check-in-status"][data-reason="'+reason+'"]').waitFor({state:'attached'});
+async function checkRoundControls(page, state) {
+  const layout=await photoSheet(page).locator('.photo-choices').evaluate(row=>{
+    const content=row.closest('.landmark-photo-content');
+    const buttons=[...row.querySelectorAll('.photo-action')];
+    return {
+      fits:row.scrollWidth<=row.clientWidth+1&&content.scrollWidth<=content.clientWidth+1,
+      circles:buttons.length>=2&&buttons.every(button=>button.offsetWidth===44&&button.offsetHeight===44&&getComputedStyle(button).borderRadius==='50%'),
+    };
+  });
+  check(state+' keeps the controls round and inside the postcard',layout.fits&&layout.circles);
+}
 async function selectWencui(page) {
   await page.locator('[data-testid="game-stage"][data-entered="true"]').waitFor();
   const cinematic=page.getByTestId('cinematic-screen');
@@ -211,6 +222,14 @@ try {
   const animated=await open('avif',{width:1440,height:900},'no-preference');
   await animated.page.getByRole('button',{name:'游客模式 · 进度仅保存在本机'}).click();
   await selectWencui(animated.page);
+  await animated.page.locator('.landmark-modal[data-letter-ready]').waitFor();
+  check('Landmark subtitle, verse and description use a continuous, staggered glyph reveal',await animated.page.getByTestId('landmark-detail-page').evaluate(detail=>{
+    const glyphs=selector=>[...detail.querySelectorAll(selector+' .scroll-glyph')];
+    const [title,subtitle,verse,body]=['h2','.landmark-place > p','.landmark-verse','.landmark-description'].map(glyphs);
+    const delay=glyph=>parseFloat(getComputedStyle(glyph).getPropertyValue('--glyph-in'));
+    return [title,subtitle,verse,body].every(line=>line.length>1&&delay(line[0])<delay(line.at(-1)))
+      && delay(title[0])<delay(subtitle[0])&&delay(subtitle[0])<delay(verse[0])&&delay(verse[0])<delay(body[0]);
+  }));
   await checkLayeredPhotoMotion(animated.page,false);
   await animated.page.setViewportSize({width:390,height:844});
   await checkPageOrientation(animated.page,{width:390,height:844});
@@ -246,6 +265,7 @@ try {
   await checkPageOrientation(guest.page,{width:390,height:844});
   await checkPortraitMapGesture(guest.page);
   await selectWencui(guest.page);
+  check('Reduced motion renders the text without a stagger',await guest.page.getByTestId('landmark-detail-page').locator('.scroll-glyph').count()===0);
   check('Landmark starts on details without mounting the photo controls',
     await photoEntry(guest.page).getAttribute('aria-expanded')==='false'&&
     await photoSheet(guest.page).getAttribute('aria-hidden')==='true'&&
@@ -310,6 +330,7 @@ try {
     check(`${mode}: live snapshot preview decodes`,await page.getByAltText('待上传照片预览').evaluate((img,width)=>img.complete&&img.naturalWidth===width,width));
     check(`${mode}: taking a frame releases every media track`,await page.evaluate(()=>window.__cameraTest.streams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))));
     const submit=page.getByTestId('photo-upload-button');await submit.scrollIntoViewIfNeeded();
+    await checkRoundControls(page,mode+' captured photo');
     if(mode==='avif') {
       const preview=await page.getByAltText('待上传照片预览').getAttribute('src');
       await openCamera(page);await page.getByRole('button',{name:'取消拍摄',exact:true}).click();
@@ -338,6 +359,7 @@ try {
       await waitForCheckIn(page,'outside-map');
       await page.waitForFunction(()=>document.querySelector('[data-testid="photo-upload-button"]').disabled);
       check('Outside campus cannot upload a prepared image',await submit.isDisabled());
+      await checkRoundControls(page,'Outside campus');
       await page.evaluate(gps=>window.__photoGPS.set(gps),PHOTO_ANCHORS.wencui);
       await page.evaluate(()=>window.__photoGPS.set({accuracy:80}));await waitForCheckIn(page,'poor-accuracy');check('Poor GPS accuracy keeps prepared photo but blocks upload',await submit.isDisabled());
       await page.evaluate(()=>window.__photoGPS.set({accuracy:5}));await waitForCheckIn(page,'ready');

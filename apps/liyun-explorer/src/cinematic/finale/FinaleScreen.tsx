@@ -29,7 +29,7 @@ export default function FinaleScreen({ payload, onComplete }: { payload: Cinemat
   useLayoutEffect(() => {
     if (!canvas || !screen.current) return;
     const root = screen.current;
-    const scene = createFinaleScene(canvas, sites, flight);
+    const scene = createFinaleScene(canvas, flight, reducedMotion);
     let elapsed = reducedMotion ? finaleDuration : 0;
     let frame = 0, last: number | undefined, index = -1, landed = -1, landedAt = 0, lastPaint = -1;
     delete root.dataset.titleHit;
@@ -119,7 +119,7 @@ export default function FinaleScreen({ payload, onComplete }: { payload: Cinemat
       <Dialog.Content ref={screen} className={styles.screen} data-testid="finale-screen" data-finale-chapter={titled ? 4 : pass ? 2 : phase === 'pullback' ? 3 : 0}
         data-finale-phase={phase} data-model-count={sites.length} data-finale-site={pass?.name} data-finale-stop={pass ? beat + 1 : undefined}
         onOpenAutoFocus={event => { event.preventDefault(); exit.current?.focus(); }} onCloseAutoFocus={event => event.preventDefault()}>
-        <Dialog.Description className="sr-only">低空飞越校园十处地标，最后拉回校园全景。按 Escape 可返回校园。</Dialog.Description>
+        <Dialog.Description className="sr-only">随镜头飞过校园，体素从四周飞入搭成地标，树木从地面长出，最后拉回校园全景。按 Escape 可返回校园。</Dialog.Description>
         <div className={styles.picture}>
         <canvas className={styles.canvas} ref={setCanvas} aria-hidden="true" />
         <div className={styles.atmosphere} aria-hidden="true" />

@@ -15,16 +15,14 @@ export default function LandmarkPanel({ item, discovered, reduced, onGmCheckIn }
     catch (error) { setGmError(error instanceof Error ? error.message : '模拟打卡失败，请重试'); }
     finally { setGmBusy(false); }
   };
-  const verse = item.verse.trim().split(/(?<=[，。；！？、])\s*|\n+/).filter(Boolean);
+  const verse = item.verse.trim().split(/(?<=[，。；！？、])\s*|\n+/).filter(Boolean).join('\n');
   return <>
     <header className="landmark-place">
       <h2><ScrollText text={item.name} reduced={reduced} delay={.1} /></h2>
-      {item.subtitle && <p>{item.subtitle}</p>}
+      {item.subtitle && <p><ScrollText text={item.subtitle} reduced={reduced} delay={.22} flow /></p>}
     </header>
-    {verse.length > 0 && <blockquote className="landmark-verse" aria-label={item.verse}>
-      {verse.map((line,i) => <span key={i} aria-hidden="true">{line}</span>)}
-    </blockquote>}
-    {item.description && <p className="landmark-description">{item.description}</p>}
+    {verse && <blockquote className="landmark-verse"><ScrollText text={verse} reduced={reduced} delay={.36} limit={80} flow /></blockquote>}
+    {item.description && <p className="landmark-description"><ScrollText text={item.description} reduced={reduced} delay={.63} limit={120} flow /></p>}
     {onGmCheckIn && <div className="landmark-gm">
       <button type="button" className="outline-button" data-testid="gm-check-in" data-sfx="confirm" disabled={gmBusy} onClick={() => void simulate()}>
         {gmBusy ? '准备中…' : discovered ? 'GM · 重播打卡' : 'GM · 一键打卡'}

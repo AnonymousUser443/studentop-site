@@ -57,7 +57,7 @@ export function makeFlight(sites: readonly FinaleSite[]) {
   });
   const anchors = route.map(position);
   const interval = (flightEnd - 3.2) / route.length;
-  const passes = route.map((site, index) => ({ name: site.name, at: 2.45 + index * interval, anchor: anchors[index] }));
+  const passes = route.map((site, index) => ({ site, name: site.name, at: 2.45 + index * interval, anchor: anchors[index] }));
   const first = anchors[0], last = anchors[anchors.length - 1];
   const start: Point = [first[0] - 5, 29, first[2] - 18];
   const eyes: Knot[] = [{ at: 0, point: start }];

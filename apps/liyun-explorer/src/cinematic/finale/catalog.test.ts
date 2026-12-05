@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import { finaleSites, finalPreviewSites, finishedTenSights } from './catalog';
 import { makeStudy } from './studies';
 import { flightEnd, makeFlight, sub } from './flight';
-import { m, VoxelVolume } from './voxels';
+import { flightDirections, m, VoxelVolume, type Point } from './voxels';
+import { buildGeometry, courseCount, drawGeometry } from './assembly';
 
 const roster = finalPreviewSites.map((site, i) => ({ ...site, id: `published-${i}` }));
 
@@ -53,4 +54,50 @@ it('merges solid faces and exposes the depth of a cut window', () => {
   const { faces, voxels } = volume.mesh();
   expect(voxels).toBe(92);
   expect(faces.some(face => face.normal?.[2] === 1 && face.points.every(point => point[2] === .12))).toBe(true);
+});
+
+it('caps a separated voxel course while leaving the final surfaces merged', () => {
+  const volume = new VoxelVolume();
+  volume.box(0, 0, 0, 5, 9, 5, m.plaster);
+  const pieces = volume.construction(courseCount);
+  expect(pieces[0].faces.some(face => face.normal?.[1] === 1 && face.points[0][1] === .36)).toBe(true);
+  expect(volume.mesh().faces).toHaveLength(6);
+});
+
+it('builds each landmark as its camera approaches and draws the finished model before pullback', () => {
+  for (const {site, at} of makeFlight(finalPreviewSites).passes) {
+    const { faces, pieces } = makeStudy(site.study, courseCount);
+    const geometry = buildGeometry(faces, pieces, at);
+    const frame = (time: number) => {
+      const batches: { shape: typeof faces; offset: Point; clipsToGround: boolean }[] = [];
+      drawGeometry(geometry, time, (shape, offset, clipsToGround) => batches.push({shape, offset, clipsToGround}));
+      return batches;
+    };
+    expect(frame(at - 1.15)).toHaveLength(0);
+    const approach = frame(at - .55), close = frame(at);
+    expect(approach.length).toBeGreaterThan(1);
+    expect(close.length).toBeGreaterThanOrEqual(approach.length);
+    const headings = pieces.filter(piece => !piece.grows).map(piece => piece.direction);
+    expect(new Set(headings).size).toBe(flightDirections);
+    const flying = approach.filter(batch => !batch.clipsToGround && batch.offset[1] > 0);
+    expect(flying.some(({offset}) => offset[0] > 0)).toBe(true);
+    expect(flying.some(({offset}) => offset[0] < 0)).toBe(true);
+    expect(frame(at + .58)).toEqual([{shape: faces, offset: [0, 0, 0], clipsToGround: false}]);
+    expect(frame(flightEnd)[0].shape).toBe(faces);
+  }
+});
+
+it('starts tree pieces below the ground and grows wood before the crown', () => {
+  const { faces, pieces } = makeStudy('ginkgo', courseCount);
+  const trees = pieces.filter(piece => piece.grows);
+  const motion = buildGeometry(faces, trees, 4).construction!;
+  const trunk = motion.motions.filter((_, index) => trees[index].step < 3);
+  const crown = motion.motions.filter((_, index) => trees[index].step >= 3);
+  expect(trunk.length).toBeGreaterThan(1);
+  expect(crown.length).toBeGreaterThan(1);
+  expect(Math.max(...trunk.map(piece => piece.at))).toBeLessThan(Math.min(...crown.map(piece => piece.at)));
+  for (const piece of motion.motions) {
+    expect(piece.shape.every(face => face.points.every(point => point[1] + piece.origin[1] < 0))).toBe(true);
+    expect(Math.hypot(piece.bend[0], piece.bend[2])).toBeGreaterThan(Math.hypot(piece.origin[0], piece.origin[2]));
+  }
 });
