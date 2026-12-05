@@ -1,35 +1,90 @@
-import { motion } from 'framer-motion';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { HudProps } from '../../types';
-import { ScrollText } from '../../ui/scrollDialog/ScrollFurniture';
-import { flyingIcon, paperStamp, scrollPart } from '../../ui/scrollDialog/motion';
+import { useUi } from '../../app/stores/useUi';
+import { landmarkArt } from '../../content/landmarkArt';
+import { useScrollState } from '../../ui/scrollDialog/ScrollFurniture';
 import { Icon } from '../Icon';
 import './panels.css';
 
 type Props = Pick<HudProps, 'activityReturn' | 'onPanel' | 'landmarks' | 'state' | 'onSelect'> & { reduced: boolean };
-const returnPart = scrollPart(.16, -11, 6);
-const rowTiming = Array.from({ length: 8 }, (_, index) => ({
-  row: scrollPart(.22 + index * .035, 0, 6),
-  card: flyingIcon(.24 + index * .035),
-  stamp: paperStamp(.33 + index * .035),
-}));
+
+function CollectionLock() {
+  return <svg className="collection-lock" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path className="collection-lock-bow" d="M10 15V10a6 6 0 1 1 12 0v5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+    <rect x="6.5" y="14" width="19" height="14" rx="2" fill="currentColor" />
+    <path d="M16 19v4" stroke="#eae0c1" strokeWidth="2" strokeLinecap="round" />
+  </svg>;
+}
 
 export default function CollectionPanel(p: Props) {
+  const rail = useRef<HTMLOListElement>(null);
+  const pendingIds = useUi(store => store.collectionPending);
+  const centered = useRef(false);
+  const previousSite = useUi(store => store.collectionSelectedId);
+  const [animating, setAnimating] = useState<string[]>([]);
+  const [limits, setLimits] = useState({ start: true, end: false });
+  const open = useScrollState() === 'open';
+  useLayoutEffect(() => {
+    const list = rail.current;
+    if (!list) return;
+    const update = () => setLimits({ start: list.scrollLeft < 2, end: list.scrollLeft >= list.scrollWidth - list.clientWidth - 2 });
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    list.addEventListener('scroll', update, {passive:true});
+    update();
+    return () => { list.removeEventListener('scroll', update); observer.disconnect(); };
+  }, []);
+  useLayoutEffect(() => {
+    if (!open || !rail.current) return;
+    if (centered.current && !pendingIds.length) return;
+    centered.current = true;
+    const list = rail.current;
+    const latest = pendingIds.at(-1);
+    const highlighted = latest ?? previousSite;
+    if (highlighted) {
+      const card = [...list.children].find(node => (node as HTMLElement).dataset.site === highlighted) as HTMLElement | undefined;
+      if(card) list.scrollLeft = card.offsetLeft - ((list.clientWidth - card.offsetWidth) / 2);
+    }
+    if (pendingIds.length) {
+      setAnimating(p.reduced ? [] : pendingIds);
+      useUi.getState().clearCollection();
+    }
+  }, [open, pendingIds, previousSite, p.reduced]);
+  const page = (direction: number) => rail.current?.scrollBy({
+    left: direction * (rail.current.clientWidth * .74), behavior: p.reduced ? 'instant' : 'smooth',
+  });
   return <>
-    {p.activityReturn && <motion.button className="outline-button collection-return" variants={returnPart} custom={p.reduced} onClick={() => p.onPanel('activities')}><span aria-hidden="true">←</span>返回活动一览</motion.button>}
-    <p className="collection-intro"><ScrollText text="把走过的风景，珍藏成一页页记忆。" reduced={p.reduced} delay={.18} /></p>
-    <ol className="collection-ledger">{p.landmarks.map((item, index) => {
-      const known = p.state.discoveredIds.includes(item.id);
-      const timing = rowTiming[Math.min(index, rowTiming.length - 1)];
-      return <motion.li key={item.id} variants={timing.row} custom={p.reduced}><button type="button" className={`collection-item ${known ? 'is-known' : ''}`} onClick={() => p.onSelect(item.id)}>
-        <span className="collection-order" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-        <motion.span className="collection-card-flight" variants={timing.card} custom={p.reduced} aria-hidden="true">
-          <span className="collection-mark"><Icon name={known ? item.icon : 'lock'} /></span>
-        </motion.span>
-        <span className="collection-copy">
-          <strong>{item.name}</strong><small>{known ? item.subtitle : '尚未踏访'}</small><span className="sr-only">{known ? '已收入图鉴' : '待发现'}</span>
-        </span>
-        {known ? <motion.span className="letter-stamp" variants={timing.stamp} custom={p.reduced} aria-hidden="true">录</motion.span> : <span className="letter-stamp is-empty" aria-hidden="true">待</span>}
-      </button></motion.li>;
-    })}</ol>
+    {p.activityReturn && <button type="button" className="outline-button collection-return" onClick={() => p.onPanel('activities')}>← 返回活动一览</button>}
+    <div className="collection-carousel" data-testid="collection-carousel">
+      <button type="button" className="collection-arrow" aria-label="向前翻图鉴" disabled={limits.start} onClick={() => page(-1)}>‹</button>
+      <ol ref={rail} className="collection-ledger" aria-label="校园地标"
+        onKeyDown={event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          const cards = [...event.currentTarget.querySelectorAll('button')], index = cards.findIndex(card => card === event.target);
+          const next = cards[index + (event.key === 'ArrowRight' ? 1 : -1)];
+          if (index >= 0 && next) { event.preventDefault(); next.focus(); }
+        }}>
+        {p.landmarks.map(item => {
+          const known = p.state.discoveredIds.includes(item.id);
+          const art = known ? landmarkArt(item.name, item.id, item.photos) : null;
+          return <li key={item.id} data-site={item.id}>
+            <button type="button" className={`collection-item${known ? ' is-known' : ''}`}
+              data-unlocking={known && animating.includes(item.id) || undefined}
+              aria-label={`${item.name}，${known ? '已收入图鉴' : '未解锁'}`}
+              onClick={() => p.onSelect(item.id)}>
+              <span className="collection-mark" aria-hidden="true">
+                {known && <span className="collection-revealed">
+                  {art && <img src={art.url} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+                  <Icon name={item.icon} />
+                </span>}
+                <CollectionLock />
+              </span>
+              <strong>{item.name}</strong>
+            </button>
+          </li>;
+        })}
+      </ol>
+      <button type="button" className="collection-arrow" aria-label="向后翻图鉴" disabled={limits.end} onClick={() => page(1)}>›</button>
+    </div>
   </>;
 }

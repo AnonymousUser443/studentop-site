@@ -41,7 +41,7 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
   const motion = useMotionPreferences();
   const audio = useAudio(data.state.settings, entry.entered && !mode.isolated);
   useUiSound(stage, audio.playUi, !mode.isolated && route !== 'calibration');
-  const session = useAccountSession({ isolated: mode.isolated, suspended: route === 'calibration', replace: data.replace, message });
+  const session = useAccountSession({ isolated: mode.isolated, suspended: route === 'calibration', replace: data.replace, message, useGmArchive: data.useGmArchive });
   const previousLocationStatus = useRef(map.location.state.status);
   useEffect(() => {
     const next = map.location.state.status;
@@ -74,11 +74,13 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
   }, [journey.clear, ui.closeAll, map.resetCamera, session.resetCloud, message]);
   const gmCheckIn = useCallback(async (id: string) => {
     const progress = await session.runWrite(token => updateGmProgress(token, { action: 'check-in', landmarkId: id }));
-    if (useUi.getState().selectedId === id) ui.close();
+    if (useUi.getState().selectedId === id) ui.closeAll(true);
     journey.discover(id, progress);
-  }, [session.runWrite, ui.close, journey.discover]);
+  }, [session.runWrite, ui.closeAll, journey.discover]);
   const gmBulk = useCallback(async (action: GmBulkAction) => {
     const progress = await session.runWrite(token => updateGmProgress(token, { action }));
+    const previous = useExploration.getState().state.discoveredIds;
+    useUi.getState().recordCollection(progress.discoveredIds.filter(id => !previous.includes(id)));
     data.replace({ ...progress, settings: useSettings.getState().settings });
   }, [session.runWrite, data.replace]);
   const gmPreviewFinale = useCallback(() => {
@@ -102,18 +104,19 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
       const id = result.record.landmarkId;
       const before = useExploration.getState().state;
       if (useUi.getState().selectedId === id && (before.settings.showCinematic
-        || finishedTenSights(LANDMARKS, before.discoveredIds, result.state.discoveredIds))) ui.close();
+        || finishedTenSights(LANDMARKS, before.discoveredIds, result.state.discoveredIds))) ui.closeAll(true);
       journey.discover(id, result.state, capture);
     },
     onReconcile: (_ids: string[]) => { /* Cloud progress is read by the account session. */ },
   };
   const clearLocalSave = useCallback(async () => {
+    const gm = Boolean(session.account?.gm);
     await session.detach();
-    try { data.clearLocalArchive(); }
+    try { if (!gm) data.clearLocalArchive(); }
     catch { throw new Error('当前浏览器不允许清空本机存档，请检查隐私设置'); }
     journey.clear(); ui.closeAll(); map.resetCamera(); entry.showEntry();
-    message(mode.isolated ? '演示状态已清空，普通存档未变更' : '已清空本机存档并退出本机会话；云端旅途仍保留');
-  }, [session.detach, data.clearLocalArchive, journey.clear, ui.closeAll, map.resetCamera, entry.showEntry, message]);
+    message(gm ? '已退出 GM 测试会话' : mode.isolated ? '演示状态已清空，普通存档未变更' : '已清空本机存档并退出本机会话；云端旅途仍保留');
+  }, [session.account?.gm, session.detach, data.clearLocalArchive, journey.clear, ui.closeAll, map.resetCamera, entry.showEntry, message]);
   const exportSave = useCallback(async () => {
     try {
       const url = URL.createObjectURL(new Blob([exportSnapshot(useExploration.getState().state)], { type: 'application/json' }));

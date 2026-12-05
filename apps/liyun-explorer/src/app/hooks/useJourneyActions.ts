@@ -27,6 +27,7 @@ export function useJourneyActions({ qa, location, message, playUi, visual, frame
   const clear = useCallback(() => {
     clearTimeout(cueTimer.current); setEvent(null); setFixedTime(undefined); lastDiscovery.current = -Infinity;
     useCinematic.getState().clear();
+    useUi.getState().clearCollection();
   }, []);
   useEffect(() => () => clearTimeout(cueTimer.current), []);
   useEffect(() => {
@@ -47,6 +48,7 @@ export function useJourneyActions({ qa, location, message, playUi, visual, frame
     lastDiscovery.current = startedAt;
     // Persist the validated state first; all following animation is presentation only.
     useExploration.getState().replace(next);
+    if (!before.discoveredIds.includes(id) && next.discoveredIds.includes(id)) useUi.getState().recordCollection([id]);
     frameDiscovery(place, reduced);
     setEvent({ id: Date.now(), type: 'discover', landmarkId: id, from: { ...visual.current.uv }, to: place.uv, startedAt, duration });
     if (!confirmed) useUi.getState().select(null);

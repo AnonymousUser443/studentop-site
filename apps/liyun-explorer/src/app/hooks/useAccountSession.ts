@@ -5,9 +5,9 @@ import { createInitialState } from '../../state';
 import { createCloudWriter } from '../saveLifecycle';
 import { useExploration } from '../stores/useExploration';
 
-type Options = { isolated: boolean; suspended?: boolean; replace: (state: ExplorationState) => unknown; message: (text: string) => void };
+type Options = { isolated: boolean; suspended?: boolean; replace: (state: ExplorationState) => unknown; message: (text: string) => void; useGmArchive: (enabled: boolean) => void };
 
-export function useAccountSession({ isolated, suspended = false, replace, message }: Options) {
+export function useAccountSession({ isolated, suspended = false, replace, message, useGmArchive }: Options) {
   const state = useExploration(store => store.state);
   const [account, setAccount] = useState<AccountUser | null>(null);
   const [syncedToken, setSyncedToken] = useState<string | null>(null);
@@ -31,8 +31,9 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
     setLoginError(null);
     setRestoring(false);
     if (!isolated) writeToken(null);
+    useGmArchive(false);
     if (previous && !isolated) await logout(previous).catch(() => undefined);
-  }, [isolated, clearPending]);
+  }, [isolated, clearPending, useGmArchive]);
 
   const syncRemote = useCallback(async (sessionToken: string, generation: number, intent: number, quiet = false, signal?: AbortSignal) => {
     try {
@@ -63,6 +64,8 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
       try {
         const { user } = await fetchMe(sessionToken, request.signal);
         if (lifecycle.current !== generation) return;
+        useGmArchive(Boolean(user.gm));
+        writeToken(sessionToken, Boolean(user.gm));
         await syncRemote(sessionToken, generation, intent, false, request.signal);
         if (lifecycle.current === generation) setAccount(user);
       } catch (error) {
@@ -73,7 +76,7 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
       }
     })();
     return () => { lifecycle.current += 1; clearTimeout(timeout); request.abort(); clearPending(); };
-  }, [isolated, syncRemote, detach, clearPending]);
+  }, [isolated, syncRemote, detach, clearPending, useGmArchive]);
 
   useEffect(() => {
     if (isolated || suspended || !account || !token.current || syncedToken !== token.current) return;
@@ -112,25 +115,26 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
     return () => { disposed = true; clearTimeout(timer); window.removeEventListener('online', online); };
   }, [account, syncedToken, isolated, suspended, syncRemote, detach]);
 
-  const handleLogin = useCallback(async (nickname: string, studentId: string, password: string) => {
+  const handleLogin = useCallback(async (nickname: string, studentId: string, password: string, gm = false) => {
     if (loginBusy) return;
     if (isolated) { setLoginError('当前为独立演示 / 标定模式，不连接真实账号；请在普通页面登录'); return; }
     setLoginBusy(true); setLoginError(null);
     const generation = ++lifecycle.current, intent = localIntent.current;
     clearPending();
     try {
-      const result = await login(nickname, studentId, password);
+      const result = await login(nickname, studentId, password, gm);
       if (lifecycle.current !== generation) return;
-      token.current = result.token; writeToken(result.token);
+      useGmArchive(Boolean(result.user.gm));
+      token.current = result.token; writeToken(result.token, Boolean(result.user.gm));
       replace(createInitialState());
       await syncRemote(result.token, generation, intent);
       if (lifecycle.current === generation) setAccount(result.user);
     } catch (error) {
       if (lifecycle.current !== generation) return;
-      if (isAuthError(error)) { token.current = null; writeToken(null); }
+      if (isAuthError(error)) { token.current = null; writeToken(null); useGmArchive(false); }
       setLoginError(error instanceof ApiError ? `登录失败：${error.message}` : '无法连接账号服务，请检查网络后重试，或先以游客身份进入');
     } finally { if (lifecycle.current === generation) setLoginBusy(false); }
-  }, [isolated, loginBusy, syncRemote, replace, clearPending]);
+  }, [isolated, loginBusy, syncRemote, replace, clearPending, useGmArchive]);
 
   const persistNow = useCallback(async (snapshot: ExplorationState) => {
     localIntent.current += 1;

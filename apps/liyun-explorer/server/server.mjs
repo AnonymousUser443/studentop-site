@@ -4,6 +4,7 @@ import { realpathSync } from 'node:fs';
 import { AccountError, openStore, sha256, validatePassword } from './store.mjs';
 import { PHOTO_RADII, PhotoError, readPhotoUpload, validateArrival, validateCaptureTime, jpegPreview, photoTarget } from './photos.mjs';
 import { currentPublication } from './published-content.mjs';
+import { readProductionGm } from './production-gm.mjs';
 
 export const GM_STUDENT_ID = '1145141919810';
 export const GM_NICKNAME = 'Aiden';
@@ -103,12 +104,12 @@ function loginQueue() {
     }
   };
 }
-export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC_ORIGIN, production = process.env.NODE_ENV === 'production', developmentOrigin = null, now = Date.now, internalTesting = null } = {}) {
+export function createApiServer(ordinaryStore, { publicOrigin = process.env.LIYUN_PUBLIC_ORIGIN, production = process.env.NODE_ENV === 'production', developmentOrigin = null, now = Date.now, internalTesting = null, productionGm = null } = {}) {
   const allowedOrigin = configureOrigin(publicOrigin, production);
   const allowedDevelopmentOrigin = configureDevelopmentOrigin(developmentOrigin,production,allowedOrigin);
   if (internalTesting && (production || !loopbackOrigin(allowedOrigin))) throw new Error('Internal testing requires an explicit loopback origin');
-  const isGm = user => Boolean(internalTesting && user.studentId === GM_STUDENT_ID);
-  const account = user => isGm(user) ? { ...user, gm: true } : user;
+  if (productionGm && (!production || productionGm.store === ordinaryStore)) throw new Error('Production GM requires a separate store');
+  const account = (user, gm) => gm ? { ...user, gm: true } : user;
   const throttle = loginThrottle(now);
   const queueLogin = loginQueue();
   let activeUploads = 0;
@@ -119,7 +120,9 @@ export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC
       if (method === 'GET' && route === '/api/health') return sendJson(res, 200, { ok: true });
       guardOrigin(req, allowedOrigin, method, allowedDevelopmentOrigin);
       if (internalTesting && method === 'GET' && route === '/api/content/published') return sendJson(res, 200, { published: currentPublication() });
-      if (method === 'POST' && route === '/api/auth/login') {
+      if (method === 'POST' && (route === '/api/auth/login' || route === '/api/auth/gm-login')) {
+        const gmRequest = route === '/api/auth/gm-login';
+        if (gmRequest && !productionGm) throw new HttpError(404, '接口不存在');
         const peerKey = 'peer:' + sha256(req.socket.remoteAddress ?? 'unknown');
         let accountKey;
         try {
@@ -127,32 +130,41 @@ export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC
           const body = await readJson(req, 8 * 1024);
           const nickname = cleanText(body.nickname, '昵称', 24);
           const studentId = cleanText(body.studentId, '学号 / 游戏 ID', 32);
-          accountKey = 'account:' + sha256(studentId);
+          accountKey = (gmRequest ? 'gm:' : 'account:') + sha256(studentId);
           // Recheck after parsing, and again when a queued login starts.
           throttle.check(peerKey, 600); throttle.check(accountKey, 5);
           validatePassword(body.password);
           return await queueLogin(accountKey, async () => {
             if (res.destroyed) return;
             throttle.check(peerKey, 600); throttle.check(accountKey, 5);
-            if (internalTesting && !await internalTesting.accepts(body.password)) throw new HttpError(401, '访问口令不正确');
+            const gmLogin = studentId === GM_STUDENT_ID;
+            const profile = gmRequest ? productionGm : internalTesting;
+            if ((gmRequest && !gmLogin) || (profile && !await profile.accepts(body.password))) throw new HttpError(401, '访问口令不正确');
             if (res.destroyed) return;
-            const user = await store.upsertUser({ nickname: internalTesting && studentId === GM_STUDENT_ID ? GM_NICKNAME : nickname, studentId, password: internalTesting?.accountPassword ?? body.password });
+            const privileged = gmLogin && Boolean(profile);
+            const loginStore = privileged && productionGm ? productionGm.store : ordinaryStore;
+            const user = await loginStore.upsertUser({ nickname: privileged ? GM_NICKNAME : nickname, studentId, password: profile?.accountPassword ?? body.password });
             if (res.destroyed) return;
-            const token = store.createSession(user.id);
+            const token = loginStore.createSession(user.id);
             throttle.clear(accountKey);
-            return sendJson(res, 200, { token, user: account(user) });
+            return sendJson(res, 200, { token, user: account(user, privileged) });
           });
         } catch (error) {
           if ([400, 401, 413, 415, 423].includes(error.status)) { throttle.fail(peerKey); if (accountKey) throttle.fail(accountKey); }
           throw error;
         }
       }
-      const session = store.resolveSession(bearer(req));
+      const token = bearer(req);
+      const regular = ordinaryStore.resolveSession(token);
+      const gmSession = !regular && productionGm?.store.resolveSession(token);
+      const session = regular || gmSession;
       if (!session) throw new HttpError(401, '未登录或登录已过期');
-      if (method === 'POST' && route === '/api/auth/logout') { store.deleteSession(bearer(req)); return sendJson(res, 200, { ok: true }); }
-      if (method === 'GET' && route === '/api/auth/me') return sendJson(res, 200, { user: account(session.user) });
-      if (internalTesting && method === 'POST' && route === '/api/internal/progress') {
-        if (!isGm(session.user)) throw new HttpError(403, '仅 GM 测试账号可修改测试进度');
+      const store = gmSession && productionGm ? productionGm.store : ordinaryStore;
+      const isGm = session.user.studentId === GM_STUDENT_ID && Boolean(internalTesting || gmSession);
+      if (method === 'POST' && route === '/api/auth/logout') { store.deleteSession(token); return sendJson(res, 200, { ok: true }); }
+      if (method === 'GET' && route === '/api/auth/me') return sendJson(res, 200, { user: account(session.user, isGm) });
+      if ((internalTesting || productionGm) && method === 'POST' && route === '/api/internal/progress') {
+        if (!isGm) throw new HttpError(403, '仅 GM 测试账号可修改测试进度');
         const body = await readJson(req, 1024);
         if (!store.resolveSession(bearer(req))) throw new HttpError(401, '登录已过期，请重新登录');
         if (body.action === 'check-in') {
@@ -217,12 +229,17 @@ export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC
   server.requestTimeout = 60000; server.headersTimeout = 10000; server.maxHeadersCount = 50;
   return server;
 }
-const isMain = (() => { try { return Boolean(process.argv[1]) && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); } catch { return false; } })();
-if (isMain) {
-  configureOrigin(process.env.LIYUN_PUBLIC_ORIGIN, process.env.NODE_ENV === 'production');
+export function startAccountServer() {
+  const production = process.env.NODE_ENV === 'production';
+  configureOrigin(process.env.LIYUN_PUBLIC_ORIGIN, production);
+  const gm = production ? readProductionGm(DATA_DIR) : null;
   const store = openStore({ dataDir: DATA_DIR });
-  const server = createApiServer(store,{developmentOrigin:process.env.LIYUN_DEV_PUBLIC_ORIGIN});
+  const productionGm = gm ? { ...gm, store: openStore({ dataDir: gm.directory }) } : null;
+  const server = createApiServer(store,{developmentOrigin:process.env.LIYUN_DEV_PUBLIC_ORIGIN, productionGm});
   server.listen(PORT, HOST, () => console.log('[liyun-account] listening on loopback port ' + PORT));
-  const shutdown = () => { server.close(() => { store.close(); process.exit(0); }); };
+  const shutdown = () => { server.close(() => { productionGm?.store.close(); store.close(); process.exit(0); }); };
   process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
+  return server;
 }
+const isMain = (() => { try { return Boolean(process.argv[1]) && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); } catch { return false; } })();
+if (isMain) startAccountServer();

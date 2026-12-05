@@ -5,16 +5,13 @@ import { emitUiSound } from '../audio/useUiSound';
 import type { CinematicPayload } from '../app/stores/useCinematic';
 import { LANDMARKS } from '../content/catalog';
 import { getRegion } from '../content/regions';
+import { landmarkArt } from '../content/landmarkArt';
 import { useMotionPreferences } from '../motion/useMotionPreferences';
 import { createPaperBurn } from './burn';
 import FinaleScreen from './finale/FinaleScreen';
 import styles from './cinematic.module.css';
 
 type Props = { payload: CinematicPayload | null; onComplete: (id: number) => void };
-const paperArt = [
-  [/丹枫园/, 'danfeng'], [/北湖/, 'beihu'], [/甘棠园/, 'gantang'], [/文博中心/, 'wenbo'], [/校训石/, 'motto'],
-  [/文萃(?:圆)?楼/, 'wencui'], [/图书馆/, 'library'], [/南操场/, 'south-field'], [/银杏林/, 'ginkgo'], [/工训楼/, 'workshop'],
-] as const;
 
 export default memo(function CinematicScreen({ payload, onComplete }: Props) {
   if (!payload) return null;
@@ -50,8 +47,7 @@ function Presentation({ payload, onComplete }: { payload: CinematicPayload; onCo
   const region = getRegion(payload.contentId);
   const title = landmark?.name ?? region?.name ?? '校园新章';
   const verse = region?.story.verse ?? landmark?.verse;
-  const artwork = paperArt.find(([match]) => match.test(title))?.[1];
-  const illustration = artwork ? '/assets/checkin-paper/' + artwork + '.webp' : region?.art.hero;
+  const illustration = landmarkArt(title, payload.contentId, landmark?.photos)?.url;
   const showPhoto = Boolean(photoURL && !photoFailed);
   const duration = reducedMotion ? .8 : payload.quick ? 2.4 : 3.65;
 

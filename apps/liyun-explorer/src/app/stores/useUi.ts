@@ -10,6 +10,11 @@ export const useUi = create<{
   activePanel: PanelId;
   selectedId: string | null;
   announcements: Announcement[];
+  collectionPending: string[];
+  collectionSelectedId: string | null;
+  rememberCollection: (id: string) => void;
+  recordCollection: (ids: string[]) => void;
+  clearCollection: () => void;
   setRoute: (route: AppRoute | ((previous: AppRoute) => AppRoute)) => void;
   setPanel: (panel: PanelId | ((previous: PanelId) => PanelId)) => void;
   select: (id: string | null) => void;
@@ -17,7 +22,10 @@ export const useUi = create<{
   dismissAnnouncement: (id: number) => void;
   clearAnnouncements: () => void;
 }>((set) => ({
-  route: 'map', activePanel: null, selectedId: null, announcements: [],
+  route: 'map', activePanel: null, selectedId: null, announcements: [], collectionPending: [], collectionSelectedId: null,
+  rememberCollection: collectionSelectedId => set({ collectionSelectedId }),
+  recordCollection: ids => { if (ids.length) set(state => ({ collectionPending: [...new Set([...state.collectionPending, ...ids])] })); },
+  clearCollection: () => set({ collectionPending: [] }),
   setRoute: route => set(current => ({ route: typeof route === 'function' ? route(current.route) : route })),
   setPanel: panel => set(current => ({ activePanel: typeof panel === 'function' ? panel(current.activePanel) : panel })),
   select: selectedId => set({ selectedId }),

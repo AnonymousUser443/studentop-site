@@ -92,6 +92,43 @@ function withServer(fn, options = {}) {
   });
 }
 
+test('正式站 GM 通过独立口令登录、切换和重置测试库', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'liyun-gm-data-'));
+  const gmStore = openStore({ dataDir: dir });
+  const publicOrigin = 'https://liyun.example:14355';
+  const productionGm = {store:gmStore, accountPassword:'synthetic-gm-store-key', accepts:async password => password === PASSWORD};
+  try {
+    await withServer(async ({request, store}) => {
+      const headers = {Origin:publicOrigin};
+      const login = (studentId,password,gm = false) => request(gm ? '/api/auth/gm-login' : '/api/auth/login',{method:'POST',headers,body:{studentId,password,nickname:'test'}});
+      const normal = await login(GM_STUDENT_ID,'ordinary-fixture-password');
+      assert.equal(normal.status,200);
+      assert.equal(normal.data.user.gm,undefined);
+      assert.equal((await login(GM_STUDENT_ID,'ordinary-fixture-password',true)).status,401);
+      const gm = await login(GM_STUDENT_ID,PASSWORD,true);
+      assert.equal(gm.data.user.gm,true);
+      assert.equal(gm.data.user.nickname,GM_NICKNAME);
+      assert.equal((await request('/api/auth/me',{token:gm.data.token})).data.user.gm,true);
+      const mutate = token => request('/api/internal/progress',{method:'POST',headers,token,body:{action:'check-in',landmarkId:'wencui'}});
+      assert.equal((await mutate(normal.data.token)).status,403);
+      assert.deepEqual((await mutate(gm.data.token)).data.state.discoveredIds,['wencui']);
+      assert.equal(store.db.prepare('SELECT count(*) n FROM users').get().n,1);
+      assert.equal(store.db.prepare('SELECT count(*) n FROM checkins').get().n,0);
+      assert.equal(gmStore.db.prepare('SELECT count(*) n FROM checkins').get().n,1);
+      assert.deepEqual((await request('/api/progress/reset',{method:'POST',headers,token:gm.data.token})).data.state.discoveredIds,[]);
+      assert.equal((await request('/api/progress',{token:normal.data.token})).data.state,null);
+      await request('/api/auth/logout',{method:'POST',headers,token:gm.data.token});
+      assert.equal((await mutate(gm.data.token)).status,401);
+      assert.equal((await request('/api/auth/me',{token:normal.data.token})).status,200);
+    },{production:true,publicOrigin,productionGm});
+    await withServer(async ({request,store}) => {
+      const result = await request('/api/auth/gm-login',{method:'POST',headers:{Origin:publicOrigin},body:{studentId:GM_STUDENT_ID,password:PASSWORD,nickname:'test'}});
+      assert.equal(result.status,404);
+      assert.equal(store.db.prepare('SELECT count(*) n FROM users').get().n,0);
+    },{production:true,publicOrigin});
+  } finally { gmStore.close(); rmSync(dir,{recursive:true,force:true}); }
+});
+
 test('一个学号的排队登录不能阻塞已登录访客的存档读取', async () => {
   await withServer(async ({ request, store }) => {
     const login = body => request('/api/auth/login', { method: 'POST', body });

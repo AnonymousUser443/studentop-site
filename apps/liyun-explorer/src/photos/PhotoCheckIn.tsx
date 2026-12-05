@@ -6,6 +6,8 @@ import type { PreparedPhoto } from './compress';
 import { LiveCamera, idleCamera, captureLivePhoto, freshCapture } from './camera';
 import './photos.css';
 import { isAuthError } from '../account';
+import { CameraGlyph } from '../hud/panels/LandmarkPhotoPages';
+import { Icon } from '../hud/Icon';
 
 export type PhotoCheckInProps = {
   token:string | null; landmarkId:string; eligibility:CheckInEligibility | null;
@@ -32,6 +34,7 @@ export default function PhotoCheckIn(p:PhotoCheckInProps & { active: boolean }) 
   const video = useRef<HTMLVideoElement>(null);
   const operation = useRef<AbortController | null>(null);
   const requestId = useRef('');
+  const autoOpened = useRef(false);
   const reconcile = useRef(p.onReconcile);reconcile.current=p.onReconcile;
   useEffect(()=>()=>operation.current?.abort(),[]);
   useLayoutEffect(() => {
@@ -64,6 +67,13 @@ export default function PhotoCheckIn(p:PhotoCheckInProps & { active: boolean }) 
       .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
   },[p.token,p.landmarkId,retryLoad]);
+  useEffect(() => {
+    if (!p.active) { autoOpened.current = false; return; }
+    if (autoOpened.current || !p.token || loading || needsLogin || error || saved || photo || !p.eligibility?.allowed || !cameraSession.current) return;
+    autoOpened.current = true;
+    setError(null);
+    void cameraSession.current.start();
+  }, [p.active, p.token, p.eligibility?.allowed, loading, needsLogin, error, saved, photo]);
   useEffect(()=>{
     const controller=new AbortController();let url:string | null=null;
     setPreview(null);
@@ -102,7 +112,6 @@ export default function PhotoCheckIn(p:PhotoCheckInProps & { active: boolean }) 
   const photoFresh=photo&&freshCapture(photo.capturedAt,now);
   if(!p.token)return <section className="photo-checkin photo-login" aria-label="拍照打卡"><h3>留一张校园记忆</h3><p>登录并到达点位后，现场开启相机拍摄，上传到你的打卡记录。</p><button className="outline-button" onClick={p.onLogin}>登录后拍照打卡</button></section>;
   return <section className="photo-checkin" aria-label="拍照打卡" aria-busy={busy || loading}>
-    <header><h3>{saved?'我的打卡照片':'留一张校园记忆'}</h3><span>{saved?'已保存到账号':'现场取景 · 拍照 · 上传'}</span></header>
     <div className={`photo-preview ${preview?'has-photo':''}`}>
       {cameraOpen?<video ref={video} className="photo-live-video" data-testid="photo-live-video" autoPlay playsInline muted onLoadedData={()=>setVideoReady(true)} aria-label="现场相机取景"/>:preview?<img src={preview} alt={saved?'我的打卡照片':'待上传照片预览'} onError={()=>{
         if(saved&&!jpeg){setJpeg(true);return;}
@@ -114,14 +123,14 @@ export default function PhotoCheckIn(p:PhotoCheckInProps & { active: boolean }) 
     {needsLogin&&<button className="outline-button" onClick={p.onLogin}>登录已过期，重新登录</button>}
     {saved ? <p className="photo-saved" role="status">已上传 · {new Date(saved.createdAt).toLocaleString('zh-CN')}<small>{saved.mimeType.split('/')[1].toUpperCase()} · {saved.width} × {saved.height} · {sizeLabel(saved.bytes)}</small></p> : <>
       <div className="photo-choices">{cameraOpen?<>
-        <button className="outline-button" data-testid="photo-shutter-button" disabled={busy||!videoReady||!p.eligibility?.allowed} onClick={()=>void takePhoto()}>拍下照片</button>
-        <button className="outline-button" disabled={busy} data-sfx="cancel" onClick={()=>cameraSession.current?.stop()}>取消拍摄</button>
-      </>:<button className="outline-button" disabled={busy||loading||needsLogin} data-sfx="open" onClick={()=>{if(p.active){setError(null);void cameraSession.current?.start();}}}>{photo?'重新拍摄':'开启相机拍照'}</button>}</div>
+        <button className="photo-action photo-shutter" data-testid="photo-shutter-button" aria-label="拍下照片" disabled={busy||!videoReady||!p.eligibility?.allowed} onClick={()=>void takePhoto()}><CameraGlyph /></button>
+        <button className="photo-action" aria-label="取消拍摄" disabled={busy} data-sfx="cancel" onClick={()=>cameraSession.current?.stop()}><Icon name="close" /></button>
+      </>:<button className="photo-action photo-shutter" aria-label={photo?'重新拍摄':'开启相机拍照'} disabled={busy||loading||needsLogin||!p.eligibility?.allowed} data-sfx="open" onClick={()=>{if(p.active){setError(null);void cameraSession.current?.start();}}}><CameraGlyph /></button>}
+        {photo && !cameraOpen && <button className="photo-action photo-submit" data-testid="photo-upload-button" aria-label="上传照片并打卡" disabled={!photoFresh||busy||loading||needsLogin||!p.eligibility?.allowed} onClick={()=>void submit()}><Icon name="star" /></button>}
+        {!p.eligibility?.allowed&&<button className="photo-action photo-locate" aria-label="定位并显示朝向" data-sfx="map" disabled={busy} onClick={p.onLocate}><Icon name="compass" /></button>}
+      </div>
       {photo&&<p className="photo-compression" data-testid="photo-compression">{photo.mimeType.split('/')[1].toUpperCase()} · {photo.width} × {photo.height}<br/>{sizeLabel(photo.originalBytes)} → {sizeLabel(photo.blob.size)}</p>}
-      <p className="photo-stage" role="status">{photo&&!photoFresh?'照片已超过3分钟，请重新拍摄':stage||'到达点位后按快门现场拍摄，照片先在本机压缩，确认后上传'}</p>
-      {!p.eligibility?.allowed&&<button className="outline-button photo-locate" data-sfx="map" disabled={busy} onClick={p.onLocate}>定位并显示朝向</button>}
-      <button className="parchment-button photo-submit" data-testid="photo-upload-button" disabled={!photo||!photoFresh||cameraOpen||busy||loading||needsLogin||!p.eligibility?.allowed} onClick={()=>void submit()}>{busy?stage.includes('上传')?'上传中…':'压缩中…':error&&photo?'重试上传并打卡':'上传照片并打卡'}</button>
-      <p className="photo-note">上传压缩照片及本次位置以核验到达范围；保存照片、点位和打卡时间，不保存原图或实时定位轨迹。</p>
+      <p className="photo-stage" role="status">{photo&&!photoFresh?'照片已超过3分钟，请重新拍摄':stage||(photo?'上传压缩照片和本次位置':'现场拍摄，确认后上传')}</p>
     </>}
     {error&&!busy&&<button className="photo-refresh" onClick={()=>{setJpeg(false);setRetryLoad(n=>n+1);}}>重新读取账号照片记录</button>}
   </section>;

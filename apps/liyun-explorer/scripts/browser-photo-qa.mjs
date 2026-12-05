@@ -120,74 +120,65 @@ async function login(page,id) {
 }
 const photoEntry=page=>page.getByTestId('landmark-photo-entry');
 const photoSheet=page=>page.getByTestId('landmark-photo-sheet');
-const locateFromPhoto=page=>photoSheet(page).getByRole('button',{name:'定位并显示朝向',exact:true}).click();
 // The landmark's eligibility status lives on the details page, which is inert while the drawer is open.
 const waitForCheckIn=(page,reason)=>page.locator('[data-testid="check-in-status"][data-reason="'+reason+'"]').waitFor({state:'attached'});
 async function selectWencui(page) {
   await page.locator('[data-testid="game-stage"][data-entered="true"]').waitFor();
   const cinematic=page.getByTestId('cinematic-screen');
   if(await cinematic.count()) {await page.getByRole('button',{name:'继续探索',exact:false}).click();await cinematic.waitFor({state:'detached'});}
-  await page.getByTestId('dock-collection').click();await page.locator('.collection-item').filter({hasText:'文萃楼'}).click();
+  if(!await page.locator('.collection-modal').isVisible()) await page.getByTestId('dock-collection').click();await page.locator('.collection-item').filter({hasText:'文萃楼'}).click();
   await page.getByTestId('landmark-detail-page').waitFor();
 }
 async function openPhotoDrawer(page) {
+  if (await photoEntry(page).getAttribute('data-ready') === 'false') {
+    await page.getByTestId('landmark-locate').click();
+    await waitForCheckIn(page,'ready');
+  }
   await photoEntry(page).click();
   await photoSheet(page).getByRole('region',{name:'拍照打卡',exact:true}).waitFor();
 }
 async function checkLayeredPhotoMotion(page, rotated) {
-  await page.waitForFunction(() => {
-    const modal = document.querySelector('.landmark-modal');
-    return !modal.hasAttribute('data-paper-moving') && new DOMMatrixReadOnly(getComputedStyle(modal).transform).m42 === 0;
-  });
+  if (await photoEntry(page).getAttribute('data-ready') === 'false') await page.getByTestId('landmark-locate').click();
+  await waitForCheckIn(page,'ready');
+  await page.waitForFunction(() => !document.querySelector('.landmark-modal').hasAttribute('data-paper-moving'));
   const frames = await page.evaluate(async rotated => {
     const modal = document.querySelector('.landmark-modal');
     const detail = modal.querySelector('.landmark-copy');
     const sheet = modal.querySelector('.landmark-photo-sheet');
+    const postcard = modal.querySelector('.landmark-postcard');
     const entry = detail.querySelector('.landmark-photo-entry');
-    const title = modal.querySelector('.letter-title-block');
-    const close = modal.querySelector('.modal-close');
-    const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
-    const y = rect => rotated ? -rect.right : rect.top;
-    const bottom = rect => rotated ? -rect.left : rect.bottom;
-    const box = element => {
-      const rect = element.getBoundingClientRect();
-      return [rect.left, rect.top, rect.width, rect.height];
+    const x = element => {
+      const bounds = element.getBoundingClientRect();
+      return rotated ? bounds.top : bounds.left;
     };
-    const hold = async button => {
+    const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    async function motion(button) {
       button.click();
       await nextFrame();
-      const animations = sheet.getAnimations();
+      const animations = postcard.getAnimations();
       animations.forEach(animation => animation.pause());
-      return animations;
-    };
-    const at = (animations, ms) => {
-      animations.forEach(animation => animation.currentTime = ms);
-      const postcard = sheet.getBoundingClientRect();
-      return {
-        top: y(postcard), bottom: bottom(postcard), paperEdge: bottom(modal.getBoundingClientRect()),
-        stable: [modal, detail, title, close].flatMap(box),
+      const at = time => {
+        animations.forEach(animation => animation.currentTime = time);
+        return { card: x(postcard), dialog: x(modal) };
       };
-    };
-    const opening = await hold(entry);
-    const start = at(opening, 0), mid = at(opening, 130), end = at(opening, 590);
-    opening.forEach(animation => animation.finish());
+      const points = [at(0),at(130),at(600)];
+      animations.forEach(animation => animation.finish());
+      return points;
+    }
+    const [start, mid, end] = await motion(entry);
     const back = sheet.querySelector('.landmark-photo-back');
     const focusedBack = document.activeElement === back;
-    await nextFrame();
-    const closing = await hold(back);
-    const retreat = at(closing, 130), tucked = at(closing, 590);
-    closing.forEach(animation => animation.finish());
-    return { start, mid, end, retreat, tucked, focusedBack, focusedEntry: document.activeElement === entry };
-  }, rotated);
+    const [, retreat, tucked] = await motion(back);
+    return {start,mid,end,retreat,tucked,focusedBack,focusedEntry:document.activeElement === entry};
+  },rotated);
   const { start, mid, end, retreat, tucked, focusedBack, focusedEntry } = frames;
   const mode = rotated ? 'Rotated portrait' : 'Landscape';
-  assert.ok(Math.abs(start.top - start.paperEdge) < 85 && mid.top < start.top && mid.top > end.top
-    && end.bottom > end.paperEdge + 7, JSON.stringify({ start, mid, end }));
-  check(mode + ': postcard lifts from the lower edge and finishes beyond the letter', true);
-  check(mode + ': only the postcard translates while the parent letter stays in place',
-    [mid, end, retreat, tucked].every(frame => frame.stable.every((n, i) => Math.abs(n - start.stable[i]) < 1))
-    && retreat.top > end.top && tucked.top > retreat.top);
-  check(mode + ': focus follows the postcard and returns to the entry', focusedBack && focusedEntry);
+  check(mode + ': the same postcard slides from left to right and returns ' + JSON.stringify(frames),
+    mid.card > start.card && mid.card < end.card && end.card-start.card>85 && retreat.card<end.card
+    && Math.abs(tucked.card-start.card)<9);
+  check(mode + ': moving the postcard leaves the dialog stationary',
+    [mid,end,retreat,tucked].every(frame=>Math.abs(frame.dialog-start.dialog)<1));
+  check(mode + ': focus follows the postcard and returns to the entry', focusedBack&&focusedEntry);
 }
 async function checkReturnedToDetails(page,action) {
   await page.getByTestId('photo-live-video').waitFor({state:'detached'});
@@ -203,7 +194,11 @@ async function checkReturnedToDetails(page,action) {
     tracksEnded&&await photoEntry(page).getAttribute('aria-expanded')==='false'&&await photoSheet(page).getAttribute('aria-hidden')==='true');
 }
 async function openCamera(page) {
-  await page.getByRole('button',{name:/^(开启相机拍照|重新拍摄)$/}).click();
+  const live = page.getByTestId('photo-live-video');
+  if (!await live.waitFor({timeout:1200}).then(() => true, () => false)) {
+    const control = page.getByRole('button',{name:/^(开启相机拍照|重新拍摄)$/});
+    if (await control.count()) await control.click();
+  }
   await page.waitForFunction(()=>{const video=document.querySelector('[data-testid="photo-live-video"]');return video?.readyState>=2;});
 }
 async function takePhoto(page) {
@@ -224,6 +219,7 @@ try {
   check('Cloud animation pauses while the landmark dialog is open',await scenery.evaluate(el=>getComputedStyle(el).animationPlayState)==='paused');
   await animated.page.locator('.landmark-modal .modal-close').click();
   await animated.page.locator('.landmark-modal').waitFor({state:'detached'});
+  await animated.page.locator('.collection-modal .modal-close').click();
   await animated.page.waitForFunction(()=>document.querySelector('.game-stage')?.dataset.worldPaused==='false');
   await animated.page.mouse.move(195,720);
   await animated.page.waitForFunction(()=>{
@@ -255,31 +251,35 @@ try {
     await photoSheet(guest.page).getAttribute('aria-hidden')==='true'&&
     await photoSheet(guest.page).locator('.photo-checkin').count()===0);
   check('AVIF worker/wasm not loaded before opening the photo drawer',!network.some(n=>/\.wasm$|avif\.worker/.test(n.path)));
+  await photoEntry(guest.page).click();
+  await guest.page.getByText('还没有到这儿哦～',{exact:true}).waitFor();
+  check('Out of range keeps the compact camera trigger visibly inactive and closed',
+    await photoEntry(guest.page).getAttribute('data-ready')==='false' && await photoSheet(guest.page).getAttribute('aria-hidden')==='true');
   await openPhotoDrawer(guest.page);
-  check('Reduced motion lands the sheet without animating its geometry',await photoSheet(guest.page).evaluate(sheet=>{
+  check('Reduced motion lands the sheet without animating its geometry',await guest.page.getByTestId('landmark-postcard').evaluate(sheet=>{
     const modal=sheet.closest('.landmark-modal');
-    return modal.dataset.reducedMotion==='true'&&getComputedStyle(sheet).transform==='none'&&
+    return modal.dataset.reducedMotion==='true'&&
       !modal.getAnimations({subtree:true}).some(animation=>['transform','translate','scale','width'].includes(animation.transitionProperty));
   }));
   check('Guest sees honest login requirement and cannot fake an uploaded check-in',await guest.page.getByRole('button',{name:'登录后拍照打卡'}).isVisible());
   await guest.context.close();
   const unavailable=await open('unavailable');
   await login(unavailable.page,'photo-browser-unavailable');await selectWencui(unavailable.page);await openPhotoDrawer(unavailable.page);
-  await locateFromPhoto(unavailable.page);
   await waitForCheckIn(unavailable.page,'ready');
   await openCamera(unavailable.page);await unavailable.page.getByTestId('photo-shutter-button').click();
   await unavailable.page.getByRole('alert').filter({hasText:'AVIF 压缩未完成'}).waitFor();
-  check('Failed AVIF encoding blocks upload instead of sending PNG/WebP/JPEG',await unavailable.page.getByTestId('photo-upload-button').isDisabled()&&store.db.prepare('SELECT count(*) AS n FROM photo_checkins').get().n===0);
+  check('Failed AVIF encoding blocks upload instead of sending PNG/WebP/JPEG',await unavailable.page.getByTestId('photo-upload-button').count()===0&&store.db.prepare('SELECT count(*) AS n FROM photo_checkins').get().n===0);
   await unavailable.context.close();
   for(const mode of ['avif','wasm']) {
     const viewport=mode==='avif'?{width:1440,height:900}:{width:390,height:844};
     const h=await open(mode,viewport);const {page}=h;
     await checkPageOrientation(page,viewport);
-    await login(page,'photo-browser-'+mode);await selectWencui(page);await openPhotoDrawer(page);
+    await login(page,'photo-browser-'+mode);await selectWencui(page);
+    if(mode==='avif') await page.evaluate(()=>{window.__cameraTest.deny=true;});
     check(`${mode}: there are no file inputs or album entry points`,await page.locator('input[type="file"]').count()===0&&await page.getByRole('button',{name:'从相册选择'}).count()===0);
     check(`${mode}: camera is never requested before the user clicks`,await page.evaluate(()=>window.__cameraTest.requests.length===0));
+    await openPhotoDrawer(page);
     if(mode==='avif') {
-      await page.evaluate(()=>{window.__cameraTest.deny=true;});await page.getByRole('button',{name:'开启相机拍照',exact:true}).click();
       await page.getByRole('alert').filter({hasText:'相机权限未开启'}).waitFor();
       check('Denied camera has retry feedback and no album fallback',await page.locator('input[type="file"]').count()===0);
       for(const action of ['cancel','escape']) {
@@ -299,9 +299,8 @@ try {
       }
     }
     await openCamera(page);
-    check(`${mode}: shutter requires arrival even while live preview works`,await page.getByTestId('photo-shutter-button').isDisabled());
+    check(`${mode}: the shutter becomes active after verifying arrival`,await page.getByTestId('photo-shutter-button').isEnabled());
     check(`${mode}: rear-camera preference never requests audio`,await page.evaluate(()=>window.__cameraTest.requests.every(r=>r.audio===false&&r.video.facingMode.ideal==='environment')));
-    await locateFromPhoto(page);
     await waitForCheckIn(page,'ready');
     if(mode==='avif')await page.screenshot({path:path.join(out,'desktop-live-preview.png')});
     const frame=await takePhoto(page);
@@ -327,7 +326,6 @@ try {
       await page.waitForFunction(()=>window.__cameraTest.streams.every(s=>s.getTracks().every(t=>t.readyState==='ended')));
       await page.evaluate(()=>{window.__cameraTest.hidden=false;document.dispatchEvent(new Event('visibilitychange'));});
       check('Background stops the camera and does not silently reopen it',await page.getByTestId('photo-live-video').count()===0);
-      await locateFromPhoto(page);await waitForCheckIn(page,'ready');
       const draft=photoSheet(page).getByAltText('待上传照片预览');
       await page.setViewportSize({width:390,height:844});await checkPageOrientation(page,{width:390,height:844});
       await draft.waitFor();

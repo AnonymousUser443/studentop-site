@@ -110,7 +110,7 @@ export default function App() {
       checkIn={selected ? checkInEligibility(selected.id, map.location.state) : null} state={state} landmarks={LANDMARKS} entered={entry.entered}
       toast={announcement?.text ?? null} announcement={announcement} activityReturn={Boolean(ui.activityReturn)} isFullscreen={environment.isFullscreen} audioBlocked={audio.blocked}
       photo={photo} account={session.account} loginBusy={session.loginBusy || session.restoring} loginError={session.loginError} onPanel={ui.showPanel} onSelect={ui.select} onClose={ui.close}
-      onGmCheckIn={import.meta.env.DEV && session.account?.gm ? actions.gmCheckIn : undefined}
+      onGmCheckIn={session.account?.gm ? actions.gmCheckIn : undefined}
       onExplore={() => ui.selectedId && journey.discover(ui.selectedId)} onLocate={map.locate} onSettings={actions.updateSettings} onReset={() => { void actions.reset().catch(() => undefined); }}
       onFullscreen={environment.fullscreen} onCenter={map.center} onEnter={actions.enter} onLogin={session.login} onGuest={actions.guest} onLogout={actions.logout}
       onEntryDismissed={() => setEntryDismissed(true)}
@@ -130,8 +130,8 @@ export default function App() {
       account={session.account} progress={progress} collected={state.discoveredIds.length} total={LANDMARKS.length} returnFocus={ui.menuReturnFocus} onClose={() => ui.setRoute('map')} onNavigate={ui.navigateMenu} onLoginPrompt={actions.loginPrompt} />}
     {retained.settings && <SettingsScreen open={pageOpen && ui.route === 'settings'} initialCategory={ui.initialCategory}
       onClose={() => ui.setRoute('menu')} account={session.account} onLoginPrompt={actions.loginPrompt} onLogout={actions.logout} onResetProgress={actions.reset}
-      onGmProgress={import.meta.env.DEV && session.account?.gm ? actions.gmBulk : undefined}
-      onGmPreviewFinale={import.meta.env.DEV && session.account?.gm ? actions.gmPreviewFinale : undefined}
+      onGmProgress={session.account?.gm ? actions.gmBulk : undefined}
+      onGmPreviewFinale={session.account?.gm ? actions.gmPreviewFinale : undefined}
       onClearLocalSave={actions.clearLocalSave} onExportSave={actions.exportSave} isFullscreen={environment.isFullscreen} onFullscreen={environment.fullscreen} onOpenCalibration={import.meta.env.DEV ? () => ui.setRoute('calibration') : undefined} />}
     {ui.route === 'calibration' && (CalibrationScreen ? <Suspense fallback={<PageLoading />}><CalibrationScreen onClose={() => ui.setRoute('map')} /></Suspense> :
       <section data-testid="calibration-local-only" style={{ position: 'absolute', inset: 0, zIndex: 90, display: 'grid', placeContent: 'center', gap: 16, padding: 24, background: 'var(--paper-200)', color: 'var(--ink-900)' }}>

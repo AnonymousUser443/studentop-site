@@ -11,6 +11,7 @@ export type ServerProgress = { state: ExplorationState | null; checkins: Checkin
 export type LoginResult = { token: string; user: AccountUser };
 
 export const SESSION_KEY = 'liyun.session.v1';
+const GM_SESSION_KEY = 'liyun.session.gm.v1';
 
 const API_BASE = '/api';
 
@@ -25,8 +26,18 @@ export function readToken(): string | null {
   catch { return null; }
 }
 
-export function writeToken(token: string | null): void {
-  try { token ? localStorage.setItem(SESSION_KEY, token) : localStorage.removeItem(SESSION_KEY); }
+export function readGmSession(): boolean {
+  try { return Boolean(readToken() && localStorage.getItem(GM_SESSION_KEY) === 'true'); }
+  catch { return false; }
+}
+
+export function writeToken(token: string | null, gm = false): void {
+  try {
+    if (gm && token) localStorage.setItem(GM_SESSION_KEY, 'true');
+    else localStorage.removeItem(GM_SESSION_KEY);
+    if (token) localStorage.setItem(SESSION_KEY, token);
+    else localStorage.removeItem(SESSION_KEY);
+  }
   catch { /* 隐私模式下会话仅存活于内存 */ }
 }
 
@@ -59,10 +70,10 @@ async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   return data as T;
 }
 
-export function login(nickname: string, studentId: string, password: string): Promise<LoginResult> {
+export function login(nickname: string, studentId: string, password: string, gm = false): Promise<LoginResult> {
   if (typeof password !== 'string' || password.length < 8 || password.length > 128 || /[\u0000-\u001f\u007f]/.test(password)) return Promise.reject(new ApiError(400, '访问口令须为 8–128 个字符，且不能含控制字符'));
   if (typeof location !== 'undefined' && location.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return Promise.reject(new ApiError(400, '账号登录仅支持 HTTPS（本机开发除外）'));
-  return api<LoginResult>('/auth/login', { method: 'POST', body: { nickname, studentId, password } });
+  return api<LoginResult>(gm ? '/auth/gm-login' : '/auth/login', { method: 'POST', body: { nickname, studentId, password } });
 }
 
 export function logout(token: string): Promise<{ ok: boolean }> {

@@ -140,7 +140,7 @@ pwsh -File scripts/fonts-build.ps1 -SerifSource "C:/Windows/Fonts/NotoSerifSC-VF
 从仓库根执行 `node apps/liyun-explorer/scripts/asset-manifest.mjs --check`，只比较当前素材与已提交清单，不改文件。脚本通过 import.meta.url 定位应用根，不受执行 cwd 影响；主动更新素材后去掉 --check 才重建 [清单](asset-manifest.json)。文件缺失、符号链接或哈希差异都会失败，不把异常当作通过。
 ## 打卡演出素材
 
-`public/assets/checkin-paper/` 收录用户提供的十张 4:3 宣纸插画，转为 960 × 720 WebP。按地标名称匹配，作为现场照片揭开前的纸面和 GM 模拟打卡的示意画面。
+`public/assets/checkin-paper/` 收录用户提供的十张宣纸插画以及文化广场、文体中心两张示意插画，均为 960 × 720 WebP。文化广场参考校训石插画的笔触，呈现秋日铺石广场与展板。文体中心参考文萃圆楼插画的配色，呈现白柱挑檐和银顶。两张示意图均通过内置 ImageGen 绘制，按地标名用于详情明信片、图鉴和打卡演出。
 
 打卡盖章使用附件「音效.zip」中的「地图解锁.wav」，终章逐字落下使用第 4 段单击音效。`shared/fixed-sounds.mjs` 为每个事件选定录音。十二段源录音裁切后统一至 -19 dBFS 有效 RMS，转为 48 kHz 单声道 Opus，由 Git 忽略的 `src/audio/local-sfx/` 提供。
 

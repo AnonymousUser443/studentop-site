@@ -12,6 +12,7 @@ export function usePageNavigation({ stage, entered, cinematicOpen, stopFollowing
   const [activityReturn, setActivityReturn] = useState<ActivityReturn>(null);
   const [initialCategory, setInitialCategory] = useState<'control' | 'other'>('control');
   const menuReturnFocus = useRef<HTMLElement | null>(null);
+  const fromCollection = useRef(false);
   const activityOpen = entered && activePanel === 'activities';
   const setRoute = useCallback((next: AppRoute) => {
     // Capture before the map/HUD becomes inert or a lazy page starts loading.
@@ -24,6 +25,8 @@ export function usePageNavigation({ stage, entered, cinematicOpen, stopFollowing
   }, []);
   const select = useCallback((id: string) => {
     if (!LANDMARKS.some(place => place.id === id)) return;
+    fromCollection.current = useUi.getState().activePanel === 'collection';
+    if (fromCollection.current) useUi.getState().rememberCollection(id);
     useUi.getState().select(id); useUi.getState().setPanel(null);
   }, []);
   const openActivities = useCallback(() => {
@@ -36,14 +39,19 @@ export function usePageNavigation({ stage, entered, cinematicOpen, stopFollowing
     useUi.getState().setRoute('map'); useUi.getState().select(null); useUi.getState().setPanel(id);
   }, [openActivities, setRoute]);
   const close = useCallback(() => {
+    const wasLookingAtSite = Boolean(useUi.getState().selectedId);
     useUi.getState().select(null);
     const current = useUi.getState().activePanel;
+    if (wasLookingAtSite && fromCollection.current) {
+      fromCollection.current = false; useUi.getState().setPanel('collection'); return;
+    }
     if (activityReturn?.kind === 'collection') {
       if (current === 'collection') { setActivityReturn(null); useUi.getState().setPanel('activities'); }
       else useUi.getState().setPanel('collection');
     } else useUi.getState().setPanel(null);
   }, [activityReturn]);
   const closeAll = useCallback((keepRoute = false) => {
+    fromCollection.current = false;
     setActivityReturn(null);
     if (keepRoute) { useUi.getState().select(null); useUi.getState().setPanel(null); }
     else setRoute('map');

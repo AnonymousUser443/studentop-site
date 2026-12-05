@@ -8,7 +8,7 @@ const output=process.argv[2];
 if(!output||!path.isAbsolute(output))throw new Error('Usage: node scripts/package-photo-api.mjs <new-absolute-output-directory>');
 const destination=path.resolve(output);
 if(destination===path.parse(destination).root || destination===root || destination.startsWith(path.resolve(root,'public')+path.sep)||destination.startsWith(path.resolve(root,'dist')+path.sep))throw new Error('Private API must not be packaged in a public web root');
-const files=['package.json','package-lock.json','server/server.mjs','server/store.mjs','server/progress.mjs','server/photos.mjs','server/published-content.mjs','shared/game-settings.mjs','shared/published.mjs','src/content/checkin-overrides.json','src/location/data/map.json','src/location/data/selected_model.json','src/location/vendor/coordinates.mjs','src/location/vendor/model-transform.mjs'];
+const files=['package.json','package-lock.json','server/server.mjs','server/store.mjs','server/progress.mjs','server/photos.mjs','server/published-content.mjs','server/production-gm.mjs','shared/game-settings.mjs','shared/published.mjs','src/content/checkin-overrides.json','src/location/data/map.json','src/location/data/selected_model.json','src/location/vendor/coordinates.mjs','src/location/vendor/model-transform.mjs'];
 await mkdir(destination,{recursive:false,mode:0o700});
 const manifest=[];
 for(const name of files){
