@@ -333,7 +333,9 @@ try {
       await page.setViewportSize({width:1440,height:900});await checkPageOrientation(page,{width:1440,height:900});
       await draft.waitFor();
       check('Returning to a landscape viewport preserves the photo draft',await draft.getAttribute('src')===preview);
-      await page.evaluate(()=>window.__photoGPS.set({latitude:40}));await waitForCheckIn(page,'outside-map');
+      await page.evaluate(()=>window.__photoGPS.set({latitude:40}));
+      await photoSheet(page).getByRole('button',{name:'定位并显示朝向',exact:true}).click();
+      await waitForCheckIn(page,'outside-map');
       await page.waitForFunction(()=>document.querySelector('[data-testid="photo-upload-button"]').disabled);
       check('Outside campus cannot upload a prepared image',await submit.isDisabled());
       await page.evaluate(gps=>window.__photoGPS.set(gps),PHOTO_ANCHORS.wencui);

@@ -36,6 +36,7 @@ export default function CollectionPanel(p: Props) {
   }, []);
   useLayoutEffect(() => {
     if (!open || !rail.current) return;
+    if (p.reduced) setAnimating(active => active.length ? [] : active);
     if (centered.current && !pendingIds.length) return;
     centered.current = true;
     const list = rail.current;
@@ -72,7 +73,9 @@ export default function CollectionPanel(p: Props) {
               data-unlocking={known && animating.includes(item.id) || undefined}
               aria-label={`${item.name}，${known ? '已收入图鉴' : '未解锁'}`}
               onClick={() => p.onSelect(item.id)}>
-              <span className="collection-mark" aria-hidden="true">
+              <span className="collection-mark" aria-hidden="true" onAnimationEnd={event => {
+                if (event.target === event.currentTarget) setAnimating(active => active.filter(id => id !== item.id));
+              }}>
                 {known && <span className="collection-revealed">
                   {art && <img src={art.url} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
                   <Icon name={item.icon} />
