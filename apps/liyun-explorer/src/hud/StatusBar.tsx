@@ -37,7 +37,7 @@ export default function StatusBar({
       <HudButton
         type="button"
         className="hud-pill"
-        data-sfx="open"
+        data-sfx="menu-open"
         onClick={onOpenProfile}
         aria-label={accountName ? `${accountName}，已登录，打开旅途菜单` : '游客模式，打开旅途菜单'}
       >

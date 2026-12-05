@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type JSX, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { AccountUser, GameSettings } from '../types';
+import type { GmBulkAction } from '../account';
 import { DEFAULT_SETTINGS, useSettings } from '../app/stores/useSettings';
 import { Icon } from '../hud/Icon';
 import { useModalFocus } from '../menu/modalFocus';
@@ -15,7 +16,6 @@ import SettingsRail, { SETTINGS_CATEGORIES, type SettingsCategoryId } from './ui
 import ConfirmActionDialog from './ConfirmActionDialog';
 import AboutPanel from './AboutPanel';
 import QualitySettings from './QualitySettings';
-import SoundChoices from './SoundChoices';
 import { emitUiSound } from '../audio/useUiSound';
 import './settings.css';
 
@@ -29,6 +29,8 @@ export interface SettingsScreenProps {
   onLoginPrompt: () => void;
   onLogout: Action;
   onResetProgress: Action;
+  onGmProgress?: (action: GmBulkAction) => Promise<void>;
+  onGmPreviewFinale?: () => void;
   onClearLocalSave: Action;
   onExportSave: Action;
   isFullscreen: boolean;
@@ -46,13 +48,13 @@ const KEYMAP = [
   { action: '移动焦点', key: 'Tab', description: 'Shift + Tab 反向移动' },
 ] as const;
 
-export default function SettingsScreen({ open = true, initialCategory = 'control', onClose, account, onLoginPrompt, onLogout, onResetProgress, onClearLocalSave, onExportSave, isFullscreen, onFullscreen, onOpenCalibration }: SettingsScreenProps): JSX.Element {
+export default function SettingsScreen({ open = true, initialCategory = 'control', onClose, account, onLoginPrompt, onLogout, onResetProgress, onGmProgress, onGmPreviewFinale, onClearLocalSave, onExportSave, isFullscreen, onFullscreen, onOpenCalibration }: SettingsScreenProps): JSX.Element {
   const settings = useSettings(s => s.settings);
   const update = useSettings(s => s.update);
   const { reducedMotion } = useMotionPreferences();
   const [active, setActive] = useState<SettingsCategoryId>(initialCategory);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
-  const [busy, setBusy] = useState<'confirm' | 'export' | 'logout' | null>(null);
+  const [busy, setBusy] = useState<'confirm' | 'export' | 'logout' | 'gm' | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -105,6 +107,17 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
     finally { setBusy(null); }
   };
 
+  const updateGmProgress = async (action: GmBulkAction) => {
+    if (!onGmProgress || busy) return;
+    setBusy('gm'); setStatus(null);
+    try {
+      await onGmProgress(action);
+      setStatus(action === 'unlock-map' ? '已解锁全地图，打卡记录保持原样。' : '已收录全部地标并解锁全地图。');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : '测试进度更新失败，请重试。');
+    } finally { setBusy(null); }
+  };
+
   const renderCategory = (): ReactNode => {
     switch (active) {
       case 'control': return <>
@@ -123,20 +136,26 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
       </>;
       case 'image': return <QualitySettings isFullscreen={isFullscreen} onFullscreen={onFullscreen} />;
       case 'sound': return <>
-        <p className="settings-intro">留一点校园的声音在旅途中。</p>
-        <div className="settings-rows">
-          <SettingRow label="校园配乐" control={<SettingSwitch checked={settings.music} onChange={value => update({ music: value })} ariaLabel="校园配乐" />} />
-          <SettingRow label="当前曲目" control={<SettingSelect value={String(settings.track)} options={[{ value: '0', label: '校园配乐 · 壹' }, { value: '1', label: '校园配乐 · 贰' }, { value: '2', label: '校园配乐 · 叁' }]} onChange={value => update({ track: Number(value) })} ariaLabel="当前曲目" />} />
-          <SettingRow label="声音音量" control={<SettingSlider value={settings.volume} min={0} max={1} step={.05} onChange={value => update({ volume: value })} ariaLabel="声音音量" formatValue={value => `${Math.round(value * 100)}%`} />} />
-          <SettingRow label="界面音效" control={<SettingSwitch checked={settings.uiSound} manualCue onChange={value => { update({uiSound: value}); if (value) emitUiSound('toggle'); }} ariaLabel="界面音效" />} />
-          <SoundChoices choices={settings.uiSoundChoices} audible={settings.uiSound && settings.volume > 0} onChange={uiSoundChoices => update({uiSoundChoices})} />
-        </div><p className="settings-note">浏览器可能需要你先点击页面，才允许播放声音。</p>
+        <section className="settings-group" aria-labelledby="settings-volume">
+          <h3 id="settings-volume">主音量</h3>
+          <div className="settings-rows">
+            <SettingRow label="声音音量" control={<SettingSlider value={settings.volume} min={0} max={1} step={.05} onChange={value => update({ volume: value })} ariaLabel="声音音量" formatValue={value => `${Math.round(value * 100)}%`} />} />
+          </div>
+        </section>
+        <section className="settings-group" aria-labelledby="settings-playback">
+          <h3 id="settings-playback">播放选项</h3>
+          <div className="settings-rows">
+            <SettingRow label="校园配乐" control={<SettingSwitch checked={settings.music} onChange={value => update({ music: value })} ariaLabel="校园配乐" />} />
+            <SettingRow label="当前曲目" control={<SettingSelect value={String(settings.track)} options={[{ value: '0', label: '校园配乐 · 壹' }, { value: '1', label: '校园配乐 · 贰' }, { value: '2', label: '校园配乐 · 叁' }]} onChange={value => update({ track: Number(value) })} ariaLabel="当前曲目" />} />
+            <SettingRow label="界面音效" control={<SettingSwitch checked={settings.uiSound} manualCue onChange={value => { update({uiSound: value}); if (value) emitUiSound('toggle'); }} ariaLabel="界面音效" />} />
+          </div>
+        </section>
       </>;
       case 'message': return <>
         <p className="settings-intro">按自己的节奏，接住每一次发现。</p>
         <div className="settings-rows">
           <SettingRow label="播报停留时长" control={<SettingSelect value={String(settings.messageDuration)} options={[{ value: '2.4', label: '简短 · 2.4 秒' }, { value: '3.6', label: '标准 · 3.6 秒' }, { value: '5', label: '从容 · 5 秒' }]} onChange={value => update({ messageDuration: Number(value) as GameSettings['messageDuration'] })} ariaLabel="播报停留时长" />} />
-          <SettingRow label="播放恭喜演出" control={<SettingSwitch checked={settings.showCinematic} onChange={value => update({ showCinematic: value })} ariaLabel="播放恭喜演出" />} />
+          <SettingRow label="单景打卡演出" control={<SettingSwitch checked={settings.showCinematic} onChange={value => update({ showCinematic: value })} ariaLabel="单景打卡演出" />} />
           <SettingRow label="红点提示" control={<SettingSwitch checked={settings.redDot} onChange={value => update({ redDot: value })} ariaLabel="红点提示" />} />
         </div>
       </>;
@@ -146,6 +165,12 @@ export default function SettingsScreen({ open = true, initialCategory = 'control
       </>;
       case 'data': return <>
         <p className="settings-intro">保存已经走过的路，也可以重新出发。</p>
+        {onGmProgress && <>
+          <h3 className="settings-subtitle">GM 测试进度</h3>
+          <div className="settings-data-card"><div><h3>解锁全地图</h3><p>揭开全部校园分区，保留当前地标收录进度。</p></div><button type="button" className="settings-btn settings-btn--secondary" data-testid="gm-unlock-map" onClick={() => { void updateGmProgress('unlock-map'); }} disabled={busy !== null}>一键解锁全地图</button></div>
+          <div className="settings-data-card"><div><h3>收录全部地标</h3><p>补齐打卡记录，将探索进度设为完成。</p></div><button type="button" className="settings-btn settings-btn--secondary" data-testid="gm-check-in-all" onClick={() => { void updateGmProgress('check-in-all'); }} disabled={busy !== null}>一键收录全部地标</button></div>
+          {onGmPreviewFinale && <div className="settings-data-card"><div><h3>终章演出</h3><p>按当前十景预演地图起卷，保留测试进度。</p></div><button type="button" className="settings-btn settings-btn--secondary" data-testid="gm-preview-finale" onClick={onGmPreviewFinale} disabled={busy !== null}>预演十景成卷</button></div>}
+        </>}
         <div className="settings-data-card"><div><h3>导出旅途存档</h3><p>下载当前有效的探索进度与设置，留作备份。</p></div><button type="button" className="settings-btn settings-btn--secondary" onClick={() => { void exportSave(); }} disabled={busy !== null}>{busy === 'export' ? '正在导出…' : '导出 JSON'}</button></div>
         <div className="settings-data-card"><div><h3>重置探索进度</h3><p>清空地标与区域进度，保留当前偏好设置。{account ? '将同步到账号。' : ''}</p></div><button type="button" className="settings-btn settings-btn--danger-outline" onClick={() => ask('progress')} disabled={busy !== null}>重置探索进度</button></div>
         <div className="settings-data-card"><div><h3>清空本机存档</h3><p>清除当前浏览器保存的旅途与设置，云端账号存档保留。</p></div><button type="button" className="settings-btn settings-btn--danger-outline" onClick={() => ask('local')} disabled={busy !== null}>清空本机存档</button></div>

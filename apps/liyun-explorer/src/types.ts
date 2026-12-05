@@ -39,7 +39,7 @@ export type GameSettings = {
 // Version 3 adds quality presets / auto-degrade / UI prefs on top of the v2 shape.
 // playerUV is the virtual exploration avatar; live GPS/heading must never be persisted or synced.
 export type ExplorationState = { version: 3; discoveredIds: string[]; unlockedRegionIds: string[]; playerUV: UV; settings: GameSettings };
-export type AccountUser = { id: string; nickname: string; studentId: string; uid: string };
+export type AccountUser = { id: string; nickname: string; studentId: string; uid: string; gm?: true };
 export type SceneEvent = { id: number; type: 'discover'; landmarkId: string; from: UV; to: UV; startedAt: number; duration: number };
 export type PanelId = 'profile' | 'collection' | 'activities' | null;
 export type MapSceneProps = { camera: MapCamera; viewport: Viewport; landmarks: Landmark[]; discoveredIds: string[]; selectedId: string | null; playerUV: UV; liveLocation?: CampusReading | null; locationFresh?: boolean; headingAngle?: number | null; event: SceneEvent | null; reducedMotion: boolean; onCameraChange: (camera: MapCamera) => void; onSelect: (id: string) => void; onVisualPosition?: (uv:UV,camera:MapCamera)=>void; disabled?: boolean; fixedTime?: number; paused?: boolean; paperArrivalKey?: string; paperArrivalPending?: boolean; onPaperArrivalBusy?: (busy: boolean) => void; reduceFlash?: boolean; paperDetail?: 'simple' | 'full' };
@@ -50,6 +50,7 @@ export type HudProps = {
   entered: boolean; toast: string | null; isFullscreen: boolean; audioBlocked: boolean; activityReturn: boolean;
   account: AccountUser | null; loginBusy: boolean; loginError: string | null;
   photo: Omit<PhotoCheckInProps,'landmarkId'|'eligibility'>;
+  onGmCheckIn?: (id: string) => Promise<void>;
   onPanel: (id: PanelId) => void; onSelect: (id: string) => void; onClose: () => void;
   onExplore: () => void; onLocate: () => void; onSettings: (settings: Partial<GameSettings>) => void;
   onReset: () => void; onFullscreen: () => void; onCenter: () => void; onEnter: () => void;

@@ -102,17 +102,17 @@ const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEn
       <p><ScrollText text="一纸山水，万般理韵" reduced={reduced} delay={.15} /></p>
       {account ? <>
         <motion.div className="account-chip" variants={entryFormPart} custom={reduced}><motion.span variants={scrollIcon} custom={reduced} aria-hidden="true"><Icon name="people"/></motion.span><div><strong>{account.nickname}</strong><small>UID {account.uid} · 学号 {account.studentId}</small></div></motion.div>
-        <motion.button className="enter-campus" onClick={onEnter} variants={entryFootPart} custom={reduced}><span>继续旅程</span><Icon name="star"/></motion.button>
+        <motion.button className="enter-campus" data-sfx="map-open" onClick={onEnter} variants={entryFootPart} custom={reduced}><span>继续旅程</span><Icon name="star"/></motion.button>
         <motion.button className="entry-alt" onClick={onLogout} disabled={loginBusy} variants={entryFootPart} custom={reduced}>退出登录 · 以游客身份进入</motion.button>
       </> : <>
         <motion.form className="entry-login" variants={entryFormPart} custom={reduced} autoComplete="off" onSubmit={e => { e.preventDefault(); if (!loginBusy) { const submitted = password; setPassword(''); onLogin(nickname.trim(), studentId.trim(), submitted); } }}>
           <label><span>昵称</span><input value={nickname} onChange={e => setNickname(e.target.value)} placeholder="游戏昵称，请勿用真实姓名" required maxLength={24} autoComplete="off" disabled={loginBusy}/></label>
           <label><span>学号 / ID</span><input value={studentId} onChange={e => setStudentId(e.target.value)} placeholder="可用测试游戏 ID，不作实名核验" required maxLength={32} autoComplete="off" spellCheck={false} disabled={loginBusy}/></label>
           <label><span>访问口令</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="8–128 个字符，请勿复用学校密码" required minLength={8} maxLength={128} autoComplete="off" spellCheck={false} aria-describedby="entry-account-help" disabled={loginBusy}/></label>
-          <div id="entry-account-help" className="entry-login-help">首次使用该 ID 会创建存档与访问口令；下次须用相同口令。旧版无口令存档请联系管理员核验迁移。口令提交后即清空，不写入本机存档。</div>
+          <div id="entry-account-help" className="entry-login-help">{import.meta.env.MODE === 'internal' ? '内测账号使用统一访问口令。首次使用该 ID 时会创建独立测试存档。' : '首次使用该 ID 会创建存档与访问口令；下次须用相同口令。旧版无口令存档请联系管理员核验迁移。口令提交后即清空，不写入本机存档。'}</div>
           <button className="enter-campus" type="submit" disabled={loginBusy}><span>{loginBusy ? '登录中…' : '登录并进入'}</span><Icon name="star"/></button>
         </motion.form>
-        <motion.button className="entry-alt" data-sfx="open" onClick={() => { setPassword(''); onGuest(); }} disabled={loginBusy} variants={entryFootPart} custom={reduced}>游客模式 · 进度仅保存在本机</motion.button>
+        <motion.button className="entry-alt" data-sfx="map-open" onClick={() => { setPassword(''); onGuest(); }} disabled={loginBusy} variants={entryFootPart} custom={reduced}>游客模式 · 进度仅保存在本机</motion.button>
         {loginError && <motion.p className="entry-error" role="alert" variants={entryFormPart} custom={reduced}>{loginError}</motion.p>}
       </>}
       <motion.small variants={entryFootPart} custom={reduced}>轻触启程 · 开启声音与沉浸体验</motion.small>
@@ -130,7 +130,7 @@ function Panels(p: HudProps & { reduced: boolean }) {
     onClose={p.onClose} onEscape={photoPage.open ? () => togglePhoto(false) : undefined} photoOpen={item ? photoPage.open : undefined}
     reduced={p.reduced} className={item ? 'landmark-modal' : 'collection-modal'}>
     {item ? <LandmarkPhotoPages open={photoPage.open} prepared={photoPage.prepared} discovered={p.discovered} onToggle={togglePhoto}
-      detail={<LandmarkPanel item={item} discovered={p.discovered} checkIn={p.checkIn} onClose={p.onClose} onCenter={p.onCenter} onLocate={p.onLocate} reduced={p.reduced} />}
+      detail={<LandmarkPanel item={item} discovered={p.discovered} checkIn={p.checkIn} onClose={p.onClose} onCenter={p.onCenter} onLocate={p.onLocate} reduced={p.reduced} onGmCheckIn={p.onGmCheckIn} />}
       photo={active => <PhotoCheckIn key={`${p.photo.token ?? 'guest'}:${item.id}`} {...p.photo} landmarkId={item.id} eligibility={p.checkIn} active={active} />} />
       : <CollectionPanel activityReturn={p.activityReturn} onPanel={p.onPanel} landmarks={p.landmarks} state={p.state} onSelect={p.onSelect} reduced={p.reduced} />}
   </Modal>;

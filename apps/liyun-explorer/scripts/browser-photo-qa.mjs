@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { openStore } from '../server/store.mjs';
 import { createApiServer } from '../server/server.mjs';
 import { PHOTO_ANCHORS } from '../server/photos.mjs';
@@ -134,86 +135,59 @@ async function openPhotoDrawer(page) {
   await photoSheet(page).getByRole('region',{name:'拍照打卡',exact:true}).waitFor();
 }
 async function checkLayeredPhotoMotion(page, rotated) {
-  await page.waitForFunction(()=>{
-    const modal=document.querySelector('.landmark-modal');
-    const flat=element=>{
-      const transform=getComputedStyle(element).transform;
-      const matrix=new DOMMatrixReadOnly(transform==='none'?undefined:transform);
-      return matrix.a===1&&matrix.d===1&&matrix.e===0&&matrix.f===0&&matrix.m23===0;
-    };
-    return flat(modal)&&flat(modal.querySelector('.modal-close'))&&
-      !modal.getAnimations({subtree:true}).some(animation=>['translate','scale'].includes(animation.transitionProperty));
+  await page.waitForFunction(() => {
+    const modal = document.querySelector('.landmark-modal');
+    return !modal.hasAttribute('data-paper-moving') && new DOMMatrixReadOnly(getComputedStyle(modal).transform).m42 === 0;
   });
-  const frames=await page.evaluate(async rotated=>{
-    const modal=document.querySelector('.landmark-modal');
-    const pages=modal.querySelector('.landmark-pages');
-    const detail=pages.querySelector('.landmark-copy');
-    const sheet=pages.querySelector('.landmark-photo-sheet');
-    const entry=detail.querySelector('.landmark-photo-entry');
-    const title=modal.querySelector('.letter-title-block');
-    const close=modal.querySelector('.modal-close');
-    const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
-    const left=rect=>rotated?rect.top:rect.left;
-    const right=rect=>rotated?rect.bottom:rect.right;
-    const position=()=>{
-      const dialog=modal.getBoundingClientRect();
-      const clip=pages.getBoundingClientRect(), front=sheet.getBoundingClientRect(), rear=detail.getBoundingClientRect();
-      const heading=title.getBoundingClientRect();
-      const paper=new DOMMatrixReadOnly(getComputedStyle(modal,'::before').transform);
-      const paperWidth=(right(dialog)-left(dialog))*paper.a;
-      const paperLeft=(left(dialog)+right(dialog)-paperWidth)/2;
-      const cross=rotated?(dialog.left+dialog.right)/2:(dialog.top+dialog.bottom)/2;
-      const hitsPaper=x=>modal.contains(document.elementFromPoint(...(rotated?[cross,x]:[x,cross])));
-      return {
-        paperWidth, paperHit:hitsPaper(paperLeft+4), scrimHit:!hitsPaper(paperLeft-8),
-        layout:[modal.clientWidth,pages.clientWidth,detail.clientWidth,sheet.clientWidth,pages.clientHeight],
-        sheetTop:rotated?clip.right-front.right:front.top-clip.top,
-        pageHeight:rotated?clip.width:clip.height,
-        overlap:right(rear)-left(front),
-        detailX:left(rear), sheetX:right(front), closeX:right(close.getBoundingClientRect()),
-        titleX:(left(heading)+right(heading))/2,
-        liftX:new DOMMatrixReadOnly(getComputedStyle(sheet).transform).e,
-      };
+  const frames = await page.evaluate(async rotated => {
+    const modal = document.querySelector('.landmark-modal');
+    const detail = modal.querySelector('.landmark-copy');
+    const sheet = modal.querySelector('.landmark-photo-sheet');
+    const entry = detail.querySelector('.landmark-photo-entry');
+    const title = modal.querySelector('.letter-title-block');
+    const close = modal.querySelector('.modal-close');
+    const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const y = rect => rotated ? -rect.right : rect.top;
+    const bottom = rect => rotated ? -rect.left : rect.bottom;
+    const box = element => {
+      const rect = element.getBoundingClientRect();
+      return [rect.left, rect.top, rect.width, rect.height];
     };
-    const hold=async button=>{
+    const hold = async button => {
       button.click();
       await nextFrame();
-      const animations=modal.getAnimations({subtree:true}).filter(animation=>
-        ['translate','transform','scale','visibility'].includes(animation.transitionProperty));
-      animations.forEach(animation=>animation.pause());
+      const animations = sheet.getAnimations();
+      animations.forEach(animation => animation.pause());
       return animations;
     };
-    const at=(animations,ms)=>{
-      animations.forEach(animation=>{animation.currentTime=ms;});
-      return position();
+    const at = (animations, ms) => {
+      animations.forEach(animation => animation.currentTime = ms);
+      const postcard = sheet.getBoundingClientRect();
+      return {
+        top: y(postcard), bottom: bottom(postcard), paperEdge: bottom(modal.getBoundingClientRect()),
+        stable: [modal, detail, title, close].flatMap(box),
+      };
     };
-    const opening=await hold(entry);
-    const start=at(opening,0), lead=at(opening,40), mid=at(opening,230), end=at(opening,565);
-    opening.forEach(animation=>animation.finish());
-    const back=sheet.querySelector('.landmark-photo-back');
-    const focusedBack=document.activeElement===back;
+    const opening = await hold(entry);
+    const start = at(opening, 0), mid = at(opening, 130), end = at(opening, 590);
+    opening.forEach(animation => animation.finish());
+    const back = sheet.querySelector('.landmark-photo-back');
+    const focusedBack = document.activeElement === back;
     await nextFrame();
-    const closing=await hold(back);
-    const retreat=at(closing,220), tucked=at(closing,440);
-    closing.forEach(animation=>animation.finish());
-    return {start,lead,mid,end,retreat,tucked,focusedBack,focusedEntry:document.activeElement===entry};
-  },rotated);
-  const {start,lead,mid,end,retreat,tucked,focusedBack,focusedEntry}=frames;
-  const samples=[start,lead,mid,end,retreat,tucked];
-  const same=(a,b)=>Math.abs(a-b)<1;
-  check(`${rotated?'Rotated portrait':'Landscape'}: camera sheet rises from below, overlaps the receding detail, and retracts downward`,
-    start.sheetTop>=start.pageHeight&&same(lead.sheetTop,start.sheetTop)&&lead.detailX<start.detailX-1&&
-    mid.sheetTop>0&&mid.sheetTop<mid.pageHeight&&same(end.sheetTop,0)&&end.overlap>8&&
-    end.detailX<mid.detailX&&mid.detailX<start.detailX-20&&
-    retreat.detailX>end.detailX&&same(tucked.detailX,start.detailX)&&
-    retreat.sheetTop>0&&retreat.sheetTop<retreat.pageHeight&&tucked.sheetTop>=tucked.pageHeight&&
-    samples.every(frame=>same(frame.liftX,0)&&same(frame.titleX,start.titleX)));
-  check(`${rotated?'Rotated portrait':'Landscape'}: paper and right-hand controls move together over a stable layout`,
-    end.paperWidth>mid.paperWidth&&mid.paperWidth>start.paperWidth+40&&same(tucked.paperWidth,start.paperWidth)&&
-    samples.every(frame=>frame.paperHit&&frame.scrimHit&&frame.layout.every((value,index)=>value===start.layout[index])&&
-      same(frame.closeX-start.closeX,(frame.paperWidth-start.paperWidth)/2)&&
-      same(frame.sheetX-start.sheetX,frame.closeX-start.closeX)));
-  check(`${rotated?'Rotated portrait':'Landscape'}: drawer hands focus to Back and restores it to the entry`,focusedBack&&focusedEntry);
+    const closing = await hold(back);
+    const retreat = at(closing, 130), tucked = at(closing, 590);
+    closing.forEach(animation => animation.finish());
+    return { start, mid, end, retreat, tucked, focusedBack, focusedEntry: document.activeElement === entry };
+  }, rotated);
+  const { start, mid, end, retreat, tucked, focusedBack, focusedEntry } = frames;
+  const mode = rotated ? 'Rotated portrait' : 'Landscape';
+  assert.ok(Math.abs(start.top - start.paperEdge) < 85 && mid.top < start.top && mid.top > end.top
+    && end.bottom > end.paperEdge + 7, JSON.stringify({ start, mid, end }));
+  check(mode + ': postcard lifts from the lower edge and finishes beyond the letter', true);
+  check(mode + ': only the postcard translates while the parent letter stays in place',
+    [mid, end, retreat, tucked].every(frame => frame.stable.every((n, i) => Math.abs(n - start.stable[i]) < 1))
+    && retreat.top > end.top && tucked.top > retreat.top);
+  check(mode + ': focus follows the postcard and returns to the entry', focusedBack && focusedEntry);
 }
 async function checkReturnedToDetails(page,action) {
   await page.getByTestId('photo-live-video').waitFor({state:'detached'});
@@ -373,13 +347,66 @@ try {
       h.lose();await submit.click();await page.getByRole('alert').filter({hasText:'网络连接中断'}).waitFor();
       check('Lost success response is not shown as success before acknowledgement',await page.getByTestId('game-stage').getAttribute('data-progress')==='0');h.delay();
     }
+    if(mode==='avif') await page.emulateMedia({reducedMotion:'no-preference'});
+    const cueTrace = await page.evaluateHandle(() => {
+      const events=[];
+      window.addEventListener('liyun:ui-sfx', event => {
+        if (event.detail.kind === 'reward') events.push({ phase:document.querySelector('[data-testid="cinematic-screen"]')?.dataset.cinemaPhase });
+      });
+      return events;
+    });
+    const entryTrace = mode === 'avif' ? await page.evaluateHandle(() => {
+      const trace = { furthestX: 0, partialBorder: false };
+      const sample = () => {
+        const screen = document.querySelector('[data-testid="cinematic-screen"][data-timeline-ready]');
+        if (!screen || screen.dataset.cinemaPhase !== 'settled') requestAnimationFrame(sample);
+        const folio = screen?.querySelector('[data-cinema-art]');
+        if (!folio) return;
+        trace.furthestX = Math.min(trace.furthestX, new DOMMatrixReadOnly(getComputedStyle(folio).transform).m41);
+        const border = Number.parseFloat(folio.querySelector('[data-frame-stroke]').getAttribute('stroke-dashoffset'));
+        trace.partialBorder ||= border > 0 && border < .99;
+      };
+      requestAnimationFrame(sample);
+      return trace;
+    }) : null;
     await submit.click();
     if(mode==='avif')check('Uploading state disables duplicate submit',await submit.isDisabled());
-    await page.getByText('已上传 ·',{exact:false}).waitFor({timeout:20000});
+    const performance=page.getByTestId('cinematic-screen');
+    await performance.waitFor({timeout:20000});
     check(`${mode}: only server-confirmed upload updates point completion`,await page.getByTestId('game-stage').getAttribute('data-progress')==='3');
     const user=store.db.prepare('SELECT id FROM users WHERE student_id=?').get('photo-browser-'+mode), records=store.getPhotoCheckins(user.id);
     check(`${mode}: real backend has exactly one photo and matching progress`,records.length===1&&store.getProgress(user.id).state.discoveredIds.includes('wencui'));
     check(`${mode}: backend stored genuine requested format`,records[0].mimeType==='image/avif');
+    const capture=performance.getByAltText(/本次打卡照片$/);
+    await capture.waitFor();
+    const shownHash=await capture.evaluate(async img=>{
+      await img.decode();
+      const bytes=await (await fetch(img.currentSrc)).arrayBuffer();
+      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), byte=>byte.toString(16).padStart(2,'0')).join('');
+    });
+    const storedHash=createHash('sha256').update(store.getPhotoImage(user.id,records[0].id).bytes).digest('hex');
+    check(`${mode}: cinematic reveals exactly the uploaded AVIF through an in-memory URL`,shownHash===storedHash && (await capture.getAttribute('src')).startsWith('blob:'));
+    if(mode==='avif') {
+      await page.waitForFunction(()=>{
+        const screen=document.querySelector('[data-testid="cinematic-screen"]');
+        const clip=screen?.querySelector('[data-cinema-paper]').style.clipPath;
+        const edge=clip?.startsWith('polygon(') ? Number.parseFloat(clip.split(',')[2]?.trim()) : 0;
+        return screen?.dataset.cinemaPhase==='burn' && edge>48 && edge<78;
+      });
+      check('Ink impact outline stays hidden while the paper is burning',await performance.locator('[data-cinema-imprint]').evaluate(el=>getComputedStyle(el).opacity==='0'));
+      await page.screenshot({path:path.join(out,'checkin-embers.png')});
+    }
+    await page.waitForFunction(()=>document.querySelector('[data-testid="cinematic-screen"]')?.dataset.cinemaPhase==='settled');
+    if (entryTrace) {
+      const entry = await entryTrace.jsonValue();
+      check('Postcard starts off-screen and its border draws during entry ' + JSON.stringify(entry), entry.furthestX < -200 && entry.partialBorder);
+    }
+    const cues=await cueTrace.jsonValue();
+    check(`${mode}: only the seal impact emits a cinematic sound`,JSON.stringify(cues)===JSON.stringify([{phase:'impact'}]));
+    await page.screenshot({path:path.join(out,`checkin-settled-${mode}.png`)});
+    await page.getByRole('button',{name:'继续探索',exact:false}).click();
+    await performance.waitFor({state:'detached'});
+    await selectWencui(page);await openPhotoDrawer(page);
     await page.getByAltText('我的打卡照片').waitFor();await page.getByAltText('我的打卡照片').evaluate(img=>img.decode());
     await page.screenshot({path:path.join(out,`${mode}-saved-${mode==='avif'?'desktop':'mobile'}.png`)});
     if(mode==='avif') {
@@ -390,10 +417,7 @@ try {
       await page.screenshot({path:path.join(out,'mobile-saved-photo.png')});
     }
     if(mode==='wasm') {
-      await page.waitForTimeout(900);await page.getByRole('button',{name:'关闭面板',exact:true}).click();
-      await page.getByTestId('cinematic-screen').waitFor();
-      await page.getByRole('button',{name:'继续探索',exact:false}).click();
-      await page.getByTestId('cinematic-screen').waitFor({state:'detached'});
+      await page.getByRole('button',{name:'关闭面板',exact:true}).click();
       store.db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id);expectedFailures.push('Injected expired session');
       await selectWencui(page);await openPhotoDrawer(page);await page.getByRole('button',{name:'登录已过期，重新登录',exact:true}).click();
       await page.getByPlaceholder('游戏昵称，请勿用真实姓名').waitFor();

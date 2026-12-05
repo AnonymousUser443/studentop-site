@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
+    "dev:internal": "node scripts/dev-internal.mjs",
     "calibrate": "node scripts/start-studio.mjs",
     "studio": "node scripts/start-studio.mjs",
     "build:studio": "vite build --config vite.studio.config.ts && node scripts/finalize-studio.mjs",

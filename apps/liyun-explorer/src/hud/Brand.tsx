@@ -17,7 +17,7 @@ export default function Brand({ onOpenMenu, onCenter, season = '良乡 · 秋' }
       <HudButton
         type="button"
         className="hud-brand-badge"
-        data-sfx="open"
+        data-sfx="menu-open"
         onClick={onOpenMenu}
         aria-label="打开旅途菜单"
         title="旅途菜单"

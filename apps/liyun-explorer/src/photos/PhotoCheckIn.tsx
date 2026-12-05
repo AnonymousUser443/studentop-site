@@ -11,7 +11,7 @@ export type PhotoCheckInProps = {
   token:string | null; landmarkId:string; eligibility:CheckInEligibility | null;
   onLocate:()=>void; onLogin:()=>void;
   onSubmit:(photo:PreparedPhoto,requestId:string,signal:AbortSignal)=>Promise<PhotoResult>;
-  onComplete:(result:PhotoResult)=>void; onReconcile:(ids:string[])=>void;
+  onComplete:(result:PhotoResult, capture:Blob)=>void; onReconcile:(ids:string[])=>void;
 };
 const sizeLabel = (bytes:number) => bytes >= 1024*1024 ? `${(bytes/1024/1024).toFixed(2)} MiB` : `${Math.max(1,Math.round(bytes/1024))} KiB`;
 export default function PhotoCheckIn(p:PhotoCheckInProps & { active: boolean }) {
@@ -94,7 +94,7 @@ export default function PhotoCheckIn(p:PhotoCheckInProps & { active: boolean }) 
     try {
       const result=await p.onSubmit(photo,requestId.current,controller.signal);
       if(controller.signal.aborted)return;
-      cameraSession.current?.stop();setSaved(result.record);setPhoto(null);setStage('照片已保存，打卡成功');p.onComplete(result);
+      cameraSession.current?.stop();setSaved(result.record);setPhoto(null);setStage('照片已保存，打卡成功');p.onComplete(result,photo.blob);
     } catch(e) {if(!controller.signal.aborted){emitUiSound('error');setNeedsLogin(isAuthError(e));setError(e instanceof TypeError?'网络连接中断，照片已保留，请重试':e instanceof Error?e.message:'上传失败，请检查网络后重试');setStage('上传未确认，照片已保留，可重试');}}
     finally {if(operation.current===controller){setBusy(false);operation.current=null;}}
   };

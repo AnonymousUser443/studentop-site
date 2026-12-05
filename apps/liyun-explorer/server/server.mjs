@@ -2,7 +2,11 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { realpathSync } from 'node:fs';
 import { AccountError, openStore, sha256, validatePassword } from './store.mjs';
-import { PhotoError, readPhotoUpload, validateArrival, validateCaptureTime, jpegPreview } from './photos.mjs';
+import { PHOTO_RADII, PhotoError, readPhotoUpload, validateArrival, validateCaptureTime, jpegPreview, photoTarget } from './photos.mjs';
+import { currentPublication } from './published-content.mjs';
+
+export const GM_STUDENT_ID = '1145141919810';
+export const GM_NICKNAME = 'Aiden';
 
 const HOST = process.env.LIYUN_API_HOST ?? '127.0.0.1';
 const PORT = Number(process.env.LIYUN_API_PORT ?? process.env.PORT ?? 8787);
@@ -99,9 +103,12 @@ function loginQueue() {
     }
   };
 }
-export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC_ORIGIN, production = process.env.NODE_ENV === 'production', developmentOrigin = null, now = Date.now } = {}) {
+export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC_ORIGIN, production = process.env.NODE_ENV === 'production', developmentOrigin = null, now = Date.now, internalTesting = null } = {}) {
   const allowedOrigin = configureOrigin(publicOrigin, production);
   const allowedDevelopmentOrigin = configureDevelopmentOrigin(developmentOrigin,production,allowedOrigin);
+  if (internalTesting && (production || !loopbackOrigin(allowedOrigin))) throw new Error('Internal testing requires an explicit loopback origin');
+  const isGm = user => Boolean(internalTesting && user.studentId === GM_STUDENT_ID);
+  const account = user => isGm(user) ? { ...user, gm: true } : user;
   const throttle = loginThrottle(now);
   const queueLogin = loginQueue();
   let activeUploads = 0;
@@ -111,6 +118,7 @@ export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC
       const method = req.method ?? 'GET';
       if (method === 'GET' && route === '/api/health') return sendJson(res, 200, { ok: true });
       guardOrigin(req, allowedOrigin, method, allowedDevelopmentOrigin);
+      if (internalTesting && method === 'GET' && route === '/api/content/published') return sendJson(res, 200, { published: currentPublication() });
       if (method === 'POST' && route === '/api/auth/login') {
         const peerKey = 'peer:' + sha256(req.socket.remoteAddress ?? 'unknown');
         let accountKey;
@@ -126,11 +134,13 @@ export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC
           return await queueLogin(accountKey, async () => {
             if (res.destroyed) return;
             throttle.check(peerKey, 600); throttle.check(accountKey, 5);
-            const user = await store.upsertUser({ nickname, studentId, password: body.password });
+            if (internalTesting && !await internalTesting.accepts(body.password)) throw new HttpError(401, '访问口令不正确');
+            if (res.destroyed) return;
+            const user = await store.upsertUser({ nickname: internalTesting && studentId === GM_STUDENT_ID ? GM_NICKNAME : nickname, studentId, password: internalTesting?.accountPassword ?? body.password });
             if (res.destroyed) return;
             const token = store.createSession(user.id);
             throttle.clear(accountKey);
-            return sendJson(res, 200, { token, user });
+            return sendJson(res, 200, { token, user: account(user) });
           });
         } catch (error) {
           if ([400, 401, 413, 415, 423].includes(error.status)) { throttle.fail(peerKey); if (accountKey) throttle.fail(accountKey); }
@@ -140,7 +150,23 @@ export function createApiServer(store, { publicOrigin = process.env.LIYUN_PUBLIC
       const session = store.resolveSession(bearer(req));
       if (!session) throw new HttpError(401, '未登录或登录已过期');
       if (method === 'POST' && route === '/api/auth/logout') { store.deleteSession(bearer(req)); return sendJson(res, 200, { ok: true }); }
-      if (method === 'GET' && route === '/api/auth/me') return sendJson(res, 200, { user: session.user });
+      if (method === 'GET' && route === '/api/auth/me') return sendJson(res, 200, { user: account(session.user) });
+      if (internalTesting && method === 'POST' && route === '/api/internal/progress') {
+        if (!isGm(session.user)) throw new HttpError(403, '仅 GM 测试账号可修改测试进度');
+        const body = await readJson(req, 1024);
+        if (!store.resolveSession(bearer(req))) throw new HttpError(401, '登录已过期，请重新登录');
+        if (body.action === 'check-in') {
+          const landmarkId = cleanText(body.landmarkId, '地标', 48);
+          if (!photoTarget(landmarkId)) throw new HttpError(400, '未知打卡点位');
+          return sendJson(res, 200, { state: store.commitTestProgress(session.userId, { landmarkIds: [landmarkId], regionIds: [landmarkId], moveTo: landmarkId }) });
+        }
+        if (body.action === 'unlock-map' || body.action === 'check-in-all') {
+          const regionIds = currentPublication()?.document.sites.map(site => site.id) ?? Object.keys(PHOTO_RADII);
+          const landmarkIds = body.action === 'check-in-all' ? regionIds : [];
+          return sendJson(res, 200, { state: store.commitTestProgress(session.userId, { landmarkIds, regionIds }) });
+        }
+        throw new HttpError(400, '未知内测操作');
+      }
       if (method === 'GET' && route === '/api/photo-checkins') return sendJson(res, 200, { records:store.getPhotoCheckins(session.userId) });
       const photoImage = /^\/api\/photo-checkins\/([a-f0-9-]{36})\/image$/.exec(route);
       if (method === 'GET' && photoImage) {

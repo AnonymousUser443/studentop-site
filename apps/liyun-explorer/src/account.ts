@@ -116,3 +116,13 @@ export async function resetCloudProgress(token:string):Promise<ExplorationState>
   const result=await api<{state:ExplorationState}>('/progress/reset',{method:'POST',token});
   return sanitizeCloudState(result.state);
 }
+
+export type GmBulkAction = 'unlock-map' | 'check-in-all';
+
+export async function updateGmProgress(token: string, command: { action: 'check-in'; landmarkId: string } | { action: GmBulkAction }): Promise<ExplorationState> {
+  const { state } = await api<{ state: ExplorationState }>('/internal/progress', { method: 'POST', token, body: command });
+  if (state?.version !== 3) throw new Error('内测进度响应异常，请重试');
+  const progress = sanitizeCloudState(state);
+  if (command.action === 'check-in' && !progress.discoveredIds.includes(command.landmarkId)) throw new Error('模拟打卡结果异常，请重试');
+  return progress;
+}

@@ -123,67 +123,6 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     else setBlocked(false);
   }, [loadTrack, play, unlockChime]);
 
-  const playChime = useCallback(() => {
-    const { settings: sound } = config.current;
-    // 解锁音效是反馈音，不跟随配乐开关，只看音量与页面可见性
-    if (!sound.uiSound || normalVolume(sound.volume) === 0 || document.hidden) return;
-    unlockChime();
-    const context = audioContext.current;
-    if (!context || context.state !== 'running') return;
-    const now = context.currentTime;
-    [659.25, 987.77, 1318.51].forEach((frequency, index) => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = 'sine'; oscillator.frequency.value = frequency;
-      const at = now + index * 0.055;
-      gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(normalVolume(sound.volume) * 0.055, at + 0.014);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.68);
-      oscillator.connect(gain); gain.connect(context.destination);
-      oscillator.start(at); oscillator.stop(at + 0.72);
-      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-    });
-  }, [unlockChime]);
-
-  /**
-   * 解锁音效：低音铺底 + 五声音阶上行 + 泛音尾音，
-   * 和雾散开的那一下对齐，比普通提示音更"厚"。
-   */
-  const playSynthUnlock = useCallback(() => {
-    const { settings: sound } = config.current;
-    if (!sound.uiSound || normalVolume(sound.volume) === 0 || document.hidden) return;
-    unlockChime();
-    const context = audioContext.current;
-    if (!context || context.state !== 'running') return;
-    const level = normalVolume(sound.volume);
-    const now = context.currentTime;
-
-    const tone = (frequency: number, startAt: number, peak: number, decay: number, type: OscillatorType = 'sine') => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = type;
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0, startAt);
-      gain.gain.linearRampToValueAtTime(level * peak, startAt + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + decay);
-      oscillator.connect(gain); gain.connect(context.destination);
-      oscillator.start(startAt); oscillator.stop(startAt + decay + 0.02);
-      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-    };
-
-    // 低音铺底，给"解锁"一点体量
-    tone(130.81, now, 0.075, 1.05, 'sine');
-    tone(196.0, now + 0.02, 0.05, 0.9, 'sine');
-    // 五声音阶上行
-    tone(392.0, now, 0.085, 1.1, 'triangle');
-    tone(523.25, now + 0.06, 0.11, 1.15, 'sine');
-    tone(659.25, now + 0.14, 0.105, 1.1, 'sine');
-    tone(783.99, now + 0.23, 0.1, 1.15, 'sine');
-    // 高音泛音收尾
-    tone(1046.5, now + 0.34, 0.105, 1.35, 'sine');
-    tone(1567.98, now + 0.36, 0.045, 0.6, 'sine');
-  }, [unlockChime]);
-
   useEffect(() => {
     alive.current = true;
     const visibility = () => {
@@ -222,48 +161,24 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     else fadeTo(normalVolume(settings.volume), 200);
   }, [settings.track, settings.volume, settings.music, entered, fadeTo, loadTrack, play]);
 
-  const playSynthUi = useCallback((kind: UiCue) => {
-    const sound = useSettings.getState().settings;
-    if (!sound.uiSound || normalVolume(sound.volume) === 0 || document.hidden) return;
-    unlockChime();
-    const context = audioContext.current;
-    if (!context || context.state !== 'running') return;
-    const at = context.currentTime;
-    const oscillator = context.createOscillator(), gain = context.createGain();
-    oscillator.type = 'sine';
-    const frequency = { hover: 660, cancel: 392, confirm: 880, open: 523, tab: 740, toggle: 700, adjust: 820, map: 560, reward: 880, complete: 990, error: 260 }[kind];
-    oscillator.frequency.setValueAtTime(frequency, at);
-    oscillator.frequency.exponentialRampToValueAtTime(kind === 'cancel' || kind === 'error' ? frequency * .75 : frequency * 1.25, at + .065);
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(normalVolume(sound.volume) * (kind === 'hover' ? .014 : .025), at + .008);
-    gain.gain.exponentialRampToValueAtTime(.0001, at + .11);
-    oscillator.connect(gain); gain.connect(context.destination);
-    oscillator.start(at); oscillator.stop(at + .12);
-    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-  }, [unlockChime]);
-
   useEffect(() => {
     if (!settings.uiSound || settings.volume === 0) effects.current?.stop();
   }, [settings.uiSound, settings.volume]);
 
-  const playUi = useCallback((kind: UiCue = 'confirm', options?: {clip?: string; preview?: boolean}) => {
-    const read = () => {
-      const sound = useSettings.getState().settings, volume = normalVolume(sound.volume);
-      return alive.current && sound.uiSound && !document.hidden && volume > 0 ? { volume, choices: sound.uiSoundChoices } : null;
+  const playUi = useCallback((kind: UiCue = 'confirm') => {
+    const readVolume = () => {
+      const sound = useSettings.getState().settings;
+      return alive.current && sound.uiSound && !document.hidden ? normalVolume(sound.volume) : 0;
     };
-    if (!read()) return;
+    if (readVolume() <= 0) return;
     unlockChime();
     const context = audioContext.current;
     if (!context) return;
-    const sfx = effects.current!;
-    sfx.play(context, {kind, ...options}, read, () => {
-      if (kind === 'complete' || kind === 'reward') playSynthUnlock();
-      else playSynthUi(kind);
-    });
-    if (kind !== 'hover') sfx.warm(context);
-  }, [unlockChime, playSynthUi, playSynthUnlock]);
+    effects.current!.warm(context);
+    effects.current!.play(context, kind, readVolume);
+  }, [unlockChime]);
 
-  return { blocked, start, playChime, playUi };
+  return { blocked, start, playUi };
 }
 
 export default useAudio;

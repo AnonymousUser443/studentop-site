@@ -192,7 +192,6 @@ export default memo(function MapScene(props: MapSceneProps) {
     if (surface.current?.hasPointerCapture(e.pointerId)) surface.current.releasePointerCapture(e.pointerId);
     if (dragged.current) suppressClickUntil.current = performance.now() + 350;
     if (pointers.current.size === 0) {
-      if (dragged.current && e.type === 'pointerup') emitUiSound('map');
       showDragging(false); gesture.current = null; gestureRect.current = undefined;
     }
     else startGesture();
@@ -213,7 +212,7 @@ export default memo(function MapScene(props: MapSceneProps) {
   }, [disabled]);
   useEffect(() => {
     const element = surface.current!;
-    let frame = 0, last = 0, lastWheel = -Infinity, target: MapCamera | null = null, origin: ViewOrigin | undefined;
+    let frame = 0, last = 0, target: MapCamera | null = null, origin: ViewOrigin | undefined;
     const velocity = { x: 0, y: 0, scale: 0 };
     const cancel = () => { cancelAnimationFrame(frame); frame=0;target=null;velocity.x=velocity.y=velocity.scale=0; };
     cancelWheel.current = cancel;
@@ -237,9 +236,6 @@ export default memo(function MapScene(props: MapSceneProps) {
       const before = target ?? gestureCamera.current;
       const next = clampCamera(zoomAt(before, Math.exp(-clamp(delta,-200,200)*.0018), x, y, limits.min, limits.max), current.viewport, controls.current.zoomLimit);
       if (sameCamera(next, before)) return;
-      const now = performance.now();
-      if (now - lastWheel > 220) emitUiSound('map');
-      lastWheel = now;
       target = next;
       if (current.reducedMotion) { changeCamera(target);cancel(); }
       else if (!frame) { last=performance.now();frame=requestAnimationFrame(step); }
@@ -300,7 +296,7 @@ export default memo(function MapScene(props: MapSceneProps) {
     if (disabled || (e.target as Element).closest('button')) return;
     const point = localPoint(e); const limits = cameraLimits(viewport, controls.current.zoomLimit);
     const next = clampCamera(zoomAt(gestureCamera.current, controls.current.doubleZoom, point.x, point.y, limits.min, limits.max), viewport, controls.current.zoomLimit);
-    if (!sameCamera(next, gestureCamera.current)) { emitUiSound('map'); changeCamera(next); }
+    if (!sameCamera(next, gestureCamera.current)) changeCamera(next);
   }}>
     <div className="map-world" style={worldStyle} aria-hidden="true">
       <img className={`map-base-image${imageIndex ? ' is-calibrated-fallback' : ''}`} src={campusTextures[imageIndex]} onError={() => {

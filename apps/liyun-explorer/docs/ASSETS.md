@@ -138,3 +138,14 @@ pwsh -File scripts/fonts-build.ps1 -SerifSource "C:/Windows/Fonts/NotoSerifSC-VF
 2026-10-29 活动页复用团队已有的 `paintings/waterbirds.webp`、`north-lake.webp` 和 `library.webp`，新增 `public/assets/activity/` 独立位图：柔焦环境、透明银杏枝、旅行手札和四枚奖励。关键资产使用 ImageGen，UI文字与命中区保持DOM；小叶/线饰可用矢量。提示词、图像尺寸、透明度、来源和限制分别记录在 [activity/asset-manifest.json](activity/asset-manifest.json) 与 [activity/reward-assets.json](activity/reward-assets.json)。本轮补字沿用现有公开字体，最终cmap检查见 [activity/font-coverage.json](activity/font-coverage.json)，未修改原TTF或OFL许可。上面的历史场景构件说明不作为活动页素材来源。
 
 从仓库根执行 `node apps/liyun-explorer/scripts/asset-manifest.mjs --check`，只比较当前素材与已提交清单，不改文件。脚本通过 import.meta.url 定位应用根，不受执行 cwd 影响；主动更新素材后去掉 --check 才重建 [清单](asset-manifest.json)。文件缺失、符号链接或哈希差异都会失败，不把异常当作通过。
+## 打卡演出素材
+
+`public/assets/checkin-paper/` 收录用户提供的十张 4:3 宣纸插画，转为 960 × 720 WebP。按地标名称匹配，作为现场照片揭开前的纸面和 GM 模拟打卡的示意画面。
+
+打卡盖章使用附件「音效.zip」中的「地图解锁.wav」，终章逐字落下使用第 4 段单击音效。`shared/fixed-sounds.mjs` 为每个事件选定录音。十二段源录音裁切后统一至 -19 dBFS 有效 RMS，转为 48 kHz 单声道 Opus，由 Git 忽略的 `src/audio/local-sfx/` 提供。
+
+## 十景成卷终章模型
+
+模型在 `src/cinematic/finale/studies.ts` 中以有材质的体素构建。八个现役景点按高清原片细化。北湖增加湖岸、栈道和楼影，甘棠园增加横向亮窗与池水，文萃圆楼刻出凹进的竖窗，工训楼增加蓝灰窗格、斜撑和底层通口。校训石、南操场、银杏林和丹枫园分别细化刻字、跑道看台、成行树冠和浅色宿舍楼。道路两旁也使用分层的体素树冠。
+
+[十景公开清单](https://liyun.studentop.cn:14355/api/content/published)第 978 版提供本地预演的坐标和名单。文化广场按入口与铺装的空间结构概括，文体中心依据公开条目中的白柱挑檐和三片银顶建模。两处属于示意尺度。压缩包里的文博中心、徐特立图书馆分别保留为对应地标的模型参考。运行时从体素提取可见面，以 GPU 深度缓冲渲染遮挡。

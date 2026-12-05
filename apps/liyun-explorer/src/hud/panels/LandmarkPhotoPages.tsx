@@ -17,7 +17,7 @@ function SheetArrow() {
   </svg>;
 }
 
-/** One letter, two layers. The sliding sheet stays mounted so a draft can be resumed. */
+/** Keep the postcard mounted so a draft can be resumed. */
 export default function LandmarkPhotoPages({open, prepared, discovered, onToggle, detail, photo}: Props) {
   const cameraId = useId();
   const titleId = useId();

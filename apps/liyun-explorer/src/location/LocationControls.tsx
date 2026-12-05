@@ -17,12 +17,9 @@ export default function LocationControls({ state, heading, following, distance, 
     unsupported:'当前设备不支持指南针，仍可正常定位', unavailable:'未收到指南针数据，仍可定位；可稍微放平手机或重新定位',
     paused:'朝向已暂停，点「继续定位」一起恢复', insecure:'方向访问需要 HTTPS 链接',
   };
+  const label = state.status === 'locating' ? '定位中…' : state.status === 'paused' ? '继续定位' : good && !following ? '回到我的位置' : '定位到我';
   return <section className={`location-controls ${good ? 'location-good' : ''}`} aria-label="校园真实定位" data-status={state.status} data-heading-status={heading.status}>
-    <ContextCard attention={['denied', 'error', 'stale'].includes(state.status) ? state.message : undefined} actions={<div className="location-actions">
-      <HudButton className="location-primary" data-sfx="map" onClick={onLocate} disabled={state.status === 'locating'} aria-busy={state.status === 'locating'}>
-        <span aria-hidden="true">◎</span> {state.status === 'locating' ? '定位中…' : state.status === 'paused' ? '继续定位' : good ? following ? '跟随中 · 定位到我' : '回到我的位置' : '定位到我'}
-      </HudButton>
-    </div>}>
+    <ContextCard label={label} onActivate={onLocate} busy={state.status === 'locating'} attention={['denied', 'error', 'stale'].includes(state.status) ? state.message : undefined}>
     <p>{state.message}</p>
     {headingMessages[heading.status] && <p className="location-heading-status">{headingMessages[heading.status]}</p>}
     {distance && <p className="location-distance">{distance}</p>}

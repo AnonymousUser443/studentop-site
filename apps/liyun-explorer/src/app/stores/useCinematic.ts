@@ -2,12 +2,14 @@ import { create } from 'zustand';
 
 export type CinematicPayload = {
   id: number;
-  type: 'landmark' | 'region';
+  type: 'landmark' | 'region' | 'finale';
   contentId: string;
   progressDelta: number;
   availableAt: number;
   quick?: boolean;
+  autoAdvance?: boolean;
   unlockedRegions?: string[];
+  capture?: Blob;
 };
 let sequence = 0;
 

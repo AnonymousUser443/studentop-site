@@ -239,6 +239,19 @@ export function openStore({ dataDir }) {
   };
   // Delayed autosaves cannot erase a successfully committed photo check-in.
   const saveProgress = (userId, raw) => transaction(() => writeProgress(userId, withPhotos(userId, raw)));
+  const moveToLandmark = id => LANDMARK_UVS[id] ?? publishedAnchors()[id];
+  const commitTestProgress = (userId, { landmarkIds, regionIds, moveTo }) => transaction(() => {
+    const previous = getProgress(userId)?.state ?? sanitizeProgress({version:3});
+    if (landmarkIds.every(id => previous.discoveredIds.includes(id)) && regionIds.every(id => previous.unlockedRegionIds.includes(id))) return previous;
+    const state = withPhotos(userId, {
+      ...previous,
+      discoveredIds: [...previous.discoveredIds, ...landmarkIds],
+      unlockedRegionIds: [...previous.unlockedRegionIds, ...regionIds],
+      playerUV: moveTo ? moveToLandmark(moveTo) : previous.playerUV,
+    });
+    writeProgress(userId, state);
+    return state;
+  });
   const commitPhotoCheckin = (userId, { landmarkId, requestId, image, epoch }) => transaction(() => {
     if (epoch !== photoEpoch(userId)) throw new AccountError(409,'进度已在上传期间重置，请重新确认后打卡');
     const hash = sha256(image.bytes);
@@ -249,7 +262,7 @@ export function openStore({ dataDir }) {
       .run(randomUUID(),userId,landmarkId,requestId,iso(),image.width,image.height,image.mimeType,hash,image.bytes);
     const previous = getProgress(userId)?.state ?? sanitizeProgress({version:2});
     const state = withPhotos(userId, previous);
-    state.playerUV = { ...(LANDMARK_UVS[landmarkId] ?? publishedAnchors()[landmarkId]) };
+    state.playerUV = { ...moveToLandmark(landmarkId) };
     const updatedAt = writeProgress(userId,state);
     const record = getPhotoCheckins(userId).find(p => p.landmarkId === landmarkId);
     return {record,state,updatedAt,replayed:Boolean(old)};
@@ -279,7 +292,7 @@ export function openStore({ dataDir }) {
   return {
     db, transaction, upsertUser, migrateLegacyPassword, createSession, resolveSession, deleteSession,
     getProgress, getCheckins, saveProgress, publicUser,
-    getPhotoCheckins, getPhotoImage, hasPhotoRequest, photoEpoch, commitPhotoCheckin, resetProgress,
+    getPhotoCheckins, getPhotoImage, hasPhotoRequest, photoEpoch, commitPhotoCheckin, commitTestProgress, resetProgress,
     close: () => db.close(),
   };
 }

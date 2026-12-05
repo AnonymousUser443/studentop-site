@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { DISPLAY_LANDMARKS as LANDMARKS } from '../map/displayLandmarks';
 import { uploadPhoto } from '../photos/api';
+import { updateGmProgress, type GmBulkAction } from '../account';
 import type { PreparedPhoto } from '../photos/compress';
 import { checkInEligibility } from '../location/checkIn';
 import { useAudio } from '../audio/useAudio';
@@ -21,6 +22,7 @@ import { useQaBridge } from './hooks/useQaBridge';
 import { useFrameBudgetGovernor } from './useFrameBudget';
 import { useAnnounceQueue } from './useAnnounceQueue';
 import { useCinematicPresentation } from './useCinematicPresentation';
+import { finishedTenSights } from '../cinematic/finale/catalog';
 import { useHotkeys } from './useHotkeys';
 import { usePagePreload } from './lazyPages';
 
@@ -46,8 +48,8 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
     if (entry.entered && !mode.isolated && next !== previousLocationStatus.current && (next === 'denied' || next === 'error')) audio.playUi('error');
     previousLocationStatus.current = next;
   }, [audio.playUi, entry.entered, map.location.state.status]);
-  const presentationEnabled = entry.entered && !environment.hidden && route === 'map' && !activePanel && !selectedId && data.state.settings.showCinematic;
-  const cinematic = useCinematicPresentation(presentationEnabled);
+  const presentationEnabled = entry.entered && !environment.hidden && route === 'map' && !activePanel && !selectedId;
+  const cinematic = useCinematicPresentation(presentationEnabled, data.state.settings.showCinematic);
   const ui = usePageNavigation({ stage, entered: entry.entered, cinematicOpen: Boolean(cinematic), stopFollowing: map.stopFollowing, focusPlace: map.focusPlace });
   const journey = useJourneyActions({ qa: mode.isolated, location: map.location.state, message, playUi: audio.playUi, visual: map.visual, frameDiscovery: map.frameDiscovery });
   const worldPaused = environment.hidden || !entry.entered || Boolean(activePanel) || Boolean(selectedId) || route !== 'map' || Boolean(cinematic);
@@ -70,6 +72,19 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
     try { await session.resetCloud(snapshot); journey.clear(); ui.closeAll(true); map.resetCamera(); message('探索进度与打卡照片已重置，个人设置已保留'); }
     catch { message('重置失败，原旅途与照片已保留，请重试'); throw new Error('重置失败，请检查网络后重试'); }
   }, [journey.clear, ui.closeAll, map.resetCamera, session.resetCloud, message]);
+  const gmCheckIn = useCallback(async (id: string) => {
+    const progress = await session.runWrite(token => updateGmProgress(token, { action: 'check-in', landmarkId: id }));
+    if (useUi.getState().selectedId === id) ui.close();
+    journey.discover(id, progress);
+  }, [session.runWrite, ui.close, journey.discover]);
+  const gmBulk = useCallback(async (action: GmBulkAction) => {
+    const progress = await session.runWrite(token => updateGmProgress(token, { action }));
+    data.replace({ ...progress, settings: useSettings.getState().settings });
+  }, [session.runWrite, data.replace]);
+  const gmPreviewFinale = useCallback(() => {
+    ui.closeAll();
+    useCinematic.getState().enqueue({ type: 'finale', contentId: 'gm-preview', progressDelta: 0, availableAt: performance.now() });
+  }, [ui.closeAll]);
   const photo = {
     token: session.token, onLocate: map.locate, onLogin: () => { void session.detach().then(loginPrompt); },
     onSubmit: (prepared: PreparedPhoto, requestId: string, signal: AbortSignal) => session.runWrite(async token => {
@@ -83,7 +98,13 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
       const timestamp = Date.now() - Math.max(0, performance.now() - fix.receivedAt);
       return uploadPhoto(token, id, requestId, prepared, {...fix, timestamp}, signal);
     }),
-    onComplete: (result: import('../photos/api').PhotoResult) => journey.discover(result.record.landmarkId, result.state),
+    onComplete: (result: import('../photos/api').PhotoResult, capture: Blob) => {
+      const id = result.record.landmarkId;
+      const before = useExploration.getState().state;
+      if (useUi.getState().selectedId === id && (before.settings.showCinematic
+        || finishedTenSights(LANDMARKS, before.discoveredIds, result.state.discoveredIds))) ui.close();
+      journey.discover(id, result.state, capture);
+    },
     onReconcile: (_ids: string[]) => { /* Cloud progress is read by the account session. */ },
   };
   const clearLocalSave = useCallback(async () => {
@@ -115,7 +136,6 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
       (previous?.isConnected && !previous.closest('[inert]') ? previous : fallback)?.focus({ preventScroll: true });
     });
   }, [stage, ui.setRoute]);
-  useEffect(() => { if (!data.state.settings.showCinematic) useCinematic.getState().clear(); }, [data.state.settings.showCinematic]);
   useHotkeys({ onActivities: ui.openActivities, onCollection: () => ui.showPanel('collection'), onCenter: map.center, onFullscreen: environment.fullscreen, onLocate: map.locate }, !worldPaused);
   useQaBridge({ enabled: mode.qa, getCamera: () => map.visual.current.camera, getEvent: () => journey.eventRef.current, setCamera: map.setCamera, select: ui.select, discover: journey.discover, reset, freeze: journey.freeze, showPanel: ui.showPanel, replace: data.replace, clear: journey.clear, closeAll: ui.closeAll, resetCamera: map.resetCamera, setEntered: entry.setEntered, setRoute: ui.setRoute });
 
@@ -123,5 +143,5 @@ export function useExplorerController(stage: RefObject<HTMLDivElement | null>) {
   retained.current.menu ||= route === 'menu'; retained.current.settings ||= route === 'settings'; retained.current.activity ||= ui.activityOpen;
   retained.current.atmosphere ||= entry.entered && route !== 'calibration'; retained.current.cinematic ||= Boolean(cinematic);
   return { photo, state: data.state, entry, map, environment, motion, audio, session, ui, journey, selected, worldPaused, qualitySpec, announcement, cinematic, retained: retained.current,
-    actions: { enter, guest, loginPrompt, logout: handleLogout, reset, clearLocalSave, exportSave, completeCinematic, updateSettings: useSettings.getState().update } };
+    actions: { enter, guest, loginPrompt, logout: handleLogout, reset, gmCheckIn, gmBulk, gmPreviewFinale, clearLocalSave, exportSave, completeCinematic, updateSettings: useSettings.getState().update } };
 }

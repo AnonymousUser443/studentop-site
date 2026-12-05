@@ -5,6 +5,7 @@ import type { LocationState } from '../../location/geolocation';
 import { progressOf } from '../../state';
 import type { ExplorationState, Landmark, MapCamera, SceneEvent, UV } from '../../types';
 import { commitDiscovery } from '../discovery';
+import { finishedTenSights } from '../../cinematic/finale/catalog';
 import { useCinematic } from '../stores/useCinematic';
 import { useExploration } from '../stores/useExploration';
 import { useUi } from '../stores/useUi';
@@ -33,7 +34,7 @@ export function useJourneyActions({ qa, location, message, playUi, visual, frame
     const timer = setTimeout(() => setEvent(null), Math.max(0, event.startedAt + event.duration - performance.now()) + 100);
     return () => clearTimeout(timer);
   }, [event, fixedTime]);
-  const discover = useCallback((id: string, confirmed?: ExplorationState) => {
+  const discover = useCallback((id: string, confirmed?: ExplorationState, capture?: Blob) => {
     const place = LANDMARKS.find(item => item.id === id), before = useExploration.getState().state;
     if (!place) return;
     if (before.discoveredIds.includes(id) && !confirmed) { if (!qa) playUi('error'); message('这一处风景，已收录于你的旅途'); return; }
@@ -42,6 +43,7 @@ export function useJourneyActions({ qa, location, message, playUi, visual, frame
     const reduced = before.settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const startedAt = performance.now(), duration = reduced ? 400 : 3200;
     const quick = startedAt - lastDiscovery.current <= 10000;
+    const completedFinale = finishedTenSights(LANDMARKS, before.discoveredIds, next.discoveredIds);
     lastDiscovery.current = startedAt;
     // Persist the validated state first; all following animation is presentation only.
     useExploration.getState().replace(next);
@@ -50,13 +52,17 @@ export function useJourneyActions({ qa, location, message, playUi, visual, frame
     if (!confirmed) useUi.getState().select(null);
     if (next.settings.showCinematic) useCinematic.getState().enqueue({
       type: 'landmark', contentId: id, progressDelta: progressOf(next) - progressOf(before),
-      availableAt: startedAt + duration, quick,
+      availableAt: startedAt + duration, quick, autoAdvance: completedFinale,
       unlockedRegions: next.unlockedRegionIds.filter(region => !before.unlockedRegionIds.includes(region)),
+      capture,
     });
+    if (completedFinale) {
+      useCinematic.getState().enqueue({ type: 'finale', contentId: id, progressDelta: 0, availableAt: startedAt + duration });
+    }
     if (!qa) {
       clearTimeout(cueTimer.current);
       const completed = !before.discoveredIds.includes(id) && LANDMARKS.every(item => next.discoveredIds.includes(item.id));
-      cueTimer.current = setTimeout(() => playUi(completed ? 'complete' : 'reward'), reduced ? 40 : Math.round(duration * .39));
+      if (!next.settings.showCinematic) cueTimer.current = setTimeout(() => playUi(completed ? 'complete' : 'reward'), reduced ? 40 : Math.round(duration * .39));
     }
     message(`打卡成功 · ${place.name}`);
   }, [qa, message, playUi, visual, frameDiscovery]);

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T17:29:00.973Z",
+  "generatedAt": "2026-12-04T13:50:14.337Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 29827236,
+  "totalBytes": 30654472,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -91,6 +91,56 @@
       "path": "public/assets/audio/manifest.json",
       "bytes": 653,
       "sha256": "be5b234f75ddf924527789008c45ccde991b003ccdc920cb26dee66dc629e1b5"
+    },
+    {
+      "path": "public/assets/checkin-paper/beihu.webp",
+      "bytes": 76136,
+      "sha256": "771ce39f736ac5915f7866d20283b02c2e2191a21c8fe54c3fe69ce2e0a68e0c"
+    },
+    {
+      "path": "public/assets/checkin-paper/danfeng.webp",
+      "bytes": 81480,
+      "sha256": "dba8de1654b504612cef913f987683b9da455a85425b63938d7c5fdac657ecdc"
+    },
+    {
+      "path": "public/assets/checkin-paper/gantang.webp",
+      "bytes": 116350,
+      "sha256": "505c97abeef6a21a21c4e03e823b8f093b06b8dd2326b2f9e15e0da6298b3b10"
+    },
+    {
+      "path": "public/assets/checkin-paper/ginkgo.webp",
+      "bytes": 124876,
+      "sha256": "79b35e8f55aa33d8add78200bebb7a672f841b72c2450c4dc9131f5b42cc574d"
+    },
+    {
+      "path": "public/assets/checkin-paper/library.webp",
+      "bytes": 100566,
+      "sha256": "f862c968ffa7bd12fcb1d9a1511158c0667db193431ff22af2b07714f3887a1b"
+    },
+    {
+      "path": "public/assets/checkin-paper/motto.webp",
+      "bytes": 90074,
+      "sha256": "73f6b5f3833911c7455ed47c084ac4d1ce296ed3b2a6b6de212eb1f9152e905c"
+    },
+    {
+      "path": "public/assets/checkin-paper/south-field.webp",
+      "bytes": 63646,
+      "sha256": "e33315d0a3a10efb5c7cb4fefde04bbdafc1c50102ba369c8dfac59f8d18e955"
+    },
+    {
+      "path": "public/assets/checkin-paper/wenbo.webp",
+      "bytes": 44376,
+      "sha256": "5e5d6190a06a9af4f417273ff3b9b627b8bca61167a65ec74cb15ff44b88f486"
+    },
+    {
+      "path": "public/assets/checkin-paper/wencui.webp",
+      "bytes": 67438,
+      "sha256": "ad536c9eb95317df0afddb88951e60408153766f2e4be0459070bcf9e4ffc5a9"
+    },
+    {
+      "path": "public/assets/checkin-paper/workshop.webp",
+      "bytes": 62294,
+      "sha256": "8303918fa3bd1958e0c1c1c2e558c8eb71ee14a7649164cddd5f6b00b16a30db"
     },
     {
       "path": "public/assets/fonts/DejaVu-LICENSE.txt",

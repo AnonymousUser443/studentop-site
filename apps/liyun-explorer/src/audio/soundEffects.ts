@@ -1,116 +1,82 @@
-import { UI_CUES, type UiCue, type UiSoundChoices } from '../../shared/game-settings.mjs';
+import type { UiCue } from '../../shared/game-settings.mjs';
+import { fixedSounds } from '../../shared/fixed-sounds.mjs';
 import localUrls from './localSoundAssets';
-import builtinUrls from './builtinSoundAssets';
 
-const soundUrls = { ...Object.fromEntries(Object.entries(builtinUrls).map(([key, url]) => [key.replace('/builtin-sfx/', '/local-sfx/'), url])), ...localUrls };
+const priority = (kind: UiCue) => kind === 'reward' || kind === 'complete' || kind === 'title-hit' ? 3
+  : kind === 'open' || kind === 'cancel' || kind.endsWith('-open') || kind.endsWith('-close') ? 2 : 1;
 
-export function soundOptions(kind: UiCue, urls: Record<string, string> = soundUrls) {
-  return UI_CUES[kind].clips.filter(clip => urls[`./local-sfx/${clip.id}.opus`]);
-}
-
-export type CueRequest = { kind: UiCue; clip?: string; preview?: boolean };
-const groups: Partial<Record<UiCue, number>> = { hover: 145, adjust: 170, map: 160, reward: 400, complete: 600 };
-const levels: Partial<Record<UiCue, number>> = { hover: .25, adjust: .32, map: .53, open: .55, cancel: .55, reward: .8, complete: .9 };
-const maxVoices = 4;
-
-export function createSoundEffects(urls: Record<string, string> = soundUrls) {
+export function createSoundEffects(urls: Record<string, string> = localUrls) {
   const buffers = new Map<string, AudioBuffer>();
   const pending = new Map<string, Promise<AudioBuffer | undefined>>();
-  const last = new Map<UiCue, number>();
-  const counts = new Map<UiCue, number>();
-  const voices = new Map<AudioBufferSourceNode, GainNode>();
-  const unavailable = new Set<string>();
-  let previewVoice: AudioBufferSourceNode | undefined;
-  let epoch = 0, previewEpoch = 0, mixer: DynamicsCompressorNode | null = null;
-  const uri = (id: string) => urls[`./local-sfx/${id}.opus`];
-  const load = (ctx: AudioContext, id: string) => {
-    if (!uri(id) || unavailable.has(id)) return Promise.resolve(undefined);
+  const missing = new Set<string>();
+  const last = new Map<string, number>();
+  let state: { node: AudioBufferSourceNode; gain: GainNode; priority: number } | undefined;
+  let waiting: { serial: number; priority: number } | undefined;
+  let serial = 0, warmed: AudioContext | null = null;
+
+  function load(ctx: AudioContext, id: string) {
+    const url = urls['./local-sfx/' + id + '.opus'];
+    if (!url || missing.has(id)) return Promise.resolve(undefined);
     const cached = buffers.get(id);
     if (cached) return Promise.resolve(cached);
     const existing = pending.get(id);
     if (existing) return existing;
-    const task = fetch(uri(id))
-      .then(res => { if (!res.ok) throw new Error('SFX request failed'); return res.arrayBuffer(); })
+    const task = fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error('Sound unavailable');
+        return response.arrayBuffer();
+      })
       .then(bytes => ctx.decodeAudioData(bytes))
       .then(buffer => { buffers.set(id, buffer); return buffer; })
-      .catch(() => { if (ctx.state !== 'closed') unavailable.add(id); return undefined; })
+      .catch(() => { if (ctx.state !== 'closed') missing.add(id); return undefined; })
       .finally(() => { pending.delete(id); });
     pending.set(id, task);
     return task;
-  };
-  const end = (node: AudioBufferSourceNode) => {
-    const gain = voices.get(node);
-    if (!gain) return;
-    if (node === previewVoice) previewVoice = undefined;
-    voices.delete(node); node.disconnect(); gain.disconnect();
-  };
-  const stop = () => {
-    epoch++; last.clear();
-    for (const node of voices.keys()) { node.stop(); end(node); }
-  };
-  const voice = (ctx: AudioContext, buffer: AudioBuffer, kind: UiCue, volume: number) => {
-    if (!mixer || mixer.context !== ctx) {
-      mixer = ctx.createDynamicsCompressor();
-      // The compressor is a final guard for rapid, overlapping transients.
-      mixer.connect(ctx.destination);
-    }
-    if (voices.size >= maxVoices) {
-      const oldest = voices.keys().next().value!; oldest.stop(); end(oldest);
-    }
-    const node = ctx.createBufferSource(), gain = ctx.createGain();
-    node.buffer = buffer; gain.gain.value = volume * (levels[kind] ?? .5);
-    node.connect(gain); gain.connect(mixer);
-    voices.set(node, gain); node.onended = () => end(node); node.start();
-    return node;
-  };
-  let warmed: AudioContext | null = null;
+  }
+
+  function stopVoice(fade: boolean) {
+    const active = state;
+    state = undefined;
+    if (!active) return;
+    const now = active.node.context.currentTime;
+    if (!fade) { active.node.stop(); return; }
+    active.gain.gain.setTargetAtTime(0, now, .005);
+    active.node.stop(now + .025);
+  }
+
   return {
-    stop,
+    stop() { waiting = undefined; last.clear(); stopVoice(false); },
     warm(ctx: AudioContext) {
       if (warmed === ctx) return;
       warmed = ctx;
-      // The full curated pack is small; warm common controls first, then outcome sounds.
-      const keys = ['confirm', 'open', 'cancel', 'tab', 'toggle', 'map', 'adjust', 'hover', 'reward', 'complete', 'error'] as const;
-      void (async () => {
-        for (const kind of keys) {
-          if (ctx.state === 'closed') break;
-          await Promise.all(soundOptions(kind, urls).map(clip => load(ctx, clip.id)));
-        }
-      })();
+      for (const id of new Set(Object.values(fixedSounds))) if (id) void load(ctx, id);
     },
-    play(ctx: AudioContext, cue: CueRequest, read: () => {volume: number; choices: UiSoundChoices} | null, fallback: () => void) {
-      const initial = read();
-      if (!initial) return;
-      const {kind, clip, preview} = cue, at = performance.now();
-      if (!preview && at - (last.get(kind) ?? -Infinity) < (groups[kind] ?? 55)) return;
-      last.set(kind, at);
-      const clips = soundOptions(kind, urls);
-      const index = counts.get(kind) ?? 0;
-      const chosen = clips.find(item => item.id === (clip ?? initial.choices[kind])) ?? clips[index % clips.length];
-      if (!clip && !initial.choices[kind] && clips.length) counts.set(kind, index + 1);
-      if (preview && previewVoice) { previewVoice.stop(); end(previewVoice); }
-      const generation = epoch, previewId = preview ? ++previewEpoch : 0;
-      const finish = (sample?: AudioBuffer) => {
-        const current = read();
-        if (!current || epoch !== generation || (preview && previewId !== previewEpoch) || ctx.state !== 'running') return;
-        if (sample) {
-          const node = voice(ctx, sample, kind, current.volume);
-          if (preview) previewVoice = node;
-        }
-        else fallback();
-      };
-      const cached = chosen && buffers.get(chosen.id);
-      if (ctx.state === 'running' && (cached || !chosen)) { finish(cached); return; }
+    play(ctx: AudioContext, kind: UiCue, readVolume: () => number) {
+      const id = fixedSounds[kind];
+      if (!id || !urls['./local-sfx/' + id + '.opus'] || readVolume() <= 0) return;
+      const level = priority(kind), time = performance.now();
+      if (level < Math.max(state?.priority ?? 0, waiting?.priority ?? 0)
+        || time - (last.get(id) ?? -Infinity) < (kind === 'adjust' ? 145 : level === 3 ? 350 : 80)) return;
+      last.set(id, time);
+      const request = ++serial;
+      waiting = { serial: request, priority: level };
       const ready = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
-      const loaded = chosen && load(ctx, chosen.id);
-      void ready.then(async () => {
-        if (!loaded) { finish(); return; }
-        let timeout: number | undefined;
-        const sample = await (preview ? loaded : Promise.race([loaded, new Promise<undefined>(resolve => { timeout = window.setTimeout(resolve, 110); })]));
-        clearTimeout(timeout);
-        // A stale normal action should not produce a late click when audio activation was deferred.
-        if (preview || performance.now() - at < 260) finish(sample);
-      }).catch(() => undefined);
+      void Promise.all([ready, load(ctx, id)]).then(([, buffer]) => {
+        if (waiting?.serial !== request) return;
+        waiting = undefined;
+        const volume = readVolume();
+        if (!buffer || ctx.state !== 'running' || volume <= 0 || performance.now() - time > 260) return;
+        stopVoice(true);
+        const node = ctx.createBufferSource(), gain = ctx.createGain();
+        node.buffer = buffer; gain.gain.value = volume;
+        node.connect(gain); gain.connect(ctx.destination);
+        state = { node, gain, priority: level };
+        node.onended = () => {
+          if (state?.node === node) state = undefined;
+          node.disconnect(); gain.disconnect();
+        };
+        node.start();
+      }).catch(() => { if (waiting?.serial === request) waiting = undefined; });
     },
   };
 }

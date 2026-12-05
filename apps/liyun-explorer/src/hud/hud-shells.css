@@ -207,7 +207,7 @@ html[data-ambient='off'] .hud-dock-button::before { display: none; }
 }
 .hud-announce .ly-icon { width: 20px; height: 20px; color: var(--gold-300); flex: none; }
 
-/* 上下文卡内容不定位，由 HudFrame 的 context 锚点统一占位。 */
+/* 定位说明浮层沿用 HUD 的切角纸面。 */
 .hud-context-card {
   width: 100%;
   padding: var(--sp-2);
@@ -218,26 +218,6 @@ html[data-ambient='off'] .hud-dock-button::before { display: none; }
   box-shadow: var(--q-shadow);
   pointer-events: auto;
 }
-.hud-context-actions { display: flex; align-items: center; gap: var(--sp-1); }
-.hud-context-toggle {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  min-height: 46px;
-  flex: none;
-  padding: var(--sp-2);
-  border: 1px solid var(--gold-400);
-  border-radius: var(--r-cut);
-  background: transparent;
-  color: var(--gold-200);
-}
-.hud-context-toggle:hover { background: var(--jade-700); }
-.hud-context-toggle:active { background: var(--jade-800); }
-.hud-context-toggle:focus-visible { outline-offset: -3px; }
-.hud-context-toggle svg { width: 24px; height: 24px; }
-.hud-context-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
-.hud-context-details { overflow: hidden; }
-.hud-context-details-inner { padding: 0 var(--sp-1) var(--sp-1); max-height: min(30cqh, 220px); overflow: auto; overscroll-behavior: contain; }
 
 /* ── 矮屏横屏：只压密度，不压命中区 ──────────────────────
    铁律：任何可点目标最短边 ≥44px。这里通过缩小字号/内边距/隐藏次要文字

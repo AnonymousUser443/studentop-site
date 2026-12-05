@@ -34,7 +34,7 @@ export function useHotkeys(actions: HotkeyActions, enabled: boolean): void {
       if (isTypingTarget(event.target)) return;
 
       switch (event.key.toLowerCase()) {
-        case 'a': event.preventDefault(); emitUiSound('open'); run('onActivities'); break;
+        case 'a': event.preventDefault(); emitUiSound('activity-open'); run('onActivities'); break;
         case 'c': event.preventDefault(); emitUiSound('open'); run('onCollection'); break;
         case 'm': event.preventDefault(); emitUiSound('map'); run('onCenter'); break;
         case 'f': event.preventDefault(); emitUiSound('toggle'); run('onFullscreen'); break;
