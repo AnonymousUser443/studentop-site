@@ -176,23 +176,44 @@ function workshop(v: VoxelVolume) {
 }
 
 function sports(v: VoxelVolume) {
-  v.box(-44,0,-23,44,1,25,m.paver);
-  v.box(-35,1,-17,2,19,16,m.ivory);
-  v.box(-34,2,12,1,15,17,m.glassDark);
-  v.box(-37,16,-19,4,19,20,m.sand);
-  for(let x=-34;x<=0;x+=5) v.box(x,2,17,x+2,17,19,m.plaster);
-  for(let y=0;y<5;y++) {
-    v.box(-37+y,19+y,-20+y,4-y,20+y,21-y,y%2?m.ivory:m.concrete);
-    if(y%2===0) v.box(-31+y,20+y,-7+y,-1-y,21+y,6-y,m.glass);
+  v.box(-49,0,-28,49,1,36,m.olive);
+  v.box(-42,1,-23,43,2,24,m.paver);
+  v.box(-36,2,-20,6,26,14,m.plaster);
+  v.box(-37,3,-18,-35,9,13,m.glassBlue);
+  v.box(-37,18,-18,-35,24,13,m.glassDark);
+  v.box(-36,9,-18,-35,10,13,m.zinc);
+  v.box(-35,18,13,6,26,15,m.glassBlue);
+  for (let x=-34;x<6;x+=4) {
+    v.box(x,18,14,x+1,25,15,m.glassRoof);
+    v.box(x,3,14,x+1,17,15,m.concrete);
   }
-  v.box(2,1,-14,38,16,16,m.steel);
-  v.box(3,5,14,36,13,17,m.glass);
-  for (let x=4;x<36;x+=5) v.box(x,2,16,x+1,14,18,m.glassRoof);
-  for (const start of [4,16,28]) for (let tier=0;tier<4;tier++) {
-    v.box(start+tier,16+tier,-16+tier,start+11-tier,17+tier,19-tier,tier%2?m.ivory:m.zinc);
-  }
-  stairs(v,-22,-1,21,3,m.plaster);
-  for (let x=-33;x<38;x+=10) v.box(x,1,21,x+5,2,24,m.hedge);
+  for (const x of [-22,-15,0]) v.box(x,3,13,x+2,18,15,m.glassDark);
+  for (let z=-17;z<14;z+=3) v.box(-37,18,z,-36,24,z+1,m.glassRoof);
+  v.box(5,2,-14,17,29,13,m.steel);
+  v.box(5,2,12,17,29,16,m.glassDark);
+  for (const x of [6,10,14]) v.box(x,4,15,x+1,29,16,m.glassRoof);
+  for (let y=7;y<28;y+=5) v.box(5,y,15,17,y+1,16,m.steel);
+  stairs(v,6,16,16,2,m.concrete);
+  v.box(17,2,-19,40,20,13,m.ivory);
+  for (let x=18;x<40;x+=4) v.box(x,3,13,x+1,18,14,m.concrete);
+  v.box(18,17,13,39,19,14,m.zinc);
+
+  // The thin silver eaves extend past the folded, darker soffits.
+  const canopy = (start: number, end: number, back: number, top: (t: number) => number, tip: (t: number) => number) => {
+    for (let x=start;x<end;x++) {
+      const t = (x-start)/(end-start-1), y = top(t), front = tip(t);
+      v.box(x,y-1,back,x+1,y+1,front,m.glassRoof);
+      v.box(x,y-2,front-1,x+1,y+1,front,m.zinc);
+      for (let z=back;z<front-1;z++) {
+        const fold = Math.min(4, Math.floor((front-z)/5));
+        const rib = (Math.floor((x-start)/3) + Math.floor((z-back)/4)) % 3 === 0;
+        v.box(x,y-2-fold,z,x+1,y-1,z+1,rib?m.steel:m.glassDark);
+      }
+    }
+  };
+  canopy(-48,8,-24,t=>34-Math.round(6*t),t=>32-Math.round(12*t));
+  canopy(3,22,-19,t=>35-Math.round(2*t),t=>22+Math.round(2*t));
+  canopy(16,49,-23,t=>23-Math.round(t),t=>19+Math.round(7*t));
 }
 
 function motto(v: VoxelVolume) {
@@ -249,22 +270,65 @@ function lake(v: VoxelVolume) {
 }
 
 function square(v: VoxelVolume) {
-  v.box(-38,0,-28,38,2,27,m.concrete);
-  v.box(-35,2,-25,35,3,24,m.ivory);
-  for(let x=-34;x<35;x+=7) v.box(x,2,-25,x+1,3,24,m.paver);
-  for(let z=-24;z<24;z+=7) v.box(-35,2,z,35,3,z+1,m.paver);
-  v.oval(0,-1,15,13,2,3,m.sand);
-  v.oval(0,-1,13,11,2,3,m.concrete);
-  v.oval(0,-1,11,9,2,3,m.ivory);
-  v.box(-27,3,-23,27,6,-19,m.sand);
-  v.box(-22,6,-23,22,7,-19,m.ivory);
-  stairs(v,-15,15,-17,4,m.concrete);
-  for(const x of [-31,31]) for(const z of [-18,-2,16]) {
-    v.box(x-4,2,z-4,x+4,4,z+4,m.path); tree(v,x,z,13+Math.abs(z)%4,m.pine,m.leaf,4);
+  v.box(-46,0,-34,46,1,35,m.concrete);
+  v.box(-45,1,-11,45,2,34,m.plaster);
+  for (let x=-42;x<45;x+=6) v.box(x,1,-11,x+1,2,34,m.concrete);
+  for (let z=-10;z<34;z+=5) v.box(-45,1,z,45,2,z+1,m.concrete);
+  for (const x of [-33,32]) v.box(x,1,-11,x+2,2,34,m.mortar);
+
+  // Glazed entry bays sit between two receding window ribbons.
+  v.box(-24,1,-32,24,20,-12,m.plaster);
+  v.box(-24,20,-32,24,21,-12,m.ivory);
+  v.box(-20,13,-12,20,17,-11,m.glassBlue);
+  v.box(-17,2,-13,17,11,-11,m.glassDark);
+  for (let x=-19;x<20;x+=4) {
+    v.box(x,13,-11,x+1,17,-10,m.concrete);
+    if (Math.abs(x) < 17) v.box(x,2,-11,x+1,11,-10,m.steel);
   }
-  for (const x of [-23,23]) for (const z of [-9,11]) {
-    v.box(x,3,z,x+1,10,z+1,m.iron); v.box(x-1,10,z-1,x+2,12,z+2,m.lamp);
+  v.box(-18,6,-12,18,7,-10,m.glassRoof);
+  v.box(-19,8,-12,19,9,-8,m.zinc);
+  for (let i=0;i<3;i++) v.box(-12,1,-11+i,13,4-i,-10+i,m.concrete);
+  for (const sign of [-1,1]) for (let side=21;side<=43;side++) {
+    const front = -10-Math.round(((side-21)/23)**2*8);
+    const x = sign > 0 ? side : -side-1;
+    const roof = side < 31 ? 19 : 15;
+    v.box(x,1,-31,x+1,roof,front,m.plaster);
+    v.box(x,roof-1,-31,x+1,roof,front+1,m.ivory);
+    if (side >= 30 || side === 25) {
+      const pane = side % 4 ? m.glassBlue : m.glassRoof;
+      v.box(x,4,front-1,x+1,7,front,pane);
+      v.box(x,9,front-1,x+1,12,front,pane);
+    }
   }
+
+  const z = 15;
+  v.box(-14,2,z-5,14,7,z+5,m.ink);
+  v.box(-14,6,z-5,14,7,z+5,m.iron);
+  v.box(-11,7,z-3,11,8,z+3,m.ink);
+  v.box(-2,3,z+4,2,5,z+6,m.iron);
+  const metal = (x: number, y: number) => {
+    v.box(x,y,z-1,x+1,y+1,z+1,m.ink);
+    v.box(x,y,z+1,x+1,y+1,z+2,m.iron);
+  };
+  const stroke = (points: readonly (readonly [number, number])[]) => {
+    for (let i=1;i<points.length;i++) {
+      const [ax,ay] = points[i-1], [bx,by] = points[i];
+      const length = Math.max(Math.abs(bx-ax),Math.abs(by-ay));
+      let previousX = ax, previousY = ay;
+      metal(ax,ay);
+      for (let j=1;j<=length;j++) {
+        const x = Math.round(ax+(bx-ax)*j/length), y = Math.round(ay+(by-ay)*j/length);
+        if (x !== previousX && y !== previousY) metal(previousX,y);
+        metal(x,y);
+        previousX=x; previousY=y;
+      }
+    }
+  };
+  stroke([[-10,8],[-8,8],[-7,9],[-6,15],[-5,20],[-4,23],[-3,24],[-1,24],[0,25],[-1,26],[-4,27],[-5,28],[-5,38]]);
+  stroke([[10,8],[8,8],[7,9],[6,14],[5,19],[4,25],[3,27],[1,28],[2,30],[4,31],[5,32],[5,36]]);
+  stroke([[-6,8],[-5,12],[-4,17],[-3,21],[-1,23],[1,23],[3,21],[4,16],[5,11],[6,8]]);
+  stroke([[-3,34],[-2,30],[-1,28],[0,27],[1,27],[2,28],[3,30],[3,42]]);
+  stroke([[-3,34],[-2,32],[0,31],[2,32],[3,34]]);
 }
 
 function field(v: VoxelVolume) {

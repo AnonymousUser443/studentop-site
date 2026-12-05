@@ -24,8 +24,15 @@ const hills = Array.from({ length: 36 }, (_, i): Face => {
 export function createFinaleScene(canvas: HTMLCanvasElement, flight: ReturnType<typeof makeFlight>, reducedMotion: boolean) {
   const models = flight.passes.map(({ site, anchor, at }) => {
     const mesh = makeStudy(site.study, reducedMotion ? 0 : courseCount);
+    // These two fronts are composed for their flyby angles from the photo reference.
+    const heading = (site.study === 'square' ? -170 : site.study === 'sports' ? 156 : 0) * Math.PI / 180;
+    const sin = Math.sin(heading), cos = Math.cos(heading);
+    const orient = ([x,y,z]: Point): Point => [x*cos+z*sin, y, z*cos-x*sin];
     const toWorld = (faces: Face[]) => faces.map(({points, color, normal}): Face => ({
-      points: points.map(([x, y, z]) => [x + anchor[0], y + .09, z + anchor[2]]), color, normal,
+      points: points.map(point => {
+        const [x,y,z] = orient(point);
+        return [x + anchor[0], y + .09, z + anchor[2]];
+      }), color, normal: normal && orient(normal),
     }));
     const pieces = mesh.pieces.map(piece => ({ ...piece, faces: toWorld(piece.faces) }));
     const [x,,z] = flight.cameraAt(at).eye;

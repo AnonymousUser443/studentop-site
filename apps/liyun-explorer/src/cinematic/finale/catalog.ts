@@ -18,7 +18,7 @@ export const finalPreviewSites: FinaleSite[] = publishedTen.map(([study, name, u
 
 export function finaleSites(catalog: readonly Site[]): FinaleSite[] {
   if (catalog.length !== 10) return finalPreviewSites;
-  return catalog.map(({ name, uv }) => ({ name, uv, study: finalPreviewSites.find(site => site.name === name)?.study
+  return catalog.map(({ name, uv }) => ({ name, uv, study: finalPreviewSites.find(site => site.name === (name === '体育馆' ? '文体中心' : name))?.study
     ?? (/图书馆/.test(name) ? 'library' : /文博中心/.test(name) ? 'museum' : 'marker') }));
 }
 

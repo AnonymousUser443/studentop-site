@@ -140,7 +140,12 @@ pwsh -File scripts/fonts-build.ps1 -SerifSource "C:/Windows/Fonts/NotoSerifSC-VF
 从仓库根执行 `node apps/liyun-explorer/scripts/asset-manifest.mjs --check`，只比较当前素材与已提交清单，不改文件。脚本通过 import.meta.url 定位应用根，不受执行 cwd 影响；主动更新素材后去掉 --check 才重建 [清单](asset-manifest.json)。文件缺失、符号链接或哈希差异都会失败，不把异常当作通过。
 ## 打卡演出素材
 
-`public/assets/checkin-paper/` 收录用户提供的十张宣纸插画以及文化广场、文体中心两张示意插画，均为 960 × 720 WebP。文化广场参考校训石插画的笔触，呈现秋日铺石广场与展板。文体中心参考文萃圆楼插画的配色，呈现白柱挑檐和银顶。两张示意图均通过内置 ImageGen 绘制，按地标名用于详情明信片、图鉴和打卡演出。
+`public/assets/checkin-paper/` 中的宣纸插画用在地标明信片、图鉴和打卡演出。2026-12-05 用内置 ImageGen 根据用户提供的实拍更新文化广场和体育馆（正式目录名为「文体中心」）。生成原图均为 1448 × 1086，交付图均为 960 × 720 WebP。
+
+| 地标 | 实拍文件 | 生成要求 | 运行时素材 |
+| --- | --- | --- | --- |
+| 文化广场 | `266857.heic` | 保留实际视角、黑色镂空雕塑、石座与学生服务中心的弧形双翼。以校训石插画为笔触参考，淡化人车与临时杂物。 | `plaza-reference.webp` |
+| 体育馆（文体中心） | `266858.heic` | 保留三段深浅和高度各异的挑檐、中央玻璃连廊和开阔草坪。沿用文萃圆楼插画的暖灰、蓝灰与宣纸纹理，省略临时展品。 | `sports-center-reference.webp` |
 
 打卡盖章使用附件「音效.zip」中的「地图解锁.wav」，终章逐字落下使用第 4 段单击音效。`shared/fixed-sounds.mjs` 为每个事件选定录音。十二段源录音裁切后统一至 -19 dBFS 有效 RMS，转为 48 kHz 单声道 Opus，由 Git 忽略的 `src/audio/local-sfx/` 提供。
 
@@ -148,4 +153,4 @@ pwsh -File scripts/fonts-build.ps1 -SerifSource "C:/Windows/Fonts/NotoSerifSC-VF
 
 模型在 `src/cinematic/finale/studies.ts` 中以有材质的体素构建。八个现役景点按高清原片细化。北湖增加湖岸、栈道和楼影，甘棠园增加横向亮窗与池水，文萃圆楼刻出凹进的竖窗，工训楼增加蓝灰窗格、斜撑和底层通口。校训石、南操场、银杏林和丹枫园分别细化刻字、跑道看台、成行树冠和浅色宿舍楼。道路两旁也使用分层的体素树冠。
 
-[十景公开清单](https://liyun.studentop.cn:14355/api/content/published)第 978 版提供本地预演的坐标和名单。文化广场按入口与铺装的空间结构概括，文体中心依据公开条目中的白柱挑檐和三片银顶建模。两处属于示意尺度。压缩包里的文博中心、徐特立图书馆分别保留为对应地标的模型参考。运行时从体素提取可见面，以 GPU 深度缓冲渲染遮挡。
+[十景公开清单](https://liyun.studentop.cn:14355/api/content/published)第 978 版提供本地预演的坐标和名单。文化广场按补拍照片重建中心镂空雕塑、石座、方格铺装和学生服务中心。文体中心重建不对称银灰挑檐、深色折板檐底和蓝灰玻璃连廊。两处体素模型依据单侧视角重建，背面与尺度为演出近似。压缩包里的文博中心、徐特立图书馆分别保留为对应地标的模型参考。运行时从体素提取可见面，以 GPU 深度缓冲渲染遮挡。

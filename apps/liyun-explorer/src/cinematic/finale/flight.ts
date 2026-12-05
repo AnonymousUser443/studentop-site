@@ -19,9 +19,13 @@ export function normal(a: Point): Point {
 export const position = ({uv}: FinaleSite): Point => [(uv.u - .435) * 105, 0, (uv.v - .51) * 99];
 
 const order: readonly Study[] = ['danfeng', 'lake', 'square', 'motto', 'wencui', 'gantang', 'sports', 'workshop', 'ginkgo', 'field'];
-const height: Partial<Record<Study, number>> = { danfeng: 1.45, lake: .40, square: 1.25, motto: .95, wencui: 1.9,
-  gantang: 1.2, sports: 1.75, workshop: 2.65, ginkgo: 1.45, field: .45, library: 2.4, museum: 2.25 };
+const height: Partial<Record<Study, number>> = { danfeng: 1.45, lake: .40, square: 1.82, motto: .95, wencui: 1.9,
+  gantang: 1.2, sports: 2.22, workshop: 2.65, ginkgo: 1.45, field: .45, library: 2.4, museum: 2.25 };
 const broad: readonly Study[] = ['lake', 'square', 'sports', 'workshop', 'field'];
+const referencePass: Partial<Record<Study, readonly [Point, Point]>> = {
+  square: [[4.2, 6.5, -13.1], [-5.8, 4.4, -8.6]],
+  sports: [[-4.8, 7.2, -15.2], [7.5, 3.65, -8.5]],
+};
 type Knot = { at: number; point: Point };
 
 // Hermite interpolation retains velocity between shots. The vertical tangent is
@@ -75,10 +79,13 @@ export function makeFlight(sites: readonly FinaleSite[]) {
     const side = Math.abs(turning) > .43 ? -Math.sign(turning) : index % 3 === 1 ? -1 : 1;
     const wide = broad.includes(site.study) ? 2.3 : site.study === 'gantang' ? 1.4 : 0;
     const aimHeight = height[site.study] ?? 1.5;
-    const subject: Point = site.study === 'gantang' ? [anchor[0],0,anchor[2]+1.35] : anchor;
+    const aimDepth = site.study === 'gantang' ? 1.35 : site.study === 'square' ? -1.05 : 0;
+    const subject: Point = [anchor[0], 0, anchor[2]+aimDepth];
+    const reference = referencePass[site.study];
+    const frame = ([x,y,z]: Point): Point => [anchor[0]+x, y, anchor[2]+z];
     eyes.push(
-      { at: at - .52, point: offset(anchor, incoming, -10 - wide, side * (4.6 + wide), 6.8 + wide * .7) },
-      { at: at + .33, point: offset(anchor, bisector, -3.5, side * (6.3 + wide), 5.2 + wide * .7) },
+      { at: at - .52, point: reference ? frame(reference[0]) : offset(anchor, incoming, -10 - wide, side * (4.6 + wide), 6.8 + wide * .7) },
+      { at: at + .33, point: reference ? frame(reference[1]) : offset(anchor, bisector, -3.5, side * (6.3 + wide), 5.2 + wide * .7) },
     );
     looks.push(
       { at: at - .52, point: offset(subject, outward, .18, 0, aimHeight) },

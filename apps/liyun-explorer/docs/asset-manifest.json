@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-05T03:12:41.483Z",
+  "generatedAt": "2026-12-05T07:04:09.268Z",
   "mapId": "campus-v04-eaa124716c51375f",
   "logicalCanvas": [
     4000,
     4958
   ],
-  "totalBytes": 30945042,
+  "totalBytes": 31243256,
   "files": [
     {
       "path": "public/assets/activity/ambient-room-blur.webp",
@@ -123,6 +123,11 @@
       "sha256": "73f6b5f3833911c7455ed47c084ac4d1ce296ed3b2a6b6de212eb1f9152e905c"
     },
     {
+      "path": "public/assets/checkin-paper/plaza-reference.webp",
+      "bytes": 158388,
+      "sha256": "ef4375cfa18c460ac2867b2073bb159c9aea34e734cda64e42d09c41fe91b004"
+    },
+    {
       "path": "public/assets/checkin-paper/plaza.webp",
       "bytes": 155956,
       "sha256": "1597281f27438aa7a28a64c3e4e2d2c8b1028b846db3bb32b018a2ddc07c425d"
@@ -131,6 +136,11 @@
       "path": "public/assets/checkin-paper/south-field.webp",
       "bytes": 63646,
       "sha256": "e33315d0a3a10efb5c7cb4fefde04bbdafc1c50102ba369c8dfac59f8d18e955"
+    },
+    {
+      "path": "public/assets/checkin-paper/sports-center-reference.webp",
+      "bytes": 139826,
+      "sha256": "b07e27eb0eb8262e8a98e0d7bee6f30d147b7ea3ac31d70f12346cee44cb6a72"
     },
     {
       "path": "public/assets/checkin-paper/sports-center.webp",
