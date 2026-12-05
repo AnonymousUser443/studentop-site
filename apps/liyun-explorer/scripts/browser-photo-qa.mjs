@@ -418,6 +418,7 @@ try {
     }
     if(mode==='wasm') {
       await page.getByRole('button',{name:'关闭面板',exact:true}).click();
+      await page.locator('.collection-modal').waitFor();
       store.db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id);expectedFailures.push('Injected expired session');
       await selectWencui(page);await openPhotoDrawer(page);await page.getByRole('button',{name:'登录已过期，重新登录',exact:true}).click();
       await page.getByPlaceholder('游戏昵称，请勿用真实姓名').waitFor();
