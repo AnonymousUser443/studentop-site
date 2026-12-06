@@ -107,7 +107,14 @@ systemctl reload nginx
 
 http=(curl -fsS --max-time 12 --retry 2 --resolve studentop.cn:443:127.0.0.1)
 url=https://studentop.cn/riyun-defense
-"${http[@]}" "$url/" -o "$stage/served.html"
+# A reload returns before all workers adopt the new route. Wait for the exact
+# release even if an old worker still returns HTTP 200 from the site fallback.
+for attempt in {1..10}; do
+  if "${http[@]}" "$url/" -o "$stage/served.html" && cmp -s "$stage/served.html" "$target/index.html"; then
+    break
+  fi
+  sleep 1
+done
 cmp "$stage/served.html" "$target/index.html"
 "${http[@]}" "$url/$entry" -o "$stage/served.js"
 cmp "$stage/served.js" "$target/$entry"
