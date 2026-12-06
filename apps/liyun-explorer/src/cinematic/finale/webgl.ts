@@ -63,33 +63,51 @@ export function createWebGlScene(gl: WebGLRenderingContext, terrain: Face[], veg
   if (frag) gl.deleteShader(frag);
   const dispose = () => { gl.deleteBuffer(buffer); gl.deleteProgram(program); };
   if (!vert || !frag || !gl.getProgramParameter(program, gl.LINK_STATUS)) { dispose(); return null; }
-  const values: number[] = [];
+  const vertices = (faces: Face[]) => faces.reduce((total, face) => total + Math.max(0, face.points.length - 2) * 3, 0);
+  const sceneVertices = [...vegetation, ...buildings].reduce((total, { settled, construction }) => {
+    total += vertices(settled);
+    for (const { shape, landed } of construction?.motions ?? []) total += vertices(shape) + (landed ? vertices(landed) : 0);
+    return total;
+  }, vertices(terrain));
+  const skyVertices = 18;
+  let values: Float32Array | undefined = new Float32Array((skyVertices + sceneVertices) * 7);
+  let cursor = 0;
+  const shades = new Map<string, number[]>();
+  function push([x, y, z]: Point, [r, g, b]: number[], texture: number) {
+    const packed = values!;
+    packed[cursor++] = x; packed[cursor++] = y; packed[cursor++] = z;
+    packed[cursor++] = r; packed[cursor++] = g; packed[cursor++] = b;
+    packed[cursor++] = texture;
+  }
   function skyBand(a: number, b: number, bottom: string, top: string) {
     const base = color(bottom), peak = color(top), z = .99999;
-    values.push(-1,a,z,...base,-1, 1,a,z,...base,-1, -1,b,z,...peak,-1,
-      -1,b,z,...peak,-1, 1,a,z,...base,-1, 1,b,z,...peak,-1);
+    push([-1,a,z], base, -1); push([1,a,z], base, -1); push([-1,b,z], peak, -1);
+    push([-1,b,z], peak, -1); push([1,a,z], base, -1); push([1,b,z], peak, -1);
   }
   skyBand(-1, -.38, '#273d36', '#987b62');
   skyBand(-.38, .04, '#987b62', '#a1a17d');
   skyBand(.04, 1, '#a1a17d', '#26483f');
-  const skyVertices = values.length / 7;
   function add(faces: Face[], texture: number) {
-    const start = values.length / 7;
+    const start = cursor / 7;
     for (const face of faces) {
-      const shade = color(face.color);
-      const push = (point: Point) => values.push(...point, ...shade, texture);
+      let shade = shades.get(face.color);
+      if (!shade) {
+        shade = color(face.color);
+        shades.set(face.color, shade);
+      }
       for (let i = 1; i < face.points.length - 1; i++) {
-        push(face.points[0]); push(face.points[i]); push(face.points[i + 1]);
+        push(face.points[0], shade, texture); push(face.points[i], shade, texture); push(face.points[i + 1], shade, texture);
       }
     }
-    return { start, count: values.length / 7 - start };
+    return { start, count: cursor / 7 - start };
   }
   const land = add(terrain, .045);
   const ranges = (objects: Geometry<Face[]>[], texture: number) =>
     objects.map(object => mapGeometry(object, faces => add(faces, texture)));
   const plants = ranges(vegetation, .035), sites = ranges(buildings, .115);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(values), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, values, gl.STATIC_DRAW);
+  values = undefined;
   gl.useProgram(program);
   for (const [name, size, offset] of [['aPosition',3,0],['aColor',3,12],['aTexture',1,24]] as const) {
     const location = gl.getAttribLocation(program, name);

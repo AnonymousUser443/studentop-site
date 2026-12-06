@@ -1,4 +1,5 @@
 import { buildGeometry, courseCount, drawGeometry, type Geometry } from './assembly';
+import type { Study } from './catalog';
 import {
   blend, clamp, cross, dot, ease, flightEnd, makeFlight, mix, normal, sub,
 } from './flight';
@@ -21,23 +22,33 @@ const hills = Array.from({ length: 36 }, (_, i): Face => {
     [x+tx*24,7+(i%3)*6,z+tz*24], [x+tx*52,-6,z+tz*52]], color: ['#576e5e', '#657861', '#788267', '#53695b'][i % 4] };
 });
 
+/** Culture Square and the Sports Center are composed for their flyby angles from the photo reference. */
+const studyHeading = (study: Study) => (study === 'square' ? -170 : study === 'sports' ? 156 : 0) * Math.PI / 180;
+
+/** Places a study's settled faces and assembly pieces in world space at its campus anchor. */
+export function placeStudy(study: Study, anchor: Point, mesh: { faces: Face[]; pieces: VoxelPiece[] }) {
+  const heading = studyHeading(study), sin = Math.sin(heading), cos = Math.cos(heading);
+  const orient = ([x, y, z]: Point): Point => [x * cos + z * sin, y, z * cos - x * sin];
+  const toWorld = (faces: Face[]): Face[] => faces.map(({ points, color, normal }): Face => ({
+    points: points.map(point => {
+      const [x, y, z] = orient(point);
+      return [x + anchor[0], y + .09, z + anchor[2]];
+    }),
+    color, normal: normal && orient(normal),
+  }));
+  return {
+    faces: toWorld(mesh.faces),
+    pieces: mesh.pieces.map(piece => ({ ...piece, faces: toWorld(piece.faces), landed: piece.landed && toWorld(piece.landed) })),
+  };
+}
+
 export function createFinaleScene(canvas: HTMLCanvasElement, flight: ReturnType<typeof makeFlight>, reducedMotion: boolean) {
   const models = flight.passes.map(({ site, anchor, at }) => {
     const mesh = makeStudy(site.study, reducedMotion ? 0 : courseCount);
-    // These two fronts are composed for their flyby angles from the photo reference.
-    const heading = (site.study === 'square' ? -170 : site.study === 'sports' ? 156 : 0) * Math.PI / 180;
-    const sin = Math.sin(heading), cos = Math.cos(heading);
-    const orient = ([x,y,z]: Point): Point => [x*cos+z*sin, y, z*cos-x*sin];
-    const toWorld = (faces: Face[]) => faces.map(({points, color, normal}): Face => ({
-      points: points.map(point => {
-        const [x,y,z] = orient(point);
-        return [x + anchor[0], y + .09, z + anchor[2]];
-      }), color, normal: normal && orient(normal),
-    }));
-    const pieces = mesh.pieces.map(piece => ({ ...piece, faces: toWorld(piece.faces) }));
+    const placed = placeStudy(site.study, anchor, mesh);
     const [x,,z] = flight.cameraAt(at).eye;
     const cameraBearing = normal([x - anchor[0], 0, z - anchor[2]]);
-    return { anchor, radius: 16, geometry: buildGeometry(toWorld(mesh.faces), pieces, at, { cameraBearing }), voxels: mesh.voxels };
+    return { anchor, radius: 16, geometry: buildGeometry(placed.faces, placed.pieces, at, { cameraBearing }), voxels: mesh.voxels };
   });
   const campus = makeCampus(models.map(model => model.anchor));
   type Prop = { anchor: Point; radius: number; geometry: Geometry<Face[]> };

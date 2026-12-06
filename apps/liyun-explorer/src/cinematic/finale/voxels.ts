@@ -1,13 +1,13 @@
 export type Point = readonly [x: number, y: number, z: number];
 export type Face = { points: Point[]; color: string; normal?: Point };
-export type VoxelPiece = { faces: Face[]; step: number; direction: number; grows: boolean };
+export type VoxelPiece = { faces: Face[]; landed?: Face[]; step: number; direction: number; grows: boolean };
 export const flightDirections = 8;
 export const rootDirections = 4;
 export const growthStages = 6;
 
 const unit = .12;
 const width = 100, height = 47, depth = 87;
-const palette = [
+export const palette = [
   '#d7ceb1','#e8dfc5','#b7b39e','#9b9a88','#626d65','#32463e',
   '#517473','#6f9690','#395b62','#27434e','#c69a60','#e3be7b',
   '#c1ae83','#a5875c','#7d674a','#865342','#aa6650','#8f4035',
@@ -16,6 +16,7 @@ const palette = [
   '#78916a','#476c59','#365b54','#5a887e','#6f9e8b','#9ab19a',
   '#e9e2cd','#3a3730','#eac98b','#90704f','#b57046','#d69a53',
   '#718581','#929f91','#afbcb3','#b68a63','#8c4a35','#577358',
+  '#e9c3cc',
 ] as const;
 
 export const m = {
@@ -27,6 +28,7 @@ export const m = {
   grass: 31, pine: 32, lake: 33, water: 34, ripple: 35, lily: 36,
   paint: 37, ink: 38, warm: 39, wood: 40, mapleDark: 41, maple: 42,
   steel: 43, zinc: 44, glassRoof: 45, quartz: 46, redwood: 47, field: 48,
+  blossom: 49,
 } as const;
 
 function shade(hex: string, level: number) {

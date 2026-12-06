@@ -24,7 +24,10 @@ const height: Partial<Record<Study, number>> = { danfeng: 1.45, lake: .40, squar
 const broad: readonly Study[] = ['lake', 'square', 'sports', 'workshop', 'field'];
 const referencePass: Partial<Record<Study, readonly [Point, Point]>> = {
   square: [[4.2, 6.5, -13.1], [-5.8, 4.4, -8.6]],
-  sports: [[-4.8, 7.2, -15.2], [7.5, 3.65, -8.5]],
+  // Keep the second knot above the Sports Center canopy.
+  sports: [[-4.8, 7.2, -15.2], [7.5, 5.2, -8.5]],
+  // Approach from the open side of the track, with the grandstand behind it.
+  field: [[10.2, 8.0, 8.3], [-5.0, 7.25, 8.3]],
 };
 type Knot = { at: number; point: Point };
 

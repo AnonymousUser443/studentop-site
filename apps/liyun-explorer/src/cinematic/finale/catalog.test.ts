@@ -1,11 +1,41 @@
 import { expect, it } from 'vitest';
 import { finaleSites, finalPreviewSites, finishedTenSights } from './catalog';
 import { makeStudy } from './studies';
-import { flightEnd, makeFlight, sub } from './flight';
-import { flightDirections, m, VoxelVolume, type Point } from './voxels';
+import { blend, dot, flightEnd, makeFlight, sub } from './flight';
+import { flightDirections, m, VoxelVolume, type Face, type Point } from './voxels';
 import { buildGeometry, courseCount, drawGeometry } from './assembly';
+import { placeStudy } from './scene';
 
 const roster = finalPreviewSites.map((site, i) => ({ ...site, id: `published-${i}` }));
+
+function pointTriangleDistance(p: Point, a: Point, b: Point, c: Point) {
+  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a);
+  const d1 = dot(ab, ap), d2 = dot(ac, ap);
+  if (d1 <= 0 && d2 <= 0) return Math.hypot(...ap);
+  const bp = sub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp);
+  if (d3 >= 0 && d4 <= d3) return Math.hypot(...bp);
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) return Math.hypot(...sub(p, blend(a, b, d1 / (d1 - d3))));
+  const cp = sub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp);
+  if (d6 >= 0 && d5 <= d6) return Math.hypot(...cp);
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) return Math.hypot(...sub(p, blend(a, c, d2 / (d2 - d6))));
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return Math.hypot(...sub(p, blend(b, c, (d4 - d3) / (d4 - d3 + (d5 - d6)))));
+  const sum = va + vb + vc, v = vb / sum, w = vc / sum;
+  const closest: Point = [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
+  return Math.hypot(...sub(p, closest));
+}
+
+function distanceToFaces(eye: Point, faces: Face[]) {
+  let best = Infinity;
+  for (const face of faces) {
+    // Faces are merged quads as wide as the plot, so only faces with no corner in reach are skipped.
+    if (!face.points.some(point => Math.hypot(...sub(point, eye)) < 13)) continue;
+    for (let i = 1; i < face.points.length - 1; i++) best = Math.min(best, pointTriangleDistance(eye, face.points[0], face.points[i], face.points[i + 1]));
+  }
+  return best;
+}
 
 it('uses the current published sites and triggers only at the new completion', () => {
   const all = roster.map(site => site.id);
@@ -44,6 +74,31 @@ it('holds every site in view and carries camera velocity through all ten passes'
     }
   }
   expect(flight.cameraAt(26.2).eye[1]).toBeGreaterThan(flight.cameraAt(flightEnd).eye[1] + 60);
+});
+
+it('keeps the camera outside every landmark surface while it passes', () => {
+  const flight = makeFlight(finalPreviewSites);
+  for (const { site, anchor, at } of flight.passes) {
+    const placed = placeStudy(site.study, anchor, makeStudy(site.study));
+    let closest = Infinity;
+    for (let time = at - 1.2; time <= at + 1.2; time += 1 / 30) closest = Math.min(closest, distanceToFaces(flight.cameraAt(time).eye, placed.faces));
+    // The WebGL near plane sits at .57, so anything closer than that is cut open on screen.
+    expect(closest, site.study).toBeGreaterThan(.8);
+  }
+});
+
+it('keeps the silver ginkgo grove and its buildings out of the South Field plot', () => {
+  const { passes } = makeFlight(finalPreviewSites);
+  const field = passes.find(pass => pass.site.study === 'field')!.anchor;
+  const grove = passes.find(pass => pass.site.study === 'ginkgo')!.anchor;
+  const { faces } = placeStudy('ginkgo', grove, makeStudy('ginkgo'));
+  // Includes the outlying floodlights and the back of the grandstand.
+  const bounds = { x: [field[0] - 5.35, field[0] + 5.35], z: [field[2] - 4.68, field[2] + 3.36] };
+  for (const face of faces) {
+    const x = face.points.map(point => point[0]), z = face.points.map(point => point[2]);
+    expect(Math.max(...x) <= bounds.x[0] || Math.min(...x) >= bounds.x[1]
+      || Math.max(...z) <= bounds.z[0] || Math.min(...z) >= bounds.z[1]).toBe(true);
+  }
 });
 
 it('merges solid faces and exposes the depth of a cut window', () => {

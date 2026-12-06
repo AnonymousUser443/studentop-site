@@ -3,12 +3,12 @@ import { flightDirections, growthStages, rootDirections, type Face, type Point, 
 
 export const courseCount = 14;
 
-type Motion<T> = { shape: T; at: number; duration: number; origin: Point; bend: Point; grows: boolean };
+type Motion<T> = { shape: T; landed?: T; at: number; duration: number; origin: Point; bend: Point; grows: boolean };
 export type Geometry<T> = { settled: T; construction?: { readyAt: number; motions: Motion<T>[] } };
 
 const rest: Point = [0, 0, 0];
 
-function flyIn({ faces, step, direction }: VoxelPiece, passAt: number, cameraBearing: Point): Motion<Face[]> {
+function flyIn({ faces, landed, step, direction }: VoxelPiece, passAt: number, cameraBearing: Point): Motion<Face[]> {
   const layer = step / (courseCount - 1);
   const angle = (direction / flightDirections + (step % 3) * .035 + passAt * .047) * Math.PI * 2;
   const rayX = Math.cos(angle), rayZ = Math.sin(angle);
@@ -20,7 +20,7 @@ function flyIn({ faces, step, direction }: VoxelPiece, passAt: number, cameraBea
   const duration = .53 + (direction % 3) * .065;
   const lands = passAt - .43 + layer * .88 + (direction % 4) * .023;
   return {
-    shape: faces, at: lands - duration, duration, grows: false,
+    shape: faces, landed, at: lands - duration, duration, grows: false,
     origin: [x, high, z], bend: [x * .40 - z * side, high * .4 + .8, z * .40 + x * side],
   };
 }
@@ -53,7 +53,12 @@ export function mapGeometry<T, U>(geometry: Geometry<T>, map: (shape: T) => U): 
   const { settled, construction } = geometry;
   return {
     settled: map(settled),
-    construction: construction && { ...construction, motions: construction.motions.map(motion => ({ ...motion, shape: map(motion.shape) })) },
+    construction: construction && {
+      ...construction,
+      motions: construction.motions.map(({ shape, landed, ...motion }) => ({
+        ...motion, shape: map(shape), landed: landed === undefined ? undefined : map(landed),
+      })),
+    },
   };
 }
 
@@ -65,6 +70,10 @@ export function drawGeometry<T>(geometry: Geometry<T>, time: number, draw: (shap
   }
   for (const motion of construction.motions) {
     if (time < motion.at) continue;
+    if (motion.landed !== undefined && time >= motion.at + motion.duration) {
+      draw(motion.landed, rest, false);
+      continue;
+    }
     const timeInMotion = ease(clamp((time - motion.at) / motion.duration));
     const remaining = 1 - timeInMotion;
     const from = remaining ** 2, arc = 2 * timeInMotion * remaining;
