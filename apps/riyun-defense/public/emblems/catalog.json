@@ -1,0 +1,2841 @@
+{
+  "title": "理韵寻踪 · 徽记素材库",
+  "count": 154,
+  "generator": "ImageGen (built-in)",
+  "referenceAsset": "原神参考图1.png",
+  "referenceUse": "The actual image was submitted as a visual input for every illustrated source sheet.",
+  "sourceLayout": "13 illustrated sheets, each with 4 columns and 3 rows of separately prompted objects",
+  "review": "Visual review by individual cell; RGBA integrity, safe margins, and pixel uniqueness programmatically verified.",
+  "outputPixels": [
+    320,
+    320
+  ],
+  "format": "RGBA WebP",
+  "groups": [
+    {
+      "family": "journey",
+      "label": "寻途",
+      "source": "exec-533552f4-fe01-4c38-a53e-359cea4c07c8.png",
+      "sourceSha256": "f9a1a5c78f6ab85121d626088f5d5855d70766acdc964a9871cca922bcf4bff2",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"journey\". Row-by-row, left to right:\nRow 1: 1) round moonlit nautical compass with an inward-leaning bronze needle; 2) an S-curved jade walking lane with one golden footprint; 3) a compact moss cloth scholar satchel with a golden flap clasp; 4) a single low arched stone bridge and a tiny pool below.\nRow 2: 1) a single short forest-green travelling boot with cream stitching; 2) a small ancient greengold campus entry gate; 3) one winding path bordered by two golden ginkgo leaves; 4) a folded hand-drawn pocket map with two creases and gold X.\nRow 3: 1) three overlapping moss-green hills with pale teal shadows; 2) a curling translucent saffron silk ribbon wrapped into an S; 3) a single tiny jade wooden boat with ochre oar; 4) a cream moon disk with one overlapping pine branch.",
+      "emblems": [
+        {
+          "id": "journey-moon-compass",
+          "label": "月纹罗盘",
+          "filename": "journey-moon-compass.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            268,
+            270
+          ],
+          "sha256": "ce8290cb8f9be7d6a28e648e7dae6d331345af071f1b75f317c50a446057d28f"
+        },
+        {
+          "id": "journey-silk-route",
+          "label": "金线足迹",
+          "filename": "journey-silk-route.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            246,
+            259
+          ],
+          "sha256": "211de7182d457efb0bd0592dd05f3219a0e2b2149af8d86d18fb8b16d49fa917"
+        },
+        {
+          "id": "journey-scholar-satchel",
+          "label": "书生行囊",
+          "filename": "journey-scholar-satchel.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            274,
+            238
+          ],
+          "sha256": "9793c7ee788308cb71b5c68826664c8d9e84d8f420778d06dd50decafd239780"
+        },
+        {
+          "id": "journey-stone-bridge",
+          "label": "石拱桥",
+          "filename": "journey-stone-bridge.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            303,
+            199
+          ],
+          "sha256": "c50a8c138a33d0d36b7690bf0105c22f85d12ab596397b2614a29b8eb76902fc"
+        },
+        {
+          "id": "journey-travel-boot",
+          "label": "踏野短靴",
+          "filename": "journey-travel-boot.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            236,
+            248
+          ],
+          "sha256": "27477566e8374413e8bfa07945f49659e12e3f72fb3c6afbccc6feb8efa671c0"
+        },
+        {
+          "id": "journey-starting-gate",
+          "label": "起行校门",
+          "filename": "journey-starting-gate.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            308,
+            230
+          ],
+          "sha256": "08204a7b5ef63d176b0f9ce5bf4262ddc7307283a1207c394be5f14a509d326d"
+        },
+        {
+          "id": "journey-ginkgo-trail",
+          "label": "银杏小径",
+          "filename": "journey-ginkgo-trail.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            233,
+            255
+          ],
+          "sha256": "fc6667fd21fd29e170f61346f2ad5df1915c4d516bf4eae381a59fcf43c1c11a"
+        },
+        {
+          "id": "journey-traveller-map",
+          "label": "行路折图",
+          "filename": "journey-traveller-map.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            318,
+            216
+          ],
+          "sha256": "b06531990afd84f90ed0cbd34ff44c03c7afd310948f58c6d0cad29c5c2aefb9"
+        },
+        {
+          "id": "journey-hillside",
+          "label": "远山叠翠",
+          "filename": "journey-hillside.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            294,
+            199
+          ],
+          "sha256": "a51bd64e37240104e876a1c5cbd8c1214f3a1059aa2a62989b17ef138d42adc1"
+        },
+        {
+          "id": "journey-trail-ribbon",
+          "label": "寻路绸带",
+          "filename": "journey-trail-ribbon.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            252,
+            265
+          ],
+          "sha256": "69e6359c40fdbe1c17cae9bcd65dfa20f2e4c7bad2bf4246ae9f21e53b80b1f9"
+        },
+        {
+          "id": "journey-evening-boat",
+          "label": "暮色一叶舟",
+          "filename": "journey-evening-boat.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            288,
+            187
+          ],
+          "sha256": "4d42cc591d38a0ef4b937c41cf9ecb87d8a842b97039171d056be4d7e17f5cd8"
+        },
+        {
+          "id": "journey-moonrise",
+          "label": "松梢月出",
+          "filename": "journey-moonrise.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            305,
+            208
+          ],
+          "sha256": "fefff652e9042ff13c8a30ade425500c11778269127e37b011970675bd62a692"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "geography",
+      "label": "筑境测绘",
+      "source": "exec-6148e174-6fb6-4619-8072-a2a6098aeaf9.png",
+      "sourceSha256": "bbc3fd8812c246bdbd47b30ece194193a5cd9fc5b1d221111a6191ebe8b5c52f",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"geography\". Row-by-row, left to right:\nRow 1: 1) a distinctly elongated antique bronze survey pin with jade eye and gold coordinate cross; 2) a small folded green square plane with a pale gold coordinate grid; 3) an antique split bronze directional arrow angled northeast; 4) a diminutive surveyor tripod seen side-on.\nRow 2: 1) two overlapping grid-cut jade tiles, one slightly warped; 2) a triangle of three golden survey rivets on a piece of jade paper; 3) a pair of jade and brass surveying binoculars; 4) a green ring with a gold token visibly entering its edge.\nRow 3: 1) one irregular round jade lake with ripples and one low rocky shoreline; 2) a simple two-post Chinese lakeside pavilion in jade and honey lime; 3) three closed irregular contours in sage arranged like concentric topographic paper-cut; 4) one jade French curve ruler with three fine warm gold tick marks.",
+      "emblems": [
+        {
+          "id": "geography-survey-pin",
+          "label": "校园标定点",
+          "filename": "geography-survey-pin.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            198,
+            290
+          ],
+          "sha256": "edf3db0214ffdc561123bb6a972ea8676b69f813d1a0a9bcc72d97d42c9c71ee"
+        },
+        {
+          "id": "geography-campus-grid",
+          "label": "校园经纬网",
+          "filename": "geography-campus-grid.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            294,
+            219
+          ],
+          "sha256": "312c2c5d8c2e74db6096f6960880ed53b505337d29141a72639a22d82a49677b"
+        },
+        {
+          "id": "geography-location-needle",
+          "label": "位置指针",
+          "filename": "geography-location-needle.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            261,
+            249
+          ],
+          "sha256": "b02e77f316c972f1b1065414ce37cc9d050986d4bd0c2f736fabfb4e4a6550be"
+        },
+        {
+          "id": "geography-survey-tripod",
+          "label": "测绘三脚架",
+          "filename": "geography-survey-tripod.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            195,
+            278
+          ],
+          "sha256": "73371b166aabcf7bbf8588ce7819262070d8bdf8a9a3edfa718876bd90a23034"
+        },
+        {
+          "id": "geography-map-uv",
+          "label": "UV 网格",
+          "filename": "geography-map-uv.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            288,
+            243
+          ],
+          "sha256": "1e35c65ba63348fd825c2110f614aeb0fa053d7a558cc8cb50e1f5ccf1b0d02e"
+        },
+        {
+          "id": "geography-control-points",
+          "label": "控制点",
+          "filename": "geography-control-points.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            292,
+            242
+          ],
+          "sha256": "08cd350a95316898dacd55bd15d1fffb1090c4dc305246a7102ca48d1b68b4f1"
+        },
+        {
+          "id": "geography-field-binoculars",
+          "label": "观测双筒",
+          "filename": "geography-field-binoculars.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            286,
+            241
+          ],
+          "sha256": "9f32884db4f26150c83285e5c64b26f8cb6d41f7cd44e2629f19ca1b71a33de8"
+        },
+        {
+          "id": "geography-arrival-ring",
+          "label": "到达圈",
+          "filename": "geography-arrival-ring.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            281,
+            252
+          ],
+          "sha256": "505a880495ce197c95084df1d791ec72e925fc8570d249e049eed20768d660f7"
+        },
+        {
+          "id": "geography-tea-lake",
+          "label": "碧湖",
+          "filename": "geography-tea-lake.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            298,
+            225
+          ],
+          "sha256": "dd6cdef5866258868367d884cbaf74991254441d59406f3fbbe118375b87ef6f"
+        },
+        {
+          "id": "geography-northlake-pavilion",
+          "label": "北湖小亭",
+          "filename": "geography-northlake-pavilion.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            274,
+            259
+          ],
+          "sha256": "5985e13741a3dda30deb73c1cd263e818b0fb9e3bd161e844890b9fc60bb9ab3"
+        },
+        {
+          "id": "geography-contours",
+          "label": "等高线",
+          "filename": "geography-contours.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            294,
+            245
+          ],
+          "sha256": "64d141ad9799e6139e7f6faf0186065603d8712e11e2faf2bb82d319f31f9ab5"
+        },
+        {
+          "id": "geography-bent-ruler",
+          "label": "曲线标尺",
+          "filename": "geography-bent-ruler.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            303,
+            185
+          ],
+          "sha256": "af03d03502104d5f8b3f572bf0432613150b0be00681f862b4c230be4eae3778"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "studio",
+      "label": "共绘工坊",
+      "source": "exec-a7e5715e-8158-40e6-80fa-9f63276bca19.png",
+      "sourceSha256": "c95b5f3390e127e6a66b1f6ac213cd2d034c378dfc0e2d5eeddc8856e6ae12c3",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"studio\". Row-by-row, left to right:\nRow 1: 1) wide cream paper scroll on two rounded jade spindles, open across its middle with subtle ink blue drawing; 2) two tea-green brushes joined at their tips with a gold ink stroke; 3) two loose paper sky lanterns linked with a thin ochre thread; 4) six square bronze manipulation handles around an irregular jade plot.\nRow 2: 1) one sculptural bamboo calligraphy brush with weighted jade end; 2) three sheets of soft ivory paper with folded corner and brown clip; 3) a jade ribbon curling backward into a broad recognizable U-turn; 4) two overlapping patches of subtly textured cream paper tied with red ochre twine.\nRow 3: 1) an antique jade and brass latch opened across two boards; 2) small low Chinese drawing table with colored map spread and one stool; 3) a right-and-left branching fork in a jade instrument with gold tip on each branch; 4) a single boat-shaped bronze Chinese desk bell with jade handle.",
+      "emblems": [
+        {
+          "id": "studio-shared-scroll",
+          "label": "共绘长卷",
+          "filename": "studio-shared-scroll.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            288,
+            205
+          ],
+          "sha256": "4bdd558c1fcee7c0c3fef7629cbcc77518834331fcb36c655ede65080156ebf7"
+        },
+        {
+          "id": "studio-paired-brushes",
+          "label": "并肩执笔",
+          "filename": "studio-paired-brushes.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            255,
+            257
+          ],
+          "sha256": "abdd44d60c7910e67a3c0401ca9ec3f35481c63a983d7032d96cc86b1b7faf23"
+        },
+        {
+          "id": "studio-paired-lanterns",
+          "label": "双人同在",
+          "filename": "studio-paired-lanterns.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            238,
+            263
+          ],
+          "sha256": "5af0f961835681d5555ddd9e04c2649acc10080a4ada6c9e1feccb646aadce57"
+        },
+        {
+          "id": "studio-edit-handle",
+          "label": "编辑手柄",
+          "filename": "studio-edit-handle.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            270,
+            202
+          ],
+          "sha256": "0ceb686ae9250433e4409e9a9752a134b125d50c2026be70236ea1bc931d90a1"
+        },
+        {
+          "id": "studio-green-quill",
+          "label": "工坊画笔",
+          "filename": "studio-green-quill.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            234,
+            268
+          ],
+          "sha256": "0e9d74e6c56f7c56ee69c31d54fdfd059d29a48159eee7e369999b2b2296a091"
+        },
+        {
+          "id": "studio-draft-fold",
+          "label": "草稿折页",
+          "filename": "studio-draft-fold.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            247,
+            237
+          ],
+          "sha256": "a082ee0464fe7884ea7b3d6b2d075aa10d1f1bf20cc8f7a751bc92247c56be9d"
+        },
+        {
+          "id": "studio-undo-ribbon",
+          "label": "撤回丝带",
+          "filename": "studio-undo-ribbon.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            262,
+            216
+          ],
+          "sha256": "8ca0e7dabb5edce2d173e5a6ab96da4984e4341deb514e4ac9d88531d2ab5175"
+        },
+        {
+          "id": "studio-merged-patches",
+          "label": "合并文稿",
+          "filename": "studio-merged-patches.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            282,
+            235
+          ],
+          "sha256": "5acfa67d6a4f120e9548063b41697fc923629174300582777c07f54475e3ca9f"
+        },
+        {
+          "id": "studio-revision-clasp",
+          "label": "版本扣",
+          "filename": "studio-revision-clasp.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            243,
+            215
+          ],
+          "sha256": "0634e76dadcfa2012527ec2d43ffd1f749885a01a41c4b307cf83dad422783c2"
+        },
+        {
+          "id": "studio-shared-board",
+          "label": "协作桌案",
+          "filename": "studio-shared-board.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            303,
+            230
+          ],
+          "sha256": "b7583d39f9d3ad57ea375b0efa286b6f20cc66bf8b85439843e594b81f697b1a"
+        },
+        {
+          "id": "studio-conflict-fork",
+          "label": "分岔选择",
+          "filename": "studio-conflict-fork.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            211,
+            254
+          ],
+          "sha256": "daef3d002042927019db2fbd36dc2f65f1c0e6ad28d65098f04bdcb245d5d180"
+        },
+        {
+          "id": "studio-studio-bell",
+          "label": "协作响铃",
+          "filename": "studio-studio-bell.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            225,
+            235
+          ],
+          "sha256": "666e40e04d15509e6d4b2c97677ad5ef9a94af11208568bdc5d9cef6f099eb83"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "hud",
+      "label": "游戏手札",
+      "source": "exec-57f52eec-6efd-461d-b963-6047d479eca4.png",
+      "sourceSha256": "771a17cb0d1817d548cdf46abeaa8f2fa028a1919f02f4d10bcc51efcef486da",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"hud\". Row-by-row, left to right:\nRow 1: 1) one square dark rusty cinnabar seal impression with a creature-free mountain motif, thick textured red border and aged paper; 2) a folded triangular amber letter with warm wax dot; 3) a small jade Chinese thread-bound notebook with aged cream pages; 4) a landscape postcard depicting pine and lake in muted jade.\nRow 2: 1) a camera shutter aperture made from five softly painted pine-green curved leaves; 2) one polished round brass medallion etched simply with a trail; 3) one long muted russet silky Chinese tassel with a jade bead; 4) one half-open old green lacquer documentation box with cream paper visible.\nRow 3: 1) one antique brass wheel with four broad scallops and central jade button; 2) one small retro brass camera with matte jade body and brown strap; 3) one dark green hanging bronze cup chime and ivory clapper ribbon; 4) one tapered ochre silk bookmark ribbon with an open jade ring.",
+      "emblems": [
+        {
+          "id": "hud-cinnabar-seal",
+          "label": "朱印",
+          "filename": "hud-cinnabar-seal.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            206,
+            209
+          ],
+          "sha256": "82fa1dbf89e6faed8b28231e114cccf012db1eb17a06b5a4f5895fbff92f2176"
+        },
+        {
+          "id": "hud-folded-letter",
+          "label": "地标信笺",
+          "filename": "hud-folded-letter.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            254,
+            215
+          ],
+          "sha256": "2eb54bdde5ba7061a3b667e5ccc0c8f8b46066888f7952595b58dab9e0fc76f1"
+        },
+        {
+          "id": "hud-bound-journal",
+          "label": "旅途手札",
+          "filename": "hud-bound-journal.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            220,
+            258
+          ],
+          "sha256": "76229b1308fac703ded8a811cef328a336f64090b5fc0f88954d78e3f3cbe4df"
+        },
+        {
+          "id": "hud-photo-postcard",
+          "label": "收藏明信片",
+          "filename": "hud-photo-postcard.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            278,
+            203
+          ],
+          "sha256": "9a310ea4e7f40bc334db847952576f99127e9ffba7e74cf521ff647c2fb1fd60"
+        },
+        {
+          "id": "hud-shutter-leaves",
+          "label": "快门花叶",
+          "filename": "hud-shutter-leaves.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            235,
+            235
+          ],
+          "sha256": "66041be8756b697a041fcbcc1bccca263c842c1bb66953458884d76861edb9a8"
+        },
+        {
+          "id": "hud-exploration-medal",
+          "label": "寻踪章",
+          "filename": "hud-exploration-medal.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            239,
+            241
+          ],
+          "sha256": "c2b49da506a3d14aed51a4edd2140df6e7a89f03aef06d20682f2c17257cfaa1"
+        },
+        {
+          "id": "hud-menu-tassel",
+          "label": "菜单流苏",
+          "filename": "hud-menu-tassel.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            236,
+            286
+          ],
+          "sha256": "807aebdd0cc7a7513257c56cdd6aaf199a9c2dc2e2b54e136ae6ebd694249962"
+        },
+        {
+          "id": "hud-side-drawer",
+          "label": "手札抽屉",
+          "filename": "hud-side-drawer.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            276,
+            234
+          ],
+          "sha256": "4d48b6230b34dbaf6156f3af850adb0a87b7255d106daae53bc1a182cbc08e23"
+        },
+        {
+          "id": "hud-settings-wheel",
+          "label": "环境配置轮",
+          "filename": "hud-settings-wheel.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            234,
+            236
+          ],
+          "sha256": "691eada8335d96f84d6e506f63e91fe03bef2ad5ae92287801aa3540270d9b7c"
+        },
+        {
+          "id": "hud-photo-shutter",
+          "label": "掌中相机",
+          "filename": "hud-photo-shutter.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            283,
+            208
+          ],
+          "sha256": "ce9d0d90e6091907ae8927914f9748cd7f4eae5976bf97d81659c71128f7bf05"
+        },
+        {
+          "id": "hud-notification-chime",
+          "label": "播报风铃",
+          "filename": "hud-notification-chime.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            158,
+            276
+          ],
+          "sha256": "e8c1d479bc2c1981562815dae913cd04f8c208f88482874f056c767d78b6dad6"
+        },
+        {
+          "id": "hud-archive-tab",
+          "label": "图鉴书签",
+          "filename": "hud-archive-tab.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            169,
+            273
+          ],
+          "sha256": "d9c857b7a16cae29bc466c556c65dd24b0a869d81c2fe6bee44569d268b4f872"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "workshop",
+      "label": "开发沙盘",
+      "source": "exec-22306f03-908e-46ce-968a-e8aaca4872f3.png",
+      "sourceSha256": "275053f1c5455f769e01791a0715a164fd4d01fa98536dc91949f33cfa4c0df9",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"workshop\". Row-by-row, left to right:\nRow 1: 1) an isometric wood and jade development sandbox block containing one tiny campus structure; 2) a bent bronze elbow connector fitted to two square jade housings; 3) a wooden L square crossed by a jade ruler; 4) short tea-stained wooden hammer with a wide clenched handle.\nRow 2: 1) a single coiled golden wire attached to a small olive block; 2) three book-sized overlapping blocks in olive, ochre, and tan arranged diagonally; 3) a compact U-shaped jade clamp with brass screw; 4) small oil lamp with stable amber glow on the top of a jade instrument.\nRow 3: 1) a low embossed pale green tile with three pinholes and golden edge; 2) two unjoined antique green timber beams aligned at one central mortise; 3) one gold and jade machine's circular knob with grooved outside; 4) two independent jade cubes at different heights joined by a tiny bronze bridge.",
+      "emblems": [
+        {
+          "id": "workshop-wood-model",
+          "label": "开发木模",
+          "filename": "workshop-wood-model.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            268,
+            240
+          ],
+          "sha256": "78abf6892319effb08852ce8f786bb575db245206ad28f0406037b8dcc0fe8e1"
+        },
+        {
+          "id": "workshop-brass-joint",
+          "label": "模块接点",
+          "filename": "workshop-brass-joint.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            246,
+            259
+          ],
+          "sha256": "672c61883b390e11ee3bee197bf50de01822e5aca488b957af8d20806cd1fe82"
+        },
+        {
+          "id": "workshop-measure-set",
+          "label": "木匠规尺",
+          "filename": "workshop-measure-set.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            257,
+            247
+          ],
+          "sha256": "1aff95448310d8a7bc3981c546c2dd0c05c39b616466047717cdbdf38fb5d2e2"
+        },
+        {
+          "id": "workshop-wooden-hammer",
+          "label": "木槌",
+          "filename": "workshop-wooden-hammer.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            234,
+            257
+          ],
+          "sha256": "0d5e312490030ab09dd518050b868813f12cbd2461e855b52546a5569b216724"
+        },
+        {
+          "id": "workshop-cable-coil",
+          "label": "连线线盘",
+          "filename": "workshop-cable-coil.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            252,
+            238
+          ],
+          "sha256": "ce3f7fa71fbd7a8169fa99d2c020e4523d6a50d91f59fbaf225e2288bbf54c53"
+        },
+        {
+          "id": "workshop-stacked-layers",
+          "label": "层叠构件",
+          "filename": "workshop-stacked-layers.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            273,
+            238
+          ],
+          "sha256": "19ed08d1f54ec0060315e3e49ca7817c9908b65b786f7fb251ee76c59d947b5d"
+        },
+        {
+          "id": "workshop-assembly-jig",
+          "label": "拼装夹具",
+          "filename": "workshop-assembly-jig.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            227,
+            263
+          ],
+          "sha256": "6bd03cd5cea83784485dd81cc6af4a6afc162068f6a380913dfab92814cc4aa1"
+        },
+        {
+          "id": "workshop-test-lantern",
+          "label": "验收灯",
+          "filename": "workshop-test-lantern.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            164,
+            281
+          ],
+          "sha256": "37dd517ef8c43a23709aa18fee3361e5663b4bb4acab75ec82e8815193c8c58f"
+        },
+        {
+          "id": "workshop-base-plate",
+          "label": "模型地基",
+          "filename": "workshop-base-plate.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            277,
+            214
+          ],
+          "sha256": "17cb91b28d6da10b5ae5fcf5d97180e3ea21e500e407d7917a01b5ddeca023dc"
+        },
+        {
+          "id": "workshop-joining-peg",
+          "label": "装配榫卯",
+          "filename": "workshop-joining-peg.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            297,
+            131
+          ],
+          "sha256": "8888b12f96513441d4023db1f51f9c1567457e5080f6f9b23d7860d39cae7672"
+        },
+        {
+          "id": "workshop-workbench-dial",
+          "label": "交互旋钮",
+          "filename": "workshop-workbench-dial.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            241,
+            239
+          ],
+          "sha256": "61dfabda0ac3f6f8f17316f9888ddf750a8d9c08f8de9d0fb7a3e8d791e92468"
+        },
+        {
+          "id": "workshop-two-builds",
+          "label": "并行构件",
+          "filename": "workshop-two-builds.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            258,
+            234
+          ],
+          "sha256": "e78c328aa7bd482402da476caf1ec106fdcb86d895ef629cb6fa95a59551f3de"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "paper",
+      "label": "宣纸试样",
+      "source": "exec-d8eee426-074d-46d1-a648-6327e04b250b.png",
+      "sourceSha256": "9b1b18c88b8d905909ccd684bacf1ae26aed1dcb3767f71a98e3ef37dfe3fe60",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"paper\". Row-by-row, left to right:\nRow 1: 1) one warm creamy Xuan paper sheet curled into a wave, textured fibers and cast shadows; 2) one off-white paper torn to reveal a circular jade lake underneath; 3) a rounded flat pine-green inkstone with brass brush rest; 4) a single graceful dark sage ink streak on irregular dry edges.\nRow 2: 1) two broad old-gold ginkgo leaves stamped onto the edge of cream paper; 2) one jade and cream curling mist ribbon with visible warm tonal layering; 3) three square swatches of cream, sage, and pale olive paper staggered; 4) a loosely crumpled piece of paper held by ochre thread.\nRow 3: 1) brown-handled craft knife beside one cleanly slanted edge of paper, desk accessory; 2) a narrow irregular torn strip of cream xuan paper with softly revealed long fibers; 3) one outlined page raised from its jade leaf-shaped underlying sheet; 4) an oval cream paper carrying three embossed jade ripples.",
+      "emblems": [
+        {
+          "id": "paper-folded-xuan",
+          "label": "翻折宣纸",
+          "filename": "paper-folded-xuan.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            297,
+            212
+          ],
+          "sha256": "44c53b63393908c4c4dd0b3e6b5e56ad67c357f78bbbf7c1d0a3088be360ae15"
+        },
+        {
+          "id": "paper-cutout-moon",
+          "label": "纸上月窗",
+          "filename": "paper-cutout-moon.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            274,
+            242
+          ],
+          "sha256": "cc0a83eb5709d07c2610fe0640b835d56e9c6f017a46b8e4a95e1152fd936018"
+        },
+        {
+          "id": "paper-ink-dish",
+          "label": "砚池",
+          "filename": "paper-ink-dish.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            272,
+            217
+          ],
+          "sha256": "93b1c76e29072b4d09d372318a2b59aefd9d916cc0b52131f49765015de48ec6"
+        },
+        {
+          "id": "paper-ink-streak",
+          "label": "墨痕",
+          "filename": "paper-ink-streak.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            278,
+            218
+          ],
+          "sha256": "33c59e47a79dc547b7d0f7723b6d40840fa7a9e75040c67411292299cda55247"
+        },
+        {
+          "id": "paper-ginkgo-pattern",
+          "label": "银杏纹样",
+          "filename": "paper-ginkgo-pattern.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            271,
+            248
+          ],
+          "sha256": "3344b7a2db0c0107730227b2ce74fb649ca359dcdd8b1e644a2a0817e7815e72"
+        },
+        {
+          "id": "paper-paper-cut-mist",
+          "label": "纸边流云",
+          "filename": "paper-paper-cut-mist.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            284,
+            228
+          ],
+          "sha256": "c56730e85c2dce679c382663d50152659e18389826845d09ac3dbbadf81be644"
+        },
+        {
+          "id": "paper-test-swatch",
+          "label": "试纸色样",
+          "filename": "paper-test-swatch.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            256,
+            240
+          ],
+          "sha256": "f1ff9a445f11e8de5ad6186238c139fec0d0d58ee11da9d27d1eec5f6ad6b014"
+        },
+        {
+          "id": "paper-rejected-sheet",
+          "label": "回退草样",
+          "filename": "paper-rejected-sheet.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            263,
+            246
+          ],
+          "sha256": "0bc01fbd159cafba3ac060ef2f2725919980057c1e6efc258e351aa2af4dadaf"
+        },
+        {
+          "id": "paper-cut-paper-edge",
+          "label": "裁纸一角",
+          "filename": "paper-cut-paper-edge.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            292,
+            241
+          ],
+          "sha256": "7a3ee77adc60502066a4bb49dbf5ab2d6d9349f414861e7c272693618d65441f"
+        },
+        {
+          "id": "paper-shadowed-fiber",
+          "label": "宣纸纤维",
+          "filename": "paper-shadowed-fiber.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            268,
+            258
+          ],
+          "sha256": "366cefd1d47fbb961aeeb397b58ca9b2a51bc81076cd270c47d5a1d8ca90bde7"
+        },
+        {
+          "id": "paper-lifting-layer",
+          "label": "揭景册页",
+          "filename": "paper-lifting-layer.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            311,
+            265
+          ],
+          "sha256": "07d15687df7831aae7d5b9dce817f2ab3cbd79bfc88d2be45299266435c6d675"
+        },
+        {
+          "id": "paper-watermark",
+          "label": "水纹纸印",
+          "filename": "paper-watermark.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            289,
+            221
+          ],
+          "sha256": "889e404a8a817f187394b61c2f623b8bdc24fce4b51bfc25a4634412a5ffbe47"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "quality",
+      "label": "质量测量",
+      "source": "exec-f6a69d56-4fd0-4318-9dd8-70e07790410d.png",
+      "sourceSha256": "711627ee47232cc216c2a466f476c5edf518bdc821917d1b1cd5689f06a1d8a9",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"quality\". Row-by-row, left to right:\nRow 1: 1) slender wood metronome with a raised brass pendulum and jade ornament; 2) three tactile uneven heights as green jade bars on dark cream foot; 3) a palm-size amber hourglass with pale green glass and gold sand; 4) one compact bronze gauge with a jade needle.\nRow 2: 1) a squat green cache chest with an amber warm glow between closed lips; 2) green circular spool of thin gleaming brass line; 3) one antique rectangular parchment with a broad check mark in pine ink; 4) a tiny green and cream graph with a visibly dipping path.\nRow 3: 1) open brass drafting dividers with a small jade clasp; 2) one eccentric tilted brass magnifying lens with green glass; 3) two antique counting rings in burnished bronze; 4) three jade beads on a curved golden stem, one with a little gold rim.",
+      "emblems": [
+        {
+          "id": "quality-metronome",
+          "label": "帧间计时器",
+          "filename": "quality-metronome.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            215,
+            275
+          ],
+          "sha256": "9767ccdd6b7ed0734dc1419001dcfd857351ec21869545cf53cb89b324380c0b"
+        },
+        {
+          "id": "quality-performance-bars",
+          "label": "性能刻度",
+          "filename": "quality-performance-bars.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            250,
+            233
+          ],
+          "sha256": "65162a968f902a0bd229d1e7c1776f90a0da739c2812ea1047be73d6977dadb9"
+        },
+        {
+          "id": "quality-timing-sandglass",
+          "label": "渲染沙漏",
+          "filename": "quality-timing-sandglass.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            187,
+            273
+          ],
+          "sha256": "7535c67a8bbf13a8ccfdf93743f6c193d3d8ace5cac383c388fc008d85e28bab"
+        },
+        {
+          "id": "quality-frame-meter",
+          "label": "绘制刻度盘",
+          "filename": "quality-frame-meter.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            268,
+            235
+          ],
+          "sha256": "9203f0018efea22e66738a66c7d1d8b86142d7177c5becf0e80f2e73f05d3ff3"
+        },
+        {
+          "id": "quality-cache-box",
+          "label": "预热缓存匣",
+          "filename": "quality-cache-box.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            281,
+            225
+          ],
+          "sha256": "fde0aa0f564156221578c5df587cbcf47cb0d8a9b7253e9fcb1123c7cd1809f5"
+        },
+        {
+          "id": "quality-loop-spindle",
+          "label": "回归线轴",
+          "filename": "quality-loop-spindle.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            246,
+            227
+          ],
+          "sha256": "2e6f79ec772c67066ad6934b485473160503caaf8f799ff59e91d3344ef6359e"
+        },
+        {
+          "id": "quality-test-checkbox",
+          "label": "验收核对",
+          "filename": "quality-test-checkbox.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            228,
+            238
+          ],
+          "sha256": "d720fabef7c07a987bff261f030c50c2f5d4cc484a3a7b0437d47fdf5641efb3"
+        },
+        {
+          "id": "quality-timing-chart",
+          "label": "帧时序点",
+          "filename": "quality-timing-chart.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            272,
+            221
+          ],
+          "sha256": "5b7607d8654a94f568fe637b5d892985600b6cb03b05dfb7d9f6cfd672703100"
+        },
+        {
+          "id": "quality-precision-divider",
+          "label": "刻度分规",
+          "filename": "quality-precision-divider.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            211,
+            264
+          ],
+          "sha256": "8c50a6d921f648b7ef77ad914ade01db0b9ac544572f7f5ab383f83cfa5928f2"
+        },
+        {
+          "id": "quality-scope-lens",
+          "label": "复测镜",
+          "filename": "quality-scope-lens.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            254,
+            250
+          ],
+          "sha256": "97733fc294cca84c777e61e3838f0a58a7f1150edea464dd3e64e216d1780c9c"
+        },
+        {
+          "id": "quality-brass-counter",
+          "label": "轮转计数器",
+          "filename": "quality-brass-counter.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            268,
+            216
+          ],
+          "sha256": "90e77990a4239be2f7567ccc97e7737f1c6f983782b2541355d86123a8a967bc"
+        },
+        {
+          "id": "quality-sample-median",
+          "label": "样本中位",
+          "filename": "quality-sample-median.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            218,
+            252
+          ],
+          "sha256": "44492b61634c6e56422f2f7b0116403993490de145415dd138deaf4e9828f0b3"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "delivery",
+      "label": "交付与运行",
+      "source": "exec-60c66f95-28cf-4c49-b825-b7045be884a0.png",
+      "sourceSha256": "985054cbc484f81961de744a2253e5277cfa80b28bef850aecd33bd979253578",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"delivery\". Row-by-row, left to right:\nRow 1: 1) an antique jade casket with gold accent and removable sliding lid revealing warm light; 2) a rolled edition docket tied with gold metallic silk and wax seal; 3) one antique open two-position switch with bronze arm and jade end; 4) small classic brass Chinese lock with jade belly.\nRow 2: 1) narrow bamboo scroll tied with deep pine green ribbon and amber knot; 2) a small stone vault with recessed vertical jade doors; 3) three jade rectangular server drawers with little gold lamps; 4) small open circular wood spool with parchment wrapping back toward center.\nRow 3: 1) one upright ancient jade key with three small gold teeth; 2) a humble faceted warm wood packing crate tied with a teal rope; 3) one slender old Chinese jade beacon, with clear lit gold top; 4) a low pale jade circular stone arch with a thin bronze wire through it.",
+      "emblems": [
+        {
+          "id": "delivery-release-casket",
+          "label": "发布匣",
+          "filename": "delivery-release-casket.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            265,
+            224
+          ],
+          "sha256": "e0fff549a05087296a96ab164ad7e5ec0ac3efa0003176269720dd758794c18f"
+        },
+        {
+          "id": "delivery-tracked-version",
+          "label": "版本封签",
+          "filename": "delivery-tracked-version.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            268,
+            225
+          ],
+          "sha256": "360ccdffff07a52fe1beea7a11c6a614a8d1e67fd637431cbe1cb6d54cfaf4c7"
+        },
+        {
+          "id": "delivery-route-switch",
+          "label": "发布切换",
+          "filename": "delivery-route-switch.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            248,
+            230
+          ],
+          "sha256": "01431958a160fa3c343d8734de62c4519f6e78aa9165034ef47efbb7562b9a57"
+        },
+        {
+          "id": "delivery-https-lock",
+          "label": "加密锁",
+          "filename": "delivery-https-lock.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            229,
+            193
+          ],
+          "sha256": "2baa36d38c5f7058cc75e271bfcfb2ae37d382e95d2f83fb2af019021c92e1da"
+        },
+        {
+          "id": "delivery-release-scroll",
+          "label": "交付长卷",
+          "filename": "delivery-release-scroll.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            251,
+            251
+          ],
+          "sha256": "2b5f38d443013f56e7b81e0b073ac09360e01e08aad4906810edd94d2c4cb4a1"
+        },
+        {
+          "id": "delivery-backup-vault",
+          "label": "备份龛匣",
+          "filename": "delivery-backup-vault.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            264,
+            234
+          ],
+          "sha256": "6764a304030b8366e73b33673739a46a5181f2bd4f7d9537e188176ba1fe9c31"
+        },
+        {
+          "id": "delivery-server-tower",
+          "label": "服务层",
+          "filename": "delivery-server-tower.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            247,
+            236
+          ],
+          "sha256": "3c9b9761ba1db2891294a8d538702c9c5639c2a1e448bdf09548b079178383f5"
+        },
+        {
+          "id": "delivery-rollback-spool",
+          "label": "回滚卷轴",
+          "filename": "delivery-rollback-spool.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            257,
+            236
+          ],
+          "sha256": "d65d510c7cb4187e95790cc2a4e1bda82e6bbabd3f751d9da17cbe9c7da55e0f"
+        },
+        {
+          "id": "delivery-config-key",
+          "label": "配置钥",
+          "filename": "delivery-config-key.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            150,
+            255
+          ],
+          "sha256": "576bfe64adf13290c538434fbe7f71e886c30cf64007abab62f5833cd859884c"
+        },
+        {
+          "id": "delivery-build-crate",
+          "label": "构建箱",
+          "filename": "delivery-build-crate.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            252,
+            241
+          ],
+          "sha256": "f0928517a12308aec7b9a6c58f0a1de8d5665428b63e13112e56e9729db45472"
+        },
+        {
+          "id": "delivery-health-lamp",
+          "label": "健康灯",
+          "filename": "delivery-health-lamp.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            126,
+            274
+          ],
+          "sha256": "cfcc32fdc669df05075f60fe1f26cba81bd7984b0f936f1984784462dd72a350"
+        },
+        {
+          "id": "delivery-cable-arch",
+          "label": "网络隧道",
+          "filename": "delivery-cable-arch.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            277,
+            211
+          ],
+          "sha256": "b08f0d731fda760b4be3363ec53af40f518b3b3d71402ffe0f04d1e94367a280"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "finale",
+      "label": "十景成卷",
+      "source": "exec-f51648f5-6068-4c0f-aa9e-541d73d15889.png",
+      "sourceSha256": "4d8a61f03485a79ffa9682aae1f550ea10a6565f2530d96432fa015944ee1abd",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"finale\". Row-by-row, left to right:\nRow 1: 1) a pixel-like miniature Chinese pavilion built out of soft jade and parchment cubes; 2) four tiny uneven golden sparks arranged like an open crescent; 3) small isometric jade and parchment campus library with thick horizontal lintel; 4) one pale jade campus gate built of visibly cubic blocks.\nRow 2: 1) a pine-color oval playground on miniature block terrain; 2) a pale stone ring-shape three-level round campus building viewed obliquely; 3) a top-down shallow zigzag jade pond made of square blocks; 4) three cubic pale green steps with brass trim each.\nRow 3: 1) one warm ginkgo made of pillowy jade and ochre square blocks on a thin plinth; 2) one split green display cube with a sliced edge, a tiny grove inside; 3) three cream jade terrain pieces circling a small golden center; 4) one horizontal dark jade Chinese wooden title plaque with entirely blank center.",
+      "emblems": [
+        {
+          "id": "finale-voxel-pavilion",
+          "label": "终幕体素亭",
+          "filename": "finale-voxel-pavilion.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            211,
+            247
+          ],
+          "sha256": "8094426af9029268b07e53984e18512b55763d116e61d6737bf35a5f7de45591"
+        },
+        {
+          "id": "finale-library-tower",
+          "label": "图书楼",
+          "filename": "finale-library-tower.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            278,
+            233
+          ],
+          "sha256": "9619cd3d77beb7ae7d88c15d5839f594745633fd78efa597a236dd63bcdde98d"
+        },
+        {
+          "id": "finale-campus-gate-tiles",
+          "label": "校门方景",
+          "filename": "finale-campus-gate-tiles.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            251,
+            224
+          ],
+          "sha256": "d2cf2c21369fb41a6653f20765188287b575e14a7f9793305d2bb07299f76f63"
+        },
+        {
+          "id": "finale-sports-ring",
+          "label": "操场方景",
+          "filename": "finale-sports-ring.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            286,
+            206
+          ],
+          "sha256": "4f20d49c007bbf3703f621af5493bdd9256988a71c354377e45e2d4fb4bdf330"
+        },
+        {
+          "id": "finale-round-building",
+          "label": "文萃圆楼",
+          "filename": "finale-round-building.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            275,
+            226
+          ],
+          "sha256": "54a271976dc56e21da5a2852d7212df920a7f4f417657ab07502bf3e9e060e80"
+        },
+        {
+          "id": "finale-lake-tiles",
+          "label": "湖面方景",
+          "filename": "finale-lake-tiles.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            273,
+            235
+          ],
+          "sha256": "694ff0a18ebbf5a035601b8b1016cce72c4ff725ea3b5e0a306711285f322106"
+        },
+        {
+          "id": "finale-voxel-steps",
+          "label": "上阶方景",
+          "filename": "finale-voxel-steps.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            263,
+            212
+          ],
+          "sha256": "cc1325bf873793c631fd825bb246e4f7203130e708fd0c44937e19fd035d1f80"
+        },
+        {
+          "id": "finale-terrace-tree",
+          "label": "行道树方景",
+          "filename": "finale-terrace-tree.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            273,
+            257
+          ],
+          "sha256": "1ef54cbf699d45bd5259adeff2bd2bb5aa31693dcaa26e0d8cd806521457f126"
+        },
+        {
+          "id": "finale-scene-cube",
+          "label": "微缩场景盒",
+          "filename": "finale-scene-cube.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            241,
+            259
+          ],
+          "sha256": "81f08749d9fa8543f5710b241b19abd3b90fc1a56339cfe3c8b4f1f09d5f46b8"
+        },
+        {
+          "id": "finale-rejoined-view",
+          "label": "环绕拼合",
+          "filename": "finale-rejoined-view.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            269,
+            249
+          ],
+          "sha256": "ae360bd792d412126b39b194a285c8f9e173715855d59ae5c62964281b213b2d"
+        },
+        {
+          "id": "finale-final-titleslip",
+          "label": "落题签",
+          "filename": "finale-final-titleslip.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            292,
+            152
+          ],
+          "sha256": "7ea9b2299864d193a4213c8c3170925f5be6727e180caba789319d1363fb90c6"
+        }
+      ],
+      "excluded": [
+        {
+          "cell": 2,
+          "label": "终幕回旋",
+          "reason": "not one cutout"
+        }
+      ]
+    },
+    {
+      "family": "watch",
+      "label": "守望",
+      "source": "exec-afe42e20-0245-4a34-a47b-1bafa3749051.png",
+      "sourceSha256": "2455a2bbf57c245ed340d35ab73288c99f0832b198e60c42fcf6290e85a41cf5",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"watch\". Row-by-row, left to right:\nRow 1: 1) one translucent glowing orange Chinese lantern, warm painted paper grain, small pine-green hooks; 2) a pale gold moon disc with two trailing mist feathers; 3) one glowing pale golden diamond-shaped early-evening window in a dark jade square; 4) one beautifully painted front-facing human right hand palm up, with a tiny amber ember above.\nRow 2: 1) one slanted drooping pine bough with three dark jade masses; 2) one amber pinecone half lit like a paper lantern; 3) one small dark jade irregular oval patch of water with three floating warm light streaks; 4) one polished elliptical jade thinking stone with a thin amber fissure.\nRow 3: 1) a bright olive two-leaf jade seedling gently growing from dark pot; 2) a bracket shaped pale jade lantern shield curving around a tiny warm center; 3) jade-green cord shaped into one recognizably handmade Chinese double loop knot; 4) a single uneven old-gold star with soft imperfect six-point edges.",
+      "emblems": [
+        {
+          "id": "watch-lantern",
+          "label": "守望纸灯",
+          "filename": "watch-lantern.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            161,
+            294
+          ],
+          "sha256": "8d552c5ead45824ae79370c52a5acfc1902cbc17c9363c8ea1674e2adfd0b7c8"
+        },
+        {
+          "id": "watch-watch-moon",
+          "label": "守望月",
+          "filename": "watch-watch-moon.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            291,
+            208
+          ],
+          "sha256": "a0e31d3f8cdd18bc08878c19794c0478e8508b1db6a386ac9cb1d30704f02cf7"
+        },
+        {
+          "id": "watch-lit-window",
+          "label": "窗灯",
+          "filename": "watch-lit-window.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            233,
+            237
+          ],
+          "sha256": "52e62385c353822d50b05a9dc8c1b225a446fab60e8c56199c18bf56a592eaa1"
+        },
+        {
+          "id": "watch-open-hand",
+          "label": "护灯之手",
+          "filename": "watch-open-hand.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            267,
+            269
+          ],
+          "sha256": "678b7cc79cd009e307fd07539e74b1f07a582873e3f7b1bd9e657b3891013846"
+        },
+        {
+          "id": "watch-slanted-bough",
+          "label": "低垂松枝",
+          "filename": "watch-slanted-bough.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            286,
+            208
+          ],
+          "sha256": "7992e842867af375a971cfc015de347f0093fdba3895440cc85a5921f07019d5"
+        },
+        {
+          "id": "watch-glow-pinecone",
+          "label": "松果灯",
+          "filename": "watch-glow-pinecone.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            196,
+            256
+          ],
+          "sha256": "14711905e931117d6e472156cb287c02497878da5e4affdfe1cf05f76116bbbe"
+        },
+        {
+          "id": "watch-reflection",
+          "label": "湖上倒影",
+          "filename": "watch-reflection.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            286,
+            170
+          ],
+          "sha256": "bdf6a54c6cb14a5aaaf31aae2e85247d8cea0a446d70f104cb9377bc59f10cc0"
+        },
+        {
+          "id": "watch-decision-stone",
+          "label": "取舍石",
+          "filename": "watch-decision-stone.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            224,
+            229
+          ],
+          "sha256": "e8a1e907a222cdca1219fae18231c17f782e33ffe0cf456ee0b6ae9df07704b9"
+        },
+        {
+          "id": "watch-seedling",
+          "label": "创作幼芽",
+          "filename": "watch-seedling.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            243,
+            231
+          ],
+          "sha256": "762d0bb3d8829c4fff4e1434654bad6b67b2f5856602b8f154f09b1ef53c9d03"
+        },
+        {
+          "id": "watch-light-well",
+          "label": "围光",
+          "filename": "watch-light-well.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            235,
+            266
+          ],
+          "sha256": "b68e5e720a29add01bac56ee50b10090ce51d8eab2a1918536ddd95127f1dda3"
+        },
+        {
+          "id": "watch-guider-rope",
+          "label": "牵引结",
+          "filename": "watch-guider-rope.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            246,
+            266
+          ],
+          "sha256": "86f774c0ffdfadd0d5c8f162459c829980bb1abcf6fd2ec56dd88f2dc8818fe5"
+        },
+        {
+          "id": "watch-distant-star",
+          "label": "远处灯火",
+          "filename": "watch-distant-star.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            206,
+            245
+          ],
+          "sha256": "79563af520682199f695fd0e09da5b3adbc6e32ff9676a7565cb2d3f1762babb"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "foliage",
+      "label": "草木",
+      "source": "exec-87e9bd4d-0279-4ba7-a0c7-ede1171eb5d7.png",
+      "sourceSha256": "4479c00e2833238f02459c91734349fe55d6252b41fcad6351fc920d497431be",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"foliage\". Row-by-row, left to right:\nRow 1: 1) single large ochre yellow ginkgo leaf with branching veins; 2) single fan-shaped sprig of faintly misty green pine needles; 3) single warm peach lotus and one pale green curled leaf; 4) a single small moss bamboo sprig with 4 distinct narrow leaves.\nRow 2: 1) one dry russet curled five-pointed maple leaf; 2) a simple dark jade two-twig arrangement of two small pale peach plum blossoms; 3) one slender lake reed with golden head leaning right; 4) two oval warm-olive elm winged seeds with soft cream centers.\nRow 3: 1) a small realistic dark green and brown pine cone with crisp shadowed layers; 2) single rounded irregular ochre lump with a dense moss-green cap; 3) an isolated broad yellow petal with subtle pink-amber warm painted gradient; 4) a willow sprig with four narrow equally soft green-gold leaves.",
+      "emblems": [
+        {
+          "id": "foliage-ginkgo",
+          "label": "银杏一叶",
+          "filename": "foliage-ginkgo.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            256,
+            242
+          ],
+          "sha256": "b65fb72f2764f1fbf24ea9c5ba1cee7f692174ead50005780e11a1868ddeabb7"
+        },
+        {
+          "id": "foliage-pine-needle",
+          "label": "松针束",
+          "filename": "foliage-pine-needle.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            284,
+            238
+          ],
+          "sha256": "859e7f8d07755a412a78f8bf7656d808d413e40c0ff4bf7fb8cc0d6430cbf150"
+        },
+        {
+          "id": "foliage-lotus",
+          "label": "荷花",
+          "filename": "foliage-lotus.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            283,
+            240
+          ],
+          "sha256": "d84404e80f818519d45b022e87747ed5207ecf71cc3d94bf9628d5e2bc10db14"
+        },
+        {
+          "id": "foliage-bamboo",
+          "label": "竹叶",
+          "filename": "foliage-bamboo.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            269,
+            254
+          ],
+          "sha256": "c9f3fe9869c31e805a8d925ad412fc473247803d824fbfadfddc0fe3bbaddd83"
+        },
+        {
+          "id": "foliage-maple",
+          "label": "枫叶",
+          "filename": "foliage-maple.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            276,
+            264
+          ],
+          "sha256": "f6ee2135c3290804766dd4adbc4d024bd29ad7c65ae7847aec54caba81b31ae2"
+        },
+        {
+          "id": "foliage-plum",
+          "label": "梅枝",
+          "filename": "foliage-plum.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            260,
+            252
+          ],
+          "sha256": "d92e9b6f0f917750d70f0f30aab29776f050e884bf08b61a26295365e23f2e14"
+        },
+        {
+          "id": "foliage-reed",
+          "label": "湖边苇",
+          "filename": "foliage-reed.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            276,
+            255
+          ],
+          "sha256": "de4bf96ba0b80dbf2a3012fd11c0b5c1ca20dc43c54b228ca6ecf772806f1c17"
+        },
+        {
+          "id": "foliage-elm-seeds",
+          "label": "榆钱",
+          "filename": "foliage-elm-seeds.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            272,
+            229
+          ],
+          "sha256": "878a9897470aae1399acac3fac7c0b5545611c009df7e56f5f5e75bc48b4bf48"
+        },
+        {
+          "id": "foliage-pinecone",
+          "label": "松塔",
+          "filename": "foliage-pinecone.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            222,
+            243
+          ],
+          "sha256": "305521881950fe9b0bb0e54039b97a0ebc286bb551ac062a5e595dfa2183bd4b"
+        },
+        {
+          "id": "foliage-moss-stone",
+          "label": "苔石",
+          "filename": "foliage-moss-stone.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            278,
+            204
+          ],
+          "sha256": "bdf4acc2f4d9d2c07f65492df20efcc34d7b56a8c8578156bbc7151fa2b9584c"
+        },
+        {
+          "id": "foliage-floating-petal",
+          "label": "落花一瓣",
+          "filename": "foliage-floating-petal.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            254,
+            208
+          ],
+          "sha256": "8a121a69db09c94a25ccf99ca76134db8bcb13813a749256afbb36a53a1adc6b"
+        },
+        {
+          "id": "foliage-willow-loop",
+          "label": "垂柳",
+          "filename": "foliage-willow-loop.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            254,
+            272
+          ],
+          "sha256": "a7a324a7a8bf1a130a789979abd0892eca571935aa730a1f8f5cb032a53884ac"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "family": "frames",
+      "label": "画框配件",
+      "source": "exec-fc6caa93-628a-4b35-8a05-3de359a6bc7c.png",
+      "sourceSha256": "a1d8aeefb31951378482917a2d10edcf05a3f1ba98816aef11df06cf961b6f2f",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"frames\". Row-by-row, left to right:\nRow 1: 1) a circular jade moon-window ring with a CLEAR OPEN center for picture; 2) one upright antique bronze and jade scroll spindle with round end caps; 3) one upright dark lacquer and gilded curved scroll spindle with small jade tassel; 4) one lightweight jade and gold Chinese roof corner bracket.\nRow 2: 1) a folded creamy parchment corner with thin ochre double line and curling edge; 2) one L-shaped symmetrical sculpted bronze frame corner connector; 3) one pale silk jade L-shaped lattice frame corner for a photo; 4) one wide hand-carved jade clip for holding a postcard.\nRow 3: 1) one corner book decoration made from russet silk forming a wind-fluttered open triangular clasp; 2) shallow very wide rectangular length of scored gold rim on olive trim; 3) an upright jade arch frame, clear see-through center; 4) an embossed warm gold rammed irregular thin ring, clear center.",
+      "emblems": [
+        {
+          "id": "frames-round-window",
+          "label": "圆窗",
+          "filename": "frames-round-window.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            262,
+            258
+          ],
+          "sha256": "e0e3c25570937f852fa580837fe3ff9e2967ea7ee0d9c4f88b797cd6d3724069"
+        },
+        {
+          "id": "frames-scroll-end-left",
+          "label": "卷轴左端",
+          "filename": "frames-scroll-end-left.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            101,
+            317
+          ],
+          "sha256": "453f9c9652411f41591650f057dd75613d4c908b67ccfb1d8c40f8fba2ec1f7d"
+        },
+        {
+          "id": "frames-scroll-end-right",
+          "label": "卷轴右端",
+          "filename": "frames-scroll-end-right.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            150,
+            312
+          ],
+          "sha256": "b2d9ba0015f84af938ebce92c326ea3883a50a6f00b0009b6b5de2bb15b69f93"
+        },
+        {
+          "id": "frames-window-cap",
+          "label": "窗檐角",
+          "filename": "frames-window-cap.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            263,
+            284
+          ],
+          "sha256": "37ecf7f7a168273f0e11079c0232ec3add3d268a043ab47ae3989fbf6b272262"
+        },
+        {
+          "id": "frames-paper-corner",
+          "label": "宣纸角",
+          "filename": "frames-paper-corner.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            259,
+            262
+          ],
+          "sha256": "39946e357ce20b8ec3d17023ef3bb37345a955e7638b23e20e33b33887e5ad3f"
+        },
+        {
+          "id": "frames-bronze-corner",
+          "label": "铜包角",
+          "filename": "frames-bronze-corner.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            252,
+            246
+          ],
+          "sha256": "aeb9fd1633e37c8a6717657ae71ac8db657c8d7bc20c6a669073a4f584a34023"
+        },
+        {
+          "id": "frames-lattice-corner",
+          "label": "格纹角",
+          "filename": "frames-lattice-corner.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            263,
+            251
+          ],
+          "sha256": "8d3652ef75138e9dbe03ed425c2f70dae02fc40ee2330cccc444df027d8b6d92"
+        },
+        {
+          "id": "frames-jade-clip",
+          "label": "青玉夹扣",
+          "filename": "frames-jade-clip.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            295,
+            142
+          ],
+          "sha256": "deb3d5f6e6a556fae5340f937ce6346505c5f76cf4056865345547df27c6f95c"
+        },
+        {
+          "id": "frames-silk-corner",
+          "label": "绸带角标",
+          "filename": "frames-silk-corner.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            265,
+            276
+          ],
+          "sha256": "8b36d9e056e2998e24da95906c71eac2fcbe3db9933162ad6347c124de4a0310"
+        },
+        {
+          "id": "frames-window-arch",
+          "label": "拱窗",
+          "filename": "frames-window-arch.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            265,
+            284
+          ],
+          "sha256": "3e70bc21b1d4e2f9bc1088d83b7a39ee39a3a480456a7471e13f41252539892e"
+        },
+        {
+          "id": "frames-seal-ring",
+          "label": "印环",
+          "filename": "frames-seal-ring.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            281,
+            272
+          ],
+          "sha256": "eb9cf1e502f33e1de9e8c6016441c88befbed3b8688e7cd505418da5fd883afb"
+        }
+      ],
+      "excluded": [
+        {
+          "cell": 10,
+          "label": "金边折尺",
+          "reason": "too small"
+        }
+      ]
+    },
+    {
+      "family": "keepsakes",
+      "label": "文化随身物",
+      "source": "exec-db402d7d-2f35-4b31-abb2-bda820bcc3fa.png",
+      "sourceSha256": "59d9a7b085c1d1ec8e6a165cdd0a7b868b6668e4ee79b15d838f8b3eb0881b00",
+      "sourcePixels": [
+        1448,
+        1086
+      ],
+      "extraction": "magenta matte",
+      "prompt": "Create only a 4-COLUMN by 3-ROW perfectly spaced grid containing exactly 12 DISTINCT isolated inventory emblem sprites for a hand-painted Chinese fantasy interactive presentation, aspect ratio 4:3 landscape. This will be sliced by a computer into 4 equal columns and 3 equal rows, so exact geometry matters. Each cell has one standalone isolated object centered at normalized x 12.5%,37.5%,62.5%,87.5% and y 16.667%,50%,83.333%. Leave at least 14% blank safe area inside every cell on every side. Make every object likewise sized, around 60-68% of cell, with complete hard readable silhouette and no props outside the single assigned motif. Image attachment is STRICTLY a rendering method and palette reference, take its fine print grain, pigment gradations and layered pine/olive/jade, pale yellow cream, subdued brass and warm russet lantern glow. Objects are fresh hand-painted illustrative cutouts with visible dark-brushed sides, painted tonal transitions and rich subtle grain. Simplify the number of forms, keep warmth and subtle tonal transitions, no flat vector, no SVG look, no generic gold enclosing ring around all objects. No character or text from the screenshot. Render against perfectly solid uniform hot magenta (#FF00FF) for precise chroma keying. Absolutely no magenta on the objects. No cast shadow on background, no dust/spark field, no glare outside silhouettes, no outlines separating rows, no typography, no labels, no grid lines, no badges behind the individual sprites. Each cell must contain exactly ONE standalone motif, consciously differentiated by outline. The family is \"keepsakes\". Row-by-row, left to right:\nRow 1: 1) a small flying white crane with dark green wingtip; 2) one arched fish amulet in jade brass with a little ruby tassel; 3) small green glazed Chinese clay teapot rounded spout handle lid; 4) hand-painted partially opened green lace Chinese handheld fan.\nRow 2: 1) a miniature wood zither with 5 visible amber strings; 2) a curved green jade pendant with a small knotted golden string; 3) one antique brown bamboo rolled pencil case with jade lid and soft stripe; 4) a half round antique jade roof eave tile with subtle floral relief.\nRow 3: 1) a warm ochre fingerprint stamp on an irregular cream slip with paper grain; 2) aged bronze crescent on an irregular cloudy jade plaque; 3) a small coiled green thread wrapping a narrow amber cardboard file; 4) one irregular pale gold swirling cloud twirl and jade-shadow curls.",
+      "emblems": [
+        {
+          "id": "keepsakes-swan",
+          "label": "白鹤",
+          "filename": "keepsakes-swan.webp",
+          "cell": 1,
+          "sourceBounds": [
+            0,
+            0,
+            362,
+            362
+          ],
+          "subjectPixels": [
+            276,
+            250
+          ],
+          "sha256": "bb5e8258639e13a38100948551d3684a2b8dae30e04fb2c9127256f276457238"
+        },
+        {
+          "id": "keepsakes-bronze-fish",
+          "label": "铜鱼佩",
+          "filename": "keepsakes-bronze-fish.webp",
+          "cell": 2,
+          "sourceBounds": [
+            362,
+            0,
+            724,
+            362
+          ],
+          "subjectPixels": [
+            181,
+            280
+          ],
+          "sha256": "aef3e452628e65fc2deb1bde4ca402ebc8cbede5a44ac70bf5426371abb06a89"
+        },
+        {
+          "id": "keepsakes-tea-flask",
+          "label": "茶壶",
+          "filename": "keepsakes-tea-flask.webp",
+          "cell": 3,
+          "sourceBounds": [
+            724,
+            0,
+            1086,
+            362
+          ],
+          "subjectPixels": [
+            275,
+            197
+          ],
+          "sha256": "f4707e2df653343751810ef7c32448c1d8a83e84288845e9df12517a13e00ad7"
+        },
+        {
+          "id": "keepsakes-folded-fan",
+          "label": "折扇",
+          "filename": "keepsakes-folded-fan.webp",
+          "cell": 4,
+          "sourceBounds": [
+            1086,
+            0,
+            1448,
+            362
+          ],
+          "subjectPixels": [
+            291,
+            244
+          ],
+          "sha256": "98c539cea1270f0f5d1eb4bb2f5c2fbd05f21a6cc202d9f4c10098bc49550d0d"
+        },
+        {
+          "id": "keepsakes-strings",
+          "label": "琴弦",
+          "filename": "keepsakes-strings.webp",
+          "cell": 5,
+          "sourceBounds": [
+            0,
+            362,
+            362,
+            724
+          ],
+          "subjectPixels": [
+            292,
+            227
+          ],
+          "sha256": "fe269312ad28703c6552e9e91650a8a8bee91395dcb25eee648922e588526802"
+        },
+        {
+          "id": "keepsakes-jade-pendant",
+          "label": "玉坠",
+          "filename": "keepsakes-jade-pendant.webp",
+          "cell": 6,
+          "sourceBounds": [
+            362,
+            362,
+            724,
+            724
+          ],
+          "subjectPixels": [
+            253,
+            263
+          ],
+          "sha256": "bdde9ad89e77fe6723845b12ae89332bff8494e791bf9b945faef9a3d4fe09a2"
+        },
+        {
+          "id": "keepsakes-bamboo-case",
+          "label": "笔筒",
+          "filename": "keepsakes-bamboo-case.webp",
+          "cell": 7,
+          "sourceBounds": [
+            724,
+            362,
+            1086,
+            724
+          ],
+          "subjectPixels": [
+            253,
+            271
+          ],
+          "sha256": "7c3fc023f7cea8c877713cadab41d680b4dbabb3b8f827a2683e9fcf80a75b82"
+        },
+        {
+          "id": "keepsakes-tile-ornament",
+          "label": "瓦当",
+          "filename": "keepsakes-tile-ornament.webp",
+          "cell": 8,
+          "sourceBounds": [
+            1086,
+            362,
+            1448,
+            724
+          ],
+          "subjectPixels": [
+            291,
+            169
+          ],
+          "sha256": "95baf02e72cf8cf45360dbdf9c4989408bf0824cfbe4c03330b06713912e9427"
+        },
+        {
+          "id": "keepsakes-thumbprint",
+          "label": "访客指印",
+          "filename": "keepsakes-thumbprint.webp",
+          "cell": 9,
+          "sourceBounds": [
+            0,
+            724,
+            362,
+            1086
+          ],
+          "subjectPixels": [
+            228,
+            253
+          ],
+          "sha256": "4ef117b609c144e26b6acb4cc46e42246cf864e7ec07a303d2d1814328ed216f"
+        },
+        {
+          "id": "keepsakes-moon-badge",
+          "label": "月记勋章",
+          "filename": "keepsakes-moon-badge.webp",
+          "cell": 10,
+          "sourceBounds": [
+            362,
+            724,
+            724,
+            1086
+          ],
+          "subjectPixels": [
+            262,
+            262
+          ],
+          "sha256": "3c746463a57a7403b75ff5ec91bb169b3cdddafb7ef4534b2f433bed9b5f7def"
+        },
+        {
+          "id": "keepsakes-binding-thread",
+          "label": "线装书绳",
+          "filename": "keepsakes-binding-thread.webp",
+          "cell": 11,
+          "sourceBounds": [
+            724,
+            724,
+            1086,
+            1086
+          ],
+          "subjectPixels": [
+            219,
+            263
+          ],
+          "sha256": "527b1cd038aded9e4fa2602d229e58464d1f02b660fd4b627df54c0189e46502"
+        },
+        {
+          "id": "keepsakes-wind-cloud",
+          "label": "追风云气",
+          "filename": "keepsakes-wind-cloud.webp",
+          "cell": 12,
+          "sourceBounds": [
+            1086,
+            724,
+            1448,
+            1086
+          ],
+          "subjectPixels": [
+            292,
+            239
+          ],
+          "sha256": "bb4e228dd1661f9e13a420fca59f1dedd4e8fa4fa7c34a49daba0a4e058de0b8"
+        }
+      ],
+      "excluded": []
+    }
+  ]
+}

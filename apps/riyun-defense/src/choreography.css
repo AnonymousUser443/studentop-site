@@ -1,0 +1,302 @@
+.deck-stage .slide {
+  background: var(--scene-surface) center / cover no-repeat;
+  transition: none;
+}
+
+.deck-stage .slide:is(.active, [data-departing]) {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+
+.deck-stage .slide[data-departing] {
+  z-index: 1;
+}
+
+.deck-stage .slide[data-departing] *,
+.deck-stage .slide[data-departing] *::before,
+.deck-stage .slide[data-departing] *::after {
+  animation-play-state: paused !important;
+}
+
+.deck-stage .slide.active {
+  z-index: 2;
+}
+
+.deck-stage .slide .slide-copy,
+.deck-stage .slide :is(.quality-proof, .delivery-flow) {
+  transform: none;
+  transition: none;
+}
+
+.deck-stage .slide:is(.slide--cover, .slide--closing)::before {
+  display: none;
+}
+
+.deck-stage .slide--delivery .delivery-landscape {
+  display: none;
+}
+
+.deck-stage .slide--cover .slide-body {
+  max-width: 885px;
+}
+
+.campus-folio {
+  position: absolute;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #a0804e;
+  background: #f9efd8;
+  box-shadow: 0 20px 41px #49381c4a;
+}
+
+.campus-folio .folio-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.campus-folio::before,
+.campus-folio::after {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: solid #9c773f;
+  content: '';
+  pointer-events: none;
+}
+
+.campus-folio::before {
+  top: -12px;
+  left: -12px;
+  border-width: 2px 0 0 2px;
+}
+
+.campus-folio::after {
+  bottom: -12px;
+  right: -12px;
+  border-width: 0 2px 2px 0;
+}
+
+.slide:is(.active, [data-departing]) .campus-folio::before {
+  animation: mount-folio .54s .34s both cubic-bezier(.22,.61,.32,1);
+}
+
+.slide:is(.active, [data-departing]) .campus-folio::after {
+  animation: mount-folio-opposite .54s .34s both cubic-bezier(.22,.61,.32,1);
+}
+
+.slide:is(.active, [data-departing]) .campus-folio .folio-photo {
+  animation: open-folio .62s .24s both cubic-bezier(.28,.65,.28,1);
+}
+
+@keyframes mount-folio {
+  from { translate: 15px 15px; }
+  to { translate: 0 0; }
+}
+
+@keyframes mount-folio-opposite {
+  from { translate: -15px -15px; }
+  to { translate: 0 0; }
+}
+
+@keyframes open-folio {
+  from { clip-path: inset(0 50% 0 50%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.active .campus-folio :is(img),
+  .slide.active .campus-folio::before,
+  .slide.active .campus-folio::after {
+    animation: none;
+  }
+}
+
+.moving-frame {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  visibility: hidden;
+  overflow: hidden;
+  box-sizing: border-box;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+}
+
+.seam-carrier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 240px;
+  height: 3px;
+  transform-origin: left center;
+  visibility: hidden;
+  background: #b08a4e;
+  box-shadow: 0 1px 2px #62482262;
+  pointer-events: none;
+}
+
+.deck-stage:is([data-progress-layout='culture'], [data-progress-layout='aesthetics']) .stage-progress {
+  color: #f0d39a;
+}
+
+.deck-stage .slide--sandbox h1 {
+  width: 615px;
+  font-size: 78px;
+  text-wrap: balance;
+}
+
+.slide--sandbox .slide-body {
+  max-width: 570px;
+}
+
+.slide--sandbox .sandbox-detail {
+  margin-top: 18px;
+}
+
+.deck-stage .slide-photo-evidence {
+  border-radius: 3px;
+}
+
+.deck-stage .slide:is(.slide--aesthetics, .slide--culture) {
+  --slide-ink: var(--light-text);
+  --slide-muted: var(--light-detail);
+  --slide-accent: var(--light-gold);
+}
+
+.deck-stage .slide--aesthetics :is(.palette-proof, .aesthetics-palette, .jade-palette) {
+  color: var(--light-detail);
+}
+
+.deck-stage .slide--editorial h1, .deck-stage .slide--journey h1 {
+  font-size: 77px;
+}
+
+.deck-stage .slide--geo h1 {
+  font-size: 80px;
+}
+
+.deck-stage .slide--geo .slide-body {
+  max-width: 590px;
+}
+
+.deck-stage .slide--studio h1 {
+  text-wrap: balance;
+}
+
+.slide--human .slide-copy {
+  top: 145px;
+  width: 1425px;
+}
+
+.creation-flow {
+  position: absolute;
+  left: 120px;
+  right: 260px;
+  top: 502px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+  margin: 0;
+  padding: 28px 0 0;
+  border-top: 1px solid #b18c4e;
+  list-style: none;
+}
+
+.creation-flow li {
+  position: relative;
+  display: grid;
+  gap: 17px;
+}
+
+.creation-flow li::before {
+  position: absolute;
+  top: -34px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: #a16d37;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.creation-flow strong {
+  font: 700 42px var(--serif);
+}
+
+.creation-flow span {
+  font: 26px var(--sans);
+}
+
+.slide[data-slide-id='overview-lake'] .campus-folio {
+  border-color: #38584b;
+}
+
+.slide[data-slide-id='geo-calibration'] .geo-flow li::before,
+.slide[data-slide-id='delivery-rollback'] .delivery-flow li:last-child::before {
+  outline: 2px solid #b99149;
+  outline-offset: 7px;
+}
+
+.slide[data-slide-id='geo-calibration'] .geo-map {
+  top: 108px;
+  right: 94px;
+  width: 1005px;
+}
+
+.slide[data-slide-id='architecture-release'] [data-architecture] {
+  box-shadow: inset 0 -3px 0 #ae824d;
+}
+
+.slide[data-slide-id='hud-drawer'] .hud-shot {
+  top: 354px;
+  width: 1200px;
+}
+
+.slide[data-slide-id='hud-drawer'] .hud-meaning {
+  left: 1380px;
+  width: 405px;
+}
+
+.slide[data-slide-id='hud-drawer'] .hud-checkin {
+  display: none;
+}
+
+.slide[data-slide-id='quality-tests'] .metric-figure,
+.slide[data-slide-id='quality-tests'] .performance-source {
+  display: none;
+}
+
+.slide[data-slide-id='quality-tests'] .quality-tests {
+  display: grid;
+  gap: 20px;
+}
+
+.slide[data-slide-id='quality-tests'] .quality-tests dl {
+  gap: 150px;
+  align-items: start;
+}
+
+.slide[data-slide-id='quality-tests'] .quality-tests dl div {
+  display: grid;
+  min-width: 235px;
+}
+
+.slide[data-slide-id='quality-tests'] .quality-tests dd {
+  font-size: 126px;
+  font-family: var(--serif);
+}
+
+.slide[data-slide-id='delivery-rollback'] .delivery-flow li:not(:last-child) {
+  background: #152d23ad;
+}
+
+.slide[data-slide-id='delivery-rollback'] .delivery-flow li:last-child {
+  border-bottom: 2px solid #e2bc71;
+  background: #2e503e;
+}

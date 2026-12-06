@@ -1,0 +1,270 @@
+.paper-casebook {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.deck-stage .slide[data-slide-id='refinement-git'] .slide-copy {
+  top: 86px;
+  left: 124px;
+}
+
+.deck-stage .slide[data-slide-id='refinement-git'] .slide-eyebrow {
+  margin-bottom: 15px;
+}
+
+.deck-stage .slide[data-slide-id='refinement-git'] h1 {
+  font-size: 88px;
+}
+
+.deck-stage .slide[data-slide-id='refinement-git'] .slide-body {
+  margin-top: 16px;
+  font-size: 29px;
+}
+
+.paper-case {
+  position: absolute;
+  top: var(--rest-top);
+  left: var(--rest-left);
+  width: var(--print-width);
+  margin: 0;
+  transform: rotate(var(--rest-angle));
+  transform-origin: 50% 42%;
+  isolation: isolate;
+}
+
+.paper-case--first {
+  --rest-top: 545px;
+  --rest-left: 123px;
+  --print-width: 518px;
+  --rest-angle: -4.7deg;
+  --drop-angle: -13deg;
+  --drop-offset: -88px;
+  --drop-delay: .20s;
+  --peek-delay: 1.21s;
+  --reaction-width: 276px;
+  --reaction-x: 53%;
+  --paper-tint: #f8eed5;
+}
+
+.paper-case--second {
+  --rest-top: 554px;
+  --rest-left: 695px;
+  --print-width: 528px;
+  --rest-angle: 3.6deg;
+  --drop-angle: 17deg;
+  --drop-offset: 66px;
+  --drop-delay: .37s;
+  --peek-delay: 1.72s;
+  --reaction-width: 307px;
+  --reaction-x: 48%;
+  --paper-tint: #f7e8ce;
+  --paper-edge: #a97050;
+}
+
+.paper-case--third {
+  --rest-top: 476px;
+  --rest-left: 1275px;
+  --print-width: 515px;
+  --rest-angle: -2.7deg;
+  --drop-angle: -10deg;
+  --drop-offset: 101px;
+  --drop-delay: .57s;
+  --peek-delay: 2.27s;
+  --reaction-width: 270px;
+  --reaction-x: 56%;
+  --paper-tint: #f7eed8;
+}
+
+.paper-case-print {
+  position: relative;
+  z-index: 1;
+  padding: 9px 9px 4px;
+  background: var(--paper-tint);
+  border: 1px solid var(--paper-edge, #ad9562);
+  box-shadow: 0 5px 9px #66432329, 0 17px 25px -13px #51321f74;
+}
+
+.paper-case-print > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1400 / 856;
+  object-fit: cover;
+  border: 1px solid #3f4d3b43;
+  box-sizing: border-box;
+}
+
+.paper-case figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  padding: 11px 8px 15px;
+  color: #213e33;
+  font-size: 24px;
+  font-weight: 630;
+}
+
+.paper-case code,
+.paper-case-source code {
+  color: #75542f;
+  font-size: .84em;
+}
+
+.paper-case-reaction {
+  position: absolute;
+  inset: -320px 4px 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.paper-case-reaction img {
+  position: absolute;
+  top: 320px;
+  left: var(--reaction-x);
+  width: var(--reaction-width);
+  height: auto;
+  transform: translate(-50%, calc(-100% + 33px));
+  transform-origin: 50% 95%;
+  filter: drop-shadow(0 3px 3px #4b4d3260);
+}
+
+.paper-case-source {
+  position: absolute;
+  left: 126px;
+  bottom: 89px;
+  margin: 0;
+  color: #46574a;
+  font-size: 23px;
+}
+
+.paper-casebook[data-perform='true'] .paper-case {
+  animation: case-paper-drop .87s var(--drop-delay) both;
+}
+
+.paper-casebook[data-perform='true'] .paper-case-reaction img {
+  animation: case-paper-peek .73s var(--peek-delay) both cubic-bezier(.18,.73,.31,1);
+}
+
+.paper-casebook[data-perform='true'] .paper-case--first .paper-case-reaction img {
+  animation-name: case-paper-inspect;
+}
+
+.paper-casebook[data-perform='true'] .paper-case--second .paper-case-reaction img {
+  animation-name: case-paper-worry;
+}
+
+@keyframes case-paper-drop {
+  0% { transform: translate(var(--drop-offset), -1050px) rotate(var(--drop-angle)); animation-timing-function: cubic-bezier(.49,.28,.68,.95); }
+  62% { transform: translate(-9px, 10px) rotate(calc(var(--rest-angle) + 3.7deg)); animation-timing-function: cubic-bezier(.24,.70,.48,1); }
+  79% { transform: translate(4px, -9px) rotate(calc(var(--rest-angle) - 1.8deg)); animation-timing-function: ease-out; }
+  100% { transform: translate(0, 0) rotate(var(--rest-angle)); }
+}
+
+@keyframes case-paper-peek {
+  0% { transform: translate(-50%, 14px) rotate(5deg) scale(.89); }
+  70% { transform: translate(-50%, calc(-100% + 24px)) rotate(-2deg) scale(1.025); }
+  100% { transform: translate(-50%, calc(-100% + 33px)); }
+}
+
+@keyframes case-paper-inspect {
+  0% { transform: translate(-48%, 14px) rotate(-7deg) scale(.88); }
+  60% { transform: translate(-55%, calc(-100% + 33px)) rotate(-5deg); }
+  100% { transform: translate(-50%, calc(-100% + 33px)); }
+}
+
+@keyframes case-paper-worry {
+  0% { transform: translate(-50%, 14px) rotate(6deg) scale(.84); }
+  58% { transform: translate(-50%, calc(-100% + 29px)) rotate(-7deg); }
+  75% { transform: translate(-50%, calc(-100% + 27px)) rotate(6deg); }
+  100% { transform: translate(-50%, calc(-100% + 33px)); }
+}
+
+.slide-guest {
+  position: absolute;
+  z-index: 0;
+  width: 545px;
+  height: 560px;
+  right: 32px;
+  bottom: 126px;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.slide-guest img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  filter: drop-shadow(0 7px 12px #172a2280);
+}
+
+.slide-guest--closing {
+  width: 520px;
+  height: 565px;
+  right: 90px;
+  bottom: 134px;
+}
+
+.slide-guest--closing img {
+  bottom: 0;
+  width: 100%;
+}
+
+.slide:is(.slide--cover, .slide--closing)::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--scene-surface) center / cover no-repeat;
+  clip-path: polygon(68% 100%, 74% 90%, 80% 84%, 85% 85%, 91% 82%, 100% 84%, 100% 100%);
+  pointer-events: none;
+  content: '';
+}
+
+.slide--closing::after {
+  clip-path: polygon(69% 100%, 76% 88%, 82% 85%, 88% 83%, 94% 75%, 100% 79%, 100% 100%);
+}
+
+.slide:is(.active, [data-departing]) .slide-guest img {
+  animation: guest-arrival .92s .06s both cubic-bezier(.21,.68,.32,1);
+}
+
+@keyframes guest-arrival {
+  from { translate: 22px 50px; rotate: 2deg; }
+  to { translate: 0 0; rotate: 0deg; }
+}
+
+.evidence-frame .frame-guest {
+  position: absolute;
+  width: 220px;
+  top: 0;
+  right: 45px;
+  transform: translateY(calc(-100% + 28px));
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #172a2266);
+}
+
+.aesthetics-shot .frame-guest {
+  right: 64px;
+}
+
+.slide:is(.active, [data-departing]) .frame-guest {
+  animation: frame-guest-peek .70s .84s both cubic-bezier(.2,.74,.29,1);
+}
+
+@keyframes frame-guest-peek {
+  from { transform: translateY(6px) rotate(-4deg); }
+  to { transform: translateY(calc(-100% + 28px)); }
+}
+
+.preview-viewport :is(.slide-guest img, .frame-guest) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-casebook .paper-case,
+  .paper-casebook .paper-case-reaction img,
+  .slide.active :is(.slide-guest img, .frame-guest) {
+    animation: none !important;
+  }
+}
