@@ -1,0 +1,161 @@
+.slide--sandbox.active {
+  transition-delay: 510ms, 0s;
+}
+
+.slide--sandbox .slide-copy {
+  top: 226px;
+  width: 498px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.slide--sandbox.active .slide-copy {
+  transition-delay: 470ms;
+}
+
+.slide--sandbox .slide-eyebrow {
+  margin-bottom: 24px;
+}
+
+.slide--sandbox h1 {
+  font-size: 100px;
+}
+
+.sandbox-detail {
+  min-height: 109px;
+  margin: 32px 0 27px;
+  color: var(--ink-soft);
+  font-size: 33px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.sandbox-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sandbox-steps button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 14px;
+  border: 1px solid #bda97f;
+  border-radius: 6px;
+  background: #fff4dc78;
+  color: var(--ink);
+  font: 530 26px / 1.15 var(--sans);
+  cursor: pointer;
+}
+
+.active .sandbox-steps button {
+  pointer-events: auto;
+}
+
+.sandbox-steps button span {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  border: 1px solid #a78c5c;
+  border-radius: 50%;
+  color: #845c2f;
+  font: 24px / 1 Georgia, serif;
+}
+
+.sandbox-steps button[aria-current='step'] {
+  border-color: #465d4c;
+  background: #294c3e;
+  color: #fff0cb;
+}
+
+.sandbox-steps button[aria-current='step'] span {
+  color: #f1cc82;
+  border-color: #b59355;
+}
+
+.sandbox-steps button:hover,
+.sandbox-view-tools button:hover {
+  border-color: var(--ink);
+}
+
+.sandbox-steps button:focus-visible,
+.sandbox-view-tools button:focus-visible {
+  outline: 3px solid #a17435;
+  outline-offset: 4px;
+}
+
+.sandbox-model {
+  position: absolute;
+  top: 109px;
+  right: 62px;
+  width: 1210px;
+  height: 850px;
+}
+
+.sandbox-viewport,
+.sandbox-poster,
+.sandbox-drag {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sandbox-drag {
+  visibility: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sandbox-drag[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.sandbox-model[data-webgl='ready'] .sandbox-drag {
+  visibility: inherit;
+}
+
+.sandbox-model[data-webgl='ready'] .sandbox-poster {
+  visibility: hidden;
+}
+
+.sandbox-view-tools {
+  position: absolute;
+  right: 28px;
+  bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--ink-soft);
+  font-size: 23px;
+}
+
+.sandbox-view-tools button {
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 1px solid #a99a75;
+  border-radius: 6px;
+  background: #f7ebd2;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.presenter-cues {
+  margin-top: 16px;
+}
+
+.presenter-cues button[aria-current='step'] {
+  border-color: var(--control-accent);
+  color: var(--control-accent);
+}

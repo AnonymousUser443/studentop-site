@@ -1,0 +1,44 @@
+.scene-gesture {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  contain: layout;
+  visibility: hidden;
+}
+
+.scene-ray {
+  height: 3px;
+  transform-origin: left center;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a07b40a0, #e3be71);
+  box-shadow: 0 0 8px #d3aa5366;
+}
+
+.scene-halo,
+.scene-impression {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  translate: -50% -50%;
+  border: 2px solid #d6ad61;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #9b74432f, 0 0 14px #f0c8735e;
+}
+
+.scene-halo::after {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1px solid #f2cc88;
+  background: #ab854d;
+  content: '';
+}
+
+.scene-impression {
+  width: 69px;
+  height: 69px;
+  border: 2px solid #e4a28f;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 4px #792d384a, 0 0 0 6px #d0745d37;
+}
