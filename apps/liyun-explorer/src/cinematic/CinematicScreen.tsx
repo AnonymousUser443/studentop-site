@@ -11,11 +11,17 @@ import { createPaperBurn } from './burn';
 import FinaleScreen from './finale/FinaleScreen';
 import styles from './cinematic.module.css';
 
-type Props = { payload: CinematicPayload | null; onComplete: (id: number) => void };
+type Props = {
+  payload: CinematicPayload | null;
+  onComplete: (id: number) => void;
+  onFinaleMusic: (playing: boolean) => void;
+  onReplayFinaleMusic: () => void;
+};
 
-export default memo(function CinematicScreen({ payload, onComplete }: Props) {
+export default memo(function CinematicScreen({ payload, onComplete, onFinaleMusic, onReplayFinaleMusic }: Props) {
   if (!payload) return null;
-  return payload.type === 'finale' ? <FinaleScreen key={payload.id} payload={payload} onComplete={onComplete} />
+  return payload.type === 'finale' ? <FinaleScreen key={payload.id} payload={payload} onComplete={onComplete}
+    onFinaleMusic={onFinaleMusic} onReplayFinaleMusic={onReplayFinaleMusic} />
     : <Presentation key={payload.id} payload={payload} onComplete={onComplete} />;
 });
 

@@ -5,7 +5,8 @@
     { "id": 1, "opus": "bgm2.opus", "fallback": "bgm2.mp3", "duration": 114.786 },
     { "id": 2, "opus": "bgm3.opus", "fallback": "bgm3.mp3", "duration": 108.209 }
   ],
+  "finale": { "title": "风入松", "artist": "关大洲", "album": "国家宝藏 第一季原声音乐 关大洲作品", "opus": "feng-ru-song.opus", "sourceOffset": 0, "duration": 28 },
   "selection": "Parent selects one random track on first user entry; settings can select another.",
   "rights": "User-supplied audio for the local project; ownership and redistribution rights not independently verified.",
-  "processing": "Original Opus copied unchanged; FFmpeg libmp3lame quality 4 fallback with source metadata removed."
+  "processing": "Map Opus copied unchanged with libmp3lame quality 4 fallbacks. The finale excerpt is encoded from the user's FLAC with libopus and a fade at each end."
 }

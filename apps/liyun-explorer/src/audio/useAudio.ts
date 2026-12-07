@@ -6,24 +6,29 @@ import { useSettings } from '../app/stores/useSettings';
 
 const normalTrack = (value: number) => Math.min(2, Math.max(0, Number.isFinite(value) ? Math.floor(value) : 0));
 const normalVolume = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0.55));
+const finaleTrack = '/assets/audio/feng-ru-song.opus';
+type MusicTrack = number | 'finale';
 
 /** Owns exactly one music element. start() must be invoked directly by a user gesture. */
 export function useAudio(settings: GameSettings, entered: boolean) {
   const [blocked, setBlocked] = useState(false);
-  const config = useRef({ settings, entered });
-  config.current = { settings, entered };
+  const [finale, setFinaleMusic] = useState(false);
+  const config = useRef({ settings, entered, finale });
+  config.current = { settings, entered, finale };
   const element = useRef<HTMLAudioElement | null>(null);
   const audioContext = useRef<AudioContext | null>(null);
   const effects = useRef<ReturnType<typeof createSoundEffects> | null>(null);
   effects.current ??= createSoundEffects();
   const alive = useRef(true);
   const started = useRef(false);
-  const track = useRef(-1);
+  const track = useRef<MusicTrack | null>(null);
+  const campusPosition = useRef<{ track: number; time: number } | null>(null);
   const fallback = useRef(false);
+  const finaleUnavailable = useRef(false);
   const request = useRef(0);
   const fadeFrame = useRef<number | null>(null);
   const resumeWhenVisible = useRef(false);
-  const playRef = useRef<() => void>(() => undefined);
+  const recoverRef = useRef<() => void>(() => undefined);
 
   const cancelFade = useCallback(() => {
     if (fadeFrame.current !== null) cancelAnimationFrame(fadeFrame.current);
@@ -54,13 +59,7 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     audio.volume = 0;
     audio.setAttribute('playsinline', '');
     audio.addEventListener('error', () => {
-      if (!alive.current || element.current !== audio) return;
-      if (!fallback.current && track.current >= 0) {
-        fallback.current = true;
-        audio.src = `/assets/audio/bgm${track.current + 1}.mp3`;
-        audio.load();
-        if (started.current && config.current.entered && config.current.settings.music && !document.hidden) playRef.current();
-      } else setBlocked(true);
+      if (alive.current && element.current === audio) recoverRef.current();
     });
     element.current = audio;
     return audio;
@@ -68,16 +67,26 @@ export function useAudio(settings: GameSettings, entered: boolean) {
 
   const loadTrack = useCallback((number: number) => {
     const audio = getAudio();
-    const next = normalTrack(number);
+    const opus = Boolean(audio.canPlayType('audio/ogg; codecs="opus"'));
+    const next: MusicTrack = config.current.finale && opus && !finaleUnavailable.current ? 'finale' : normalTrack(number);
     if (track.current === next && !audio.error) return audio;
+    if (next === 'finale' && typeof track.current === 'number') {
+      campusPosition.current = { track: track.current, time: audio.currentTime };
+    }
     request.current++;
     cancelFade();
     audio.pause();
     audio.volume = 0;
     track.current = next;
-    fallback.current = !Boolean(audio.canPlayType('audio/ogg; codecs="opus"'));
-    audio.src = `/assets/audio/bgm${next + 1}.${fallback.current ? 'mp3' : 'opus'}`;
+    audio.loop = next !== 'finale';
+    fallback.current = !opus;
+    audio.src = next === 'finale' ? finaleTrack : `/assets/audio/bgm${next + 1}.${fallback.current ? 'mp3' : 'opus'}`;
     audio.load();
+    if (typeof next === 'number' && campusPosition.current) {
+      const position = campusPosition.current;
+      campusPosition.current = null;
+      if (position.track === next) audio.currentTime = position.time;
+    }
     return audio;
   }, [cancelFade, getAudio]);
 
@@ -96,15 +105,35 @@ export function useAudio(settings: GameSettings, entered: boolean) {
       if (!alive.current || request.current !== token) return;
       const name = error instanceof DOMException ? error.name : '';
       if (name === 'AbortError') return; // Intentional track change/pause is not a playback denial.
-      if (name === 'NotSupportedError' && !fallback.current) {
-        fallback.current = true;
-        audio.src = `/assets/audio/bgm${track.current + 1}.mp3`;
-        audio.load();
-        playRef.current();
-      } else setBlocked(true);
+      if (name === 'NotSupportedError') recoverRef.current();
+      else setBlocked(true);
     });
   }, [fadeTo]);
-  playRef.current = play;
+
+  recoverRef.current = () => {
+    const audio = element.current;
+    if (!audio) return;
+    if (track.current === 'finale') {
+      finaleUnavailable.current = true;
+      loadTrack(config.current.settings.track);
+    } else if (typeof track.current === 'number' && !fallback.current) {
+      request.current++;
+      fallback.current = true;
+      audio.src = `/assets/audio/bgm${track.current + 1}.mp3`;
+      audio.load();
+    } else {
+      setBlocked(true);
+      return;
+    }
+    if (started.current && config.current.entered) play();
+  };
+
+  const restartFinale = useCallback(() => {
+    const audio = element.current;
+    if (track.current !== 'finale' || !audio) return;
+    audio.currentTime = 0;
+    if (audio.paused) play();
+  }, [play]);
 
   const unlockChime = useCallback(() => {
     try {
@@ -142,7 +171,7 @@ export function useAudio(settings: GameSettings, entered: boolean) {
       document.removeEventListener('visibilitychange', visibility);
       if (element.current) { element.current.pause(); element.current.removeAttribute('src'); element.current.load(); element.current = null; }
       if (audioContext.current && audioContext.current.state !== 'closed') void audioContext.current.close().catch(() => undefined);
-      audioContext.current = null; track.current = -1;
+      audioContext.current = null; track.current = null;
     };
   }, [cancelFade, play, unlockChime]);
 
@@ -157,9 +186,11 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     if (!started.current) return;
     const audio = loadTrack(settings.track);
     if (document.hidden) { resumeWhenVisible.current = true; return; }
-    if (audio.paused) play();
+    if (audio.paused) {
+      if (track.current !== 'finale' || !audio.ended) play();
+    }
     else fadeTo(normalVolume(settings.volume), 200);
-  }, [settings.track, settings.volume, settings.music, entered, fadeTo, loadTrack, play]);
+  }, [settings.track, settings.volume, settings.music, entered, finale, fadeTo, loadTrack, play]);
 
   useEffect(() => {
     if (!settings.uiSound || settings.volume === 0) effects.current?.stop();
@@ -178,7 +209,7 @@ export function useAudio(settings: GameSettings, entered: boolean) {
     effects.current!.play(context, kind, readVolume);
   }, [unlockChime]);
 
-  return { blocked, start, playUi };
+  return { blocked, start, playUi, setFinaleMusic, restartFinale };
 }
 
 export default useAudio;

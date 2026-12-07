@@ -137,6 +137,9 @@ export default function App() {
       <section data-testid="calibration-local-only" style={{ position: 'absolute', inset: 0, zIndex: 90, display: 'grid', placeContent: 'center', gap: 16, padding: 24, background: 'var(--paper-200)', color: 'var(--ink-900)' }}>
         <h1>地图标定工具</h1><p>仅本地开发环境开放</p><a href="http://127.0.0.1:5174/?tool=calibration" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '8px 16px', border: '1px solid currentColor', width: 'fit-content' }}>打开标定工具 ↗</a>
       </section>)}
-    {retained.cinematic && <Suspense fallback={cinematic ? <PageLoading /> : null}><CinematicScreen payload={cinematic} onComplete={actions.completeCinematic} /></Suspense>}
+    {retained.cinematic && <Suspense fallback={cinematic ? <PageLoading /> : null}>
+      <CinematicScreen payload={cinematic} onComplete={actions.completeCinematic}
+        onFinaleMusic={audio.setFinaleMusic} onReplayFinaleMusic={audio.restartFinale} />
+    </Suspense>}
   </div>;
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { emitUiSound } from '../../audio/useUiSound';
 import type { CinematicPayload } from '../../app/stores/useCinematic';
@@ -15,7 +15,14 @@ const flight = makeFlight(sites);
 const pullbackBeat = flight.passes.length;
 const titleBeat = pullbackBeat + 1;
 
-export default function FinaleScreen({ payload, onComplete }: { payload: CinematicPayload; onComplete: (id: number) => void }) {
+type Props = {
+  payload: CinematicPayload;
+  onComplete: (id: number) => void;
+  onFinaleMusic: (playing: boolean) => void;
+  onReplayFinaleMusic: () => void;
+};
+
+export default function FinaleScreen({ payload, onComplete, onFinaleMusic, onReplayFinaleMusic }: Props) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const screen = useRef<HTMLDivElement>(null);
   const exit = useRef<HTMLButtonElement>(null);
@@ -25,6 +32,12 @@ export default function FinaleScreen({ payload, onComplete }: { payload: Cinemat
   const titled = reducedMotion || beat === titleBeat;
   const pass = flight.passes[beat];
   const phase = titled ? 'title' : beat === pullbackBeat ? 'pullback' : pass ? 'flyby' : 'entry';
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    onFinaleMusic(true);
+    return () => onFinaleMusic(false);
+  }, [onFinaleMusic, reducedMotion]);
 
   useLayoutEffect(() => {
     if (!canvas || !screen.current) return;
@@ -109,6 +122,7 @@ export default function FinaleScreen({ payload, onComplete }: { payload: Cinemat
 
   const restart = () => {
     exit.current?.focus();
+    onReplayFinaleMusic();
     setBeat(-1);
     setReplay(value => value + 1);
   };
