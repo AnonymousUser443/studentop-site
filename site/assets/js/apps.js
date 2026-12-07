@@ -58,6 +58,17 @@
       keywords: '追光者 睿信之星 演讲 回放 活动记忆 现场 互动 zhuiguang'
     });
   }
+  if (!defs.some(function (def) { return def.id === 'riyun-defense'; })) {
+    defs.push({
+      id: 'riyun-defense',
+      title: '理韵寻踪 · 课程设计答辩',
+      desktopLabel: '理韵寻踪答辩',
+      icon: 'riyun-defense',
+      external: 'https://studentop.cn:14355/riyun-defense/',
+      shortcutHint: '30 页课程设计答辩 · 在新标签页放映',
+      keywords: 'riyun defense 理韵 寻踪 课程 答辩 幻灯片 放映'
+    });
+  }
   defs.forEach(function (def) {
     if (Object.prototype.hasOwnProperty.call(projectUrls, def.id)) def.external = projectUrls[def.id];
   });
