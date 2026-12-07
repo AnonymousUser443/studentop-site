@@ -209,7 +209,7 @@ window.SITE = {
   ],
 
   /* ---------- 桌面图标（按顺序排两列） ---------- */
-  desktop: ['tingchao', 'thispc', 'projects', 'zhuiguang-memory', 'frost-atlas', 'liyun-explorer', 'genshin-start', 'genshin-original', 'voxel-campus', 'liyun-moyuan', 'rpi-task-manager', 'about', 'skills', 'contact', 'cv', 'notepad', 'terminal', 'settings', 'recycle'],
+  desktop: ['tingchao', 'thispc', 'projects', 'zhuiguang-memory', 'frost-atlas', 'liyun-explorer', 'riyun-defense', 'genshin-start', 'genshin-original', 'voxel-campus', 'liyun-moyuan', 'rpi-task-manager', 'about', 'skills', 'contact', 'cv', 'notepad', 'terminal', 'settings', 'recycle'],
 
   /* ---------- 任务栏固定项 ---------- */
   taskbarPinned: ['tingchao', 'thispc', 'projects', 'about', 'terminal', 'settings'],
