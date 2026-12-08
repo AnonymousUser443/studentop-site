@@ -82,4 +82,4 @@ ThemeBoot.register('my-intro', ({ surface, spec, reduced }) => {
 
 本地功能回归运行 `node qa/theme-manager-browser.cjs`。发布前打包用 `node tools/build-site.mjs`，校验用 `node tools/build-site.mjs --check dist-site`。至少检查浅色、深色、窄屏、减少动态，以及缺失媒体时的回退。
 
-「知野的北理生活」为站点默认。它的图标清单按应用 ID 映射，覆盖应用注册表和桌面的项目入口。调整图案后可用 `node tools/build-zhiye-icons.mjs` 重新导出绘制的图标，需要 ImageMagick 7。主题管理器的银杏手账图标单独保存。
+「知野的北理生活」为站点默认。29 枚应用和项目图标采用独立轮廓、奶油色描边和校园文具的配色。图案源码见 [`zhiye-sticker-art.mjs`](../tools/zhiye-sticker-art.mjs)，可用 `node tools/build-zhiye-icons.mjs` 导出透明 WebP，需要 ImageMagick 7。主题管理器和浏览器标签页共用单独绘制的银杏手账。
