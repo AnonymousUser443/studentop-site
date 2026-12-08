@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="assets/css/paper.css" />
   <link rel="stylesheet" href="assets/css/wallpaper-driver.css" />
   <link rel="stylesheet" href="assets/css/boot-lock.css" />
+  <link rel="stylesheet" href="assets/css/themes.css" />
   <link rel="stylesheet" href="assets/css/update.css" />
 </head>
 <body class="is-locked">
@@ -48,6 +49,7 @@
         <svg class="gate-loader-ring" viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="gateLoaderGradient"><stop stop-color="#8cc9ad"/><stop offset="1" stop-color="#f6e9c9"/></linearGradient></defs><circle class="gate-loader-track" cx="26" cy="26" r="21"/><circle class="gate-loader-arc" cx="26" cy="26" r="21"/></svg>
         <span id="gateBootStatus">Starting AidenOS…</span>
       </div>
+      <button type="button" class="gate-text-button gate-skip" id="gateSkip">跳过开场</button>
     </section>
 
     <section class="gate-clock-view" id="gateClockView" aria-label="锁屏时钟" hidden>
@@ -147,6 +149,9 @@
   <script src="assets/js/icons.js"></script>
   <!-- 站点内容（改这里 = 改主页） -->
   <script src="assets/js/content.js"></script>
+  <script src="assets/js/theme-boot.js"></script>
+  <script src="assets/js/theme-packs.js"></script>
+  <script src="assets/js/theme-engine.js"></script>
   <!-- 内核 -->
   <script src="assets/js/core.js"></script>
   <script src="assets/js/gate-effects.js"></script>
@@ -161,6 +166,7 @@
   <script src="assets/js/apps-task-manager.js"></script>
   <script src="assets/js/apps-music.js"></script>
   <script src="assets/js/wallpaper-driver.js"></script>
+  <script src="assets/js/apps-themes.js"></script>
   <!-- 应用注册表 + 启动 -->
   <script src="assets/js/apps.js"></script>
   <script src="assets/js/main.js"></script>

@@ -133,9 +133,12 @@
         var focusKey = active && bodyEl.contains(active) ? ['id', 'data-wall', 'data-accent', 'data-value'].map(function (key) { return [key, active.getAttribute(key)]; }).filter(function (pair) { return pair[1] !== null; })[0] : null;
         if (pane === 'personalize') {
           bodyEl.innerHTML =
+            '<section class="set-section"><h2>主题</h2><div class="set-row">' +
+              '<div class="set-row-label"><span>主题管理器</span><span class="set-row-sub">' + esc(Win.themeAppearance().pack.name) + '</span></div>' +
+              '<button type="button" class="btn" id="openThemeManager">' + ICONS.glyph('palette') + '打开</button></div></section>' +
             '<section class="set-section"><h2>背景</h2>' +
               '<div class="wall-grid">' +
-                (window.SITE.wallpapers || []).map(function (w) {
+                ThemeEngine.wallpapers().map(function (w) {
                   return '<button type="button" class="wall-tile' + (Win.prefs.wall === w.id ? ' is-active' : '') + '" data-wall="' + esc(w.id) + '" aria-pressed="' + (Win.prefs.wall === w.id) + '">' +
                     '<span class="wall-thumb"></span>' +
                     '<span class="wall-name">' + esc(w.name) + '</span></button>';
@@ -170,10 +173,11 @@
               '</div>' +
             '</section>';
 
+          bodyEl.querySelector('#openThemeManager').addEventListener('click', function () { WM.launch('theme-manager'); });
           bodyEl.querySelectorAll('.wall-tile').forEach(function (tile) {
-            var wall = (window.SITE.wallpapers || []).filter(function (item) { return item.id === tile.dataset.wall; })[0];
-            var url = wall && Win.safeUrl(wall.thumb || Win.wallpaperUrl(wall.id));
-            if (url) tile.querySelector('.wall-thumb').style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+            var wall = ThemeEngine.getWallpaper(tile.dataset.wall);
+            var url = wall && (wall.thumb || Win.wallpaperUrl(wall.id));
+            if (url) tile.querySelector('.wall-thumb').style.backgroundImage = ThemeEngine.cssImage(url);
             tile.addEventListener('click', function () {
               Win.setPref('wall', tile.getAttribute('data-wall'));
               renderPane();
@@ -203,11 +207,7 @@
           });
           var reset = bodyEl.querySelector('#resetPrefs');
           if (reset) reset.addEventListener('click', function () {
-            Win.setPref('themeMode', Win.defaults.themeMode);
-            Win.setPref('wall', Win.defaults.wall);
-            Win.setPref('accent', Win.defaults.accent);
-            Win.setPref('align', Win.defaults.align);
-            Win.setPref('motion', Win.defaults.motion);
+            Win.resetAppearance();
             renderPane();
             Win.notify({ icon: 'check', title: '已恢复默认外观', body: '壁纸和主题都回到最初的样子。' });
           });
@@ -285,6 +285,7 @@
         });
       });
 
+      ctx.win.dispose = Win.bus.on('prefs', function () { if (pane === 'personalize') renderPane(); });
       renderPane();
     }
   });

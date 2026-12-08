@@ -13,7 +13,7 @@
   var postPending = false, revokePromise = null, syncPromise = null, syncEpoch = -1;
   var queue = Promise.resolve(), bootActive = false, finishBoot = null;
   var returnFocus = null, suspended = false;
-  var motion = null, revealing = false, viewTimer = null, gesture = null;
+  var motion = null, fade = null, revealing = false, viewTimer = null, gesture = null;
   var wheelTravel = 0, wheelTime = 0;
   var needsRevoke = readRevokeIntent();
 
@@ -80,7 +80,7 @@
     if (!locked) returnFocus = document.activeElement;
     locked = true;
     revealing = false;
-    if (motion) motion.cancelReveal();
+    cancelReveal();
     document.body.classList.remove('is-gate-revealing');
     refs.desktop.inert = true;
     refs.desktop.setAttribute('aria-hidden', 'true');
@@ -134,8 +134,11 @@
     if (kind === 'cooldown') render();
   }
   function updateAppearance() {
-    var url = Win.safeUrl(Win.wallpaperUrl(Win.prefs.wall));
-    if (url) refs.lockWall.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+    var view = Win.themeAppearance && Win.themeAppearance();
+    var desktop = Win.wallpaperUrl(Win.prefs.wall);
+    var url = (view && view.lock.image) || desktop;
+    if (url) refs.lockWall.style.backgroundImage = 'url(' + JSON.stringify(url) + ')' +
+      (url !== desktop && desktop ? ', url(' + JSON.stringify(desktop) + ')' : '');
     if (motion) motion.setWallpaper(url);
   }
   function snapshot(raw) {
@@ -185,6 +188,10 @@
     }
     setStatus('unavailable', '验证状态无法确认，请重新检查。桌面保持锁定。');
   }
+  function cancelReveal() {
+    if (motion) motion.cancelReveal();
+    if (fade) { fade.cancel(); fade = null; }
+  }
   async function release(myEpoch, instant) {
     if (myEpoch !== epoch || needsRevoke || suspended || bootActive || revealing) return false;
     clearInput();
@@ -193,10 +200,15 @@
     refs.lockScreen.classList.add('is-unlocking');
     document.body.classList.add('is-gate-revealing');
     if (!instant && !reduced()) {
-      if (motion) {
-        try { await motion.reveal(function () { return myEpoch === epoch && !needsRevoke && !suspended && !bootActive; }); }
-        catch (_) { /* A visual failure cannot grant or block authorization. */ }
-      } else await new Promise(function (resolve) { setTimeout(resolve, 180); });
+      var theme = Win.themeAppearance && Win.themeAppearance();
+      var effect = theme ? theme.motion.reveal : 'particles';
+      try {
+        if (effect === 'particles' && motion) await motion.reveal(function () { return myEpoch === epoch && !needsRevoke && !suspended && !bootActive; });
+        else if (effect === 'fade' && refs.lockScreen.animate) {
+          fade = refs.lockScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' });
+          await fade.finished;
+        }
+      } catch (_) { /* Authorization remains independent of presentation. */ }
     }
     if (myEpoch !== epoch || needsRevoke || suspended || bootActive) return false;
     clearInput();
@@ -204,7 +216,7 @@
     locked = false;
     refs.lockScreen.hidden = true;
     revealing = false;
-    if (motion) motion.cancelReveal();
+    cancelReveal();
     document.body.classList.remove('is-gate-revealing');
     refs.lockScreen.classList.remove('is-unlocking');
     document.body.classList.remove('is-locked');
@@ -331,8 +343,9 @@
   }
   function shouldPlayFirstBoot() {
     try {
-      var seen = localStorage.getItem(BOOT_KEY) === '1';
-      if (!seen) localStorage.setItem(BOOT_KEY, '1');
+      var key = Win.prefs.themePack && Win.prefs.themePack !== 'jade-paper' ? BOOT_KEY + '.' + Win.prefs.themePack : BOOT_KEY;
+      var seen = localStorage.getItem(key) === '1';
+      if (!seen) localStorage.setItem(key, '1');
       return !seen;
     } catch (_) { return false; }
   }
@@ -344,14 +357,22 @@
     refs.gateBios.hidden = false;
     refs.gateLogoStage.hidden = false;
     var intro = animate && !reduced();
-    refs.lockScreen.classList.toggle('is-boot-settled', !intro);
-    if (motion) motion.playBoot(!intro);
-    else refs.lockScreen.classList.add('is-boot-formed');
-    refs.lockScreen.dataset.gatePhase = intro ? 'bios' : 'logo';
+    var theme = Win.themeAppearance && Win.themeAppearance();
+    var player;
+    if (theme && window.ThemeBoot) player = window.ThemeBoot.mount(refs.gateBoot, theme.boot, !intro, motion);
+    else {
+      refs.lockScreen.classList.toggle('is-boot-settled', !intro);
+      if (motion) motion.playBoot(!intro);
+      else refs.lockScreen.classList.add('is-boot-formed');
+      player = { art: refs.gateBootArt, sceneAt: intro ? 1900 : 0, duration: intro ? 5200 : 0,
+        stop: function () { if (motion) motion.stopBoot(); } };
+    }
+    refs.lockScreen.dataset.gatePhase = player.sceneAt ? 'bios' : 'logo';
     setText(refs.gateBootStatus, 'Starting AidenOS…');
     return new Promise(function (resolve) {
-      var sceneTimer, introTimer, artworkTimer;
-      var settled = false, introDone = !intro, preloadDone = false;
+      var sceneTimer, introTimer, artworkTimer, limit;
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var settled = false, introDone = !player.duration, preloadDone = false;
       var offDownload = Win.bus.on('wallpaper:download', function (progress) {
         setText(refs.gateBootStatus, '正在缓存动态壁纸 · ' + progress.label +
           (progress.percent === null ? '…' : ' · ' + progress.percent + '%'));
@@ -362,8 +383,10 @@
         clearTimeout(sceneTimer);
         clearTimeout(introTimer);
         clearTimeout(artworkTimer);
+        clearTimeout(limit);
+        if (controller) controller.abort();
         offDownload();
-        if (motion) motion.stopBoot();
+        player.stop();
         finishBoot = null;
         bootActive = false;
         setView('clock');
@@ -377,8 +400,8 @@
       async function showLandscape() {
         refs.lockScreen.dataset.gatePhase = 'logo';
         refs.lockScreen.classList.add('is-boot-formed');
-        var art = refs.gateBootArt;
-        if (art.decode) {
+        var art = player.art;
+        if (art && art.decode) {
           await Promise.race([
             art.decode().catch(function () {}),
             new Promise(function (ready) { artworkTimer = setTimeout(ready, 8000); })
@@ -390,15 +413,15 @@
           requestAnimationFrame(function () { requestAnimationFrame(painted); });
         });
         if (settled) return;
-        await WallpaperDriver.preload();
-        preloadDone = true;
-        advance();
+        try { await WallpaperDriver.preload(controller && controller.signal); }
+        finally { preloadDone = true; advance(); }
       }
       finishBoot = finish;
       focusPrimary();
-      if (!intro) { void showLandscape(); return; }
-      sceneTimer = setTimeout(showLandscape, 1900);
-      introTimer = setTimeout(function () { introDone = true; advance(); }, 5200);
+      limit = setTimeout(finish, 18000);
+      if (player.sceneAt) sceneTimer = setTimeout(showLandscape, player.sceneAt);
+      else void showLandscape();
+      if (player.duration) introTimer = setTimeout(function () { introDone = true; advance(); }, player.duration);
     });
   }
   function visibleFocusables() {
@@ -424,7 +447,8 @@
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'Escape') {
       event.preventDefault(); event.stopPropagation();
-      if (revealing) void lock();
+      if (bootActive && finishBoot) finishBoot();
+      else if (revealing) void lock();
       else if (view === 'question') backToClock();
       return;
     }
@@ -510,14 +534,19 @@
     Win.bus.on('clock', updateClock);
     Win.bus.on('prefs', function () {
       if (view !== 'pending' && view !== 'boot') updateAppearance();
-      if (reduced() && motion && revealing) motion.cancelReveal();
+      if (reduced() && revealing) cancelReveal();
     });
     var reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', function () { if (reduced() && motion && revealing) motion.cancelReveal(); });
+    if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', function () {
+      if (reduced() && revealing) cancelReveal();
+      if (reduced() && finishBoot) finishBoot();
+    });
     Win.startClock();
     refs.gateLogin.addEventListener('click', showQuestion);
     refs.gateBack.addEventListener('click', backToClock);
     refs.gateReplay.addEventListener('click', function () { if (!busy && !needsRevoke) void playBoot(true); });
+    var skip = document.getElementById('gateSkip');
+    if (skip) skip.addEventListener('click', function () { if (finishBoot) finishBoot(); });
     refs.gateForm.addEventListener('submit', function (event) { void submit(event); });
     refs.gateAnswer.addEventListener('compositionstart', function () { composing = true; });
     refs.gateAnswer.addEventListener('compositionend', function () { composing = false; });

@@ -171,7 +171,7 @@ window.Shell = (function () {
       node.setAttribute('aria-label', app.title);
       node.dataset.app = appId;
       if (app.external) node.title = app.shortcutHint || app.external;
-      node.innerHTML = '<span class="di-icon">' + ICONS.app(app.icon) + '</span><span class="di-label">' + Win.esc(app.desktopLabel || app.title) + '</span>';
+      node.innerHTML = '<span class="di-icon">' + ICONS.app(app.icon, app.id) + '</span><span class="di-label">' + Win.esc(app.desktopLabel || app.title) + '</span>';
       var pointerType = 'mouse';
       node.addEventListener('pointerdown', function (e) { pointerType = e.pointerType; });
       node.addEventListener('click', function (e) {
@@ -269,7 +269,7 @@ window.Shell = (function () {
     var btn = document.createElement('button');
     btn.className = 'tb-btn'; btn.type = 'button'; btn.dataset.taskbarApp = appId;
     btn.setAttribute('aria-label', app.title); btn.title = app.title + ' · 右键操作，↑ 预览';
-    btn.innerHTML = ICONS.app(app.icon) + '<span class="indicator"></span>';
+    btn.innerHTML = ICONS.app(app.icon, app.id) + '<span class="indicator"></span>';
     btn.addEventListener('click', function () {
       closeFlyouts();
       var running = WM.byApp(appId);
@@ -591,7 +591,7 @@ window.Shell = (function () {
         row.type = 'button';
         row.dataset.appTarget = a.id;
         row.style.width = '100%';
-        row.innerHTML = '<span class="rec-icon">' + ICONS.app(a.icon) + '</span>' +
+        row.innerHTML = '<span class="rec-icon">' + ICONS.app(a.icon, a.id) + '</span>' +
           '<span class="rec-text"><span class="rec-title">' + Win.esc(a.title) + '</span>' +
           '<span class="rec-sub">应用</span></span>';
         row.addEventListener('click', function () { launchApp(a.id); });
@@ -616,7 +616,7 @@ window.Shell = (function () {
       tile.type = 'button';
       tile.dataset.appTarget = appId;
       tile.title = app.title;
-      tile.innerHTML = '<span class="st-icon">' + ICONS.app(app.icon) + '</span>' +
+      tile.innerHTML = '<span class="st-icon">' + ICONS.app(app.icon, app.id) + '</span>' +
         '<span class="st-label">' + Win.esc(app.title) + '</span>';
       tile.addEventListener('click', function () { launchApp(appId); });
       grid.appendChild(tile);
@@ -635,7 +635,7 @@ window.Shell = (function () {
       var row = document.createElement('button');
       row.className = 'rec-item';
       row.type = 'button';
-      row.innerHTML = '<span class="rec-icon">' + ICONS.app(item.icon) + '</span>' +
+      row.innerHTML = '<span class="rec-icon">' + ICONS.app(item.icon, item.id) + '</span>' +
         '<span class="rec-text"><span class="rec-title">' + Win.esc(item.title) + '</span>' +
         '<span class="rec-sub">' + Win.esc(item.sub) + '</span></span>';
       row.addEventListener('click', function () { launchApp(item.app); });
@@ -691,7 +691,7 @@ window.Shell = (function () {
           row.className = 'search-item';
           row.type = 'button';
           row.dataset.appTarget = a.id;
-          row.innerHTML = '<span class="si-icon">' + ICONS.app(a.icon) + '</span>' +
+          row.innerHTML = '<span class="si-icon">' + ICONS.app(a.icon, a.id) + '</span>' +
             '<span><span class="si-title">' + Win.esc(a.title) + '</span></span>' +
             '<span class="si-kind">应用</span>';
           row.addEventListener('click', function () { launchApp(a.id); });
@@ -920,7 +920,7 @@ window.Shell = (function () {
     if (!list.length) { var empty = document.createElement('p'); empty.className = 'empty-state'; empty.textContent = '没有打开的窗口。双击桌面图标，或点开始菜单里的应用试试。'; grid.appendChild(empty); }
     list.forEach(function (w) {
       var card = document.createElement('button'); card.type = 'button'; card.className = 'taskview-card'; card.dataset.win = w.id;
-      card.innerHTML = '<span class="taskbar-preview-title">' + ICONS.app(w.icon) + Win.esc(w.title) + ' · ' + (w.state === 'min' ? '已最小化' : '已打开') + '</span>';
+      card.innerHTML = '<span class="taskbar-preview-title">' + ICONS.app(w.icon, w.appId) + Win.esc(w.title) + ' · ' + (w.state === 'min' ? '已最小化' : '已打开') + '</span>';
       card.appendChild(previewThumb(w));
       card.addEventListener('click', function () { closeFlyouts(); if (w.state === 'min') WM.restore(w); WM.focus(w); }); grid.appendChild(card);
     });

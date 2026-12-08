@@ -7,10 +7,11 @@
     return function () { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
   }
   function context(canvas) { try { return canvas && canvas.getContext('2d'); } catch (_) { return null; } }
-  function create(root) {
-    var bootCanvas = document.getElementById('gateBootParticles');
-    var revealCanvas = document.getElementById('gateUnlockParticles');
-    var wordmark = document.getElementById('gateWordmark');
+  function create(root, preview) {
+    var bootCanvas = root.querySelector('.gate-boot-particles');
+    var revealCanvas = preview ? null : document.getElementById('gateUnlockParticles');
+    var wordmark = root.querySelector('.gate-wordmark');
+    var events = new AbortController();
     var bootContext = context(bootCanvas), revealContext = context(revealCanvas);
     var bootFrame = 0, revealFrame = 0, bootActive = false, bootStart = 0;
     var bootPoints = [], width = 0, height = 0, revealResolve = null;
@@ -175,13 +176,14 @@
         try { prepareWord(); } catch (_) { stopBoot(); root.classList.add('is-boot-formed'); }
       }
       if (revealResolve) cancelReveal();
-    });
+    }, { signal: events.signal });
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') { cancelAnimationFrame(bootFrame); bootFrame = 0; }
       else if (bootActive && !bootFrame) bootFrame = requestAnimationFrame(bootTick);
-    });
-    window.addEventListener('pagehide', function () { stopBoot(); cancelReveal(); });
-    return Object.freeze({ playBoot: playBoot, stopBoot: stopBoot, reveal: reveal, cancelReveal: cancelReveal, setWallpaper: setWallpaper });
+    }, { signal: events.signal });
+    window.addEventListener('pagehide', function () { stopBoot(); cancelReveal(); }, { signal: events.signal });
+    return Object.freeze({ playBoot: playBoot, stopBoot: stopBoot, reveal: reveal, cancelReveal: cancelReveal, setWallpaper: setWallpaper,
+      dispose: function () { events.abort(); stopBoot(); cancelReveal(); } });
   }
   window.AidenGateMotion = Object.freeze({ create: create });
 })();

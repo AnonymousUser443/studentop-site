@@ -709,7 +709,7 @@ a.link-row { text-decoration: none; }
   transition: transform 160ms var(--ease-out), background 150ms;
 }
 .switch.is-on { background: var(--accent); border-color: var(--accent); }
-.switch.is-on span { transform: translateX(20px); background: #fff; }
+.switch.is-on span { transform: translateX(20px); background: var(--switch-thumb); }
 .info-card {
   display: flex;
   gap: 14px;

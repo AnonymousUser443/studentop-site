@@ -2,7 +2,7 @@
   'use strict';
 
   var ID = 'wallpaper-driver', LIVE = 'chenyu-live', TITLE = 'Aiden Wallpaper Driver';
-  var sources = [
+  var chenyuSources = [
     { src: 'assets/media/chenyu-live-4k-av1.mp4', codec: 'av01.0.12M.10', width: 3840, height: 2160, bitrate: 3874619, label: '4K AV1' },
     { src: 'assets/media/chenyu-live-1080.mp4', codec: 'avc1.640028', width: 1920, height: 1080, bitrate: 2923458, label: '1080p H.264' },
     { src: 'assets/media/chenyu-live-720.mp4', codec: 'avc1.64001f', width: 1280, height: 720, bitrate: 1166776, label: '720p H.264' }
@@ -18,22 +18,33 @@
   var pending = false, attempt = 0;
   var media = null, preparing = null, nextSource = 0, decodeTimer = null;
   var preloadStarted = false;
+  var wallpaperId = null, sources = [], sourceUrl = '';
 
-  function selected() { return Win.prefs.wall === LIVE; }
+  function wallpaper(id) { return window.ThemeEngine && ThemeEngine.getWallpaper(id); }
+  function sourceSet(id) {
+    if (id === LIVE) return chenyuSources;
+    var asset = wallpaper(id);
+    return asset && asset.video ? [{ src: asset.video, mime: /\.webm$/i.test(asset.video) ? 'video/webm' : 'video/mp4', label: asset.name }] : [];
+  }
+  function selected() { return sources.length > 0; }
   function needsPreload() { return selected() && !paused && !Win.reduceMotion(); }
   function preloadSettled() {
     return !needsPreload() || failure === 'error' || (media && video.readyState >= video.HAVE_CURRENT_DATA);
   }
   function notifyPreloadSettled() { Win.bus.emit('wallpaper:preload-settled'); }
-  function preload() {
+  function preload(signal) {
     preloadStarted = true;
-    if (preloadSettled()) return Promise.resolve();
+    if (preloadSettled() || (signal && signal.aborted)) return Promise.resolve();
     return new Promise(function (resolve) {
-      var off = Win.bus.on('wallpaper:preload-settled', function () {
-        if (!preloadSettled()) return;
+      function done() {
         off();
+        if (signal) signal.removeEventListener('abort', done);
         resolve();
+      }
+      var off = Win.bus.on('wallpaper:preload-settled', function () {
+        if (preloadSettled()) done();
       });
+      if (signal) signal.addEventListener('abort', done, { once: true });
       sync();
     });
   }
@@ -67,6 +78,7 @@
   }
 
   async function canDecode(source) {
+    if (source.mime) return !!video.canPlayType(source.mime);
     var contentType = 'video/mp4; codecs="' + source.codec + '"';
     if (!video.canPlayType(contentType)) return false;
     if (!navigator.mediaCapabilities || !navigator.mediaCapabilities.decodingInfo) return true;
@@ -113,7 +125,7 @@
           }
         }
       }
-      return new Blob(chunks, { type: 'video/mp4' });
+      return new Blob(chunks, { type: source.mime || 'video/mp4' });
     } finally {
       clearTimeout(timer);
       signal.removeEventListener('abort', abort);
@@ -140,7 +152,7 @@
         continue;
       }
       preparing = null;
-      video.poster = Win.wallpaperUrl(LIVE);
+      video.poster = Win.wallpaperUrl(wallpaperId);
       video.src = media.url;
       video.load();
       decodeTimer = setTimeout(function () {
@@ -205,13 +217,34 @@
     }
   }
 
+  function selectSources() {
+    var id = Win.prefs.wall;
+    var next = sourceSet(id);
+    var url = next.length ? next[0].src : '';
+    if (id === wallpaperId && url === sourceUrl) return;
+    if (preparing) preparing.abort();
+    preparing = null;
+    nextSource = 0;
+    failure = '';
+    unload();
+    wallpaperId = id;
+    sources = next;
+    sourceUrl = url;
+  }
+
+  function playbackWallpaper() {
+    if (selected()) return wallpaperId;
+    var preferred = Win.themeAppearance && Win.themeAppearance();
+    return preferred && sourceSet(preferred.wall).length ? preferred.wall : LIVE;
+  }
+
   function toggle() {
     if (Win.isLocked()) return;
     if (!selected() || paused || failure) {
       if (failure === 'error') nextSource = 0;
       failure = '';
       setPaused(false);
-      Win.setPref('wall', LIVE);
+      Win.setPref('wall', playbackWallpaper());
       sync();
     } else {
       setPaused(true);
@@ -221,6 +254,7 @@
 
   function useStatic() {
     if (Win.isLocked() || !selected()) return;
+    if (wallpaperId !== LIVE && wallpaper(wallpaperId + ':still')) { Win.setPref('wall', wallpaperId + ':still'); return; }
     Win.setPref('wall', Win.validPref('wall', staticWall) && staticWall !== LIVE ? staticWall : 'chenyu');
   }
 
@@ -258,6 +292,7 @@
     Win.bus.on('unlock', sync);
     Win.bus.on('lock:request-close-all', sync);
     Win.bus.on('prefs', function () {
+      selectSources();
       if (!selected() && staticWall !== Win.prefs.wall) {
         staticWall = Win.prefs.wall;
         Win.store.set('wallpaperDriverStatic', staticWall);
@@ -269,6 +304,7 @@
     var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.addEventListener) motion.addEventListener('change', sync);
     else if (motion.addListener) motion.addListener(sync);
+    selectSources();
     if (!selected()) staticWall = Win.prefs.wall;
     sync();
   }
@@ -277,12 +313,11 @@
     body.innerHTML =
       '<section class="app wallpaper-driver">' +
         '<div class="wallpaper-feature">' +
-          '<img src="assets/img/wall-chenyu-live.webp" alt="" width="1920" height="1080" draggable="false">' +
-          '<span class="wallpaper-edition">01 / 内置壁纸</span>' +
-          '<h2>沉玉谷 <span>·</span> 岁时祭祀</h2>' +
+          '<img alt="" width="1920" height="1080" draggable="false">' +
+          '<h2></h2>' +
         '</div>' +
         '<div class="wallpaper-controls">' +
-          '<div class="wallpaper-control-head"><span class="wallpaper-status" data-wallpaper-status role="status"></span><span>10 秒 · 静音循环</span></div>' +
+          '<div class="wallpaper-control-head"><span class="wallpaper-status" data-wallpaper-status role="status"></span><span>静音循环</span></div>' +
           '<div class="wallpaper-actions">' +
             '<button type="button" class="btn btn-primary" data-wallpaper-toggle></button>' +
             '<button type="button" class="btn" data-wallpaper-static>' + ICONS.glyph('image') + '切回静态壁纸</button>' +
@@ -294,9 +329,14 @@
     var note = body.querySelector('[data-wallpaper-note]');
     var play = body.querySelector('[data-wallpaper-toggle]');
     var still = body.querySelector('[data-wallpaper-static]');
+    var image = body.querySelector('.wallpaper-feature img'), title = body.querySelector('.wallpaper-feature h2');
     play.addEventListener('click', toggle);
     still.addEventListener('click', useStatic);
     function update() {
+      var id = playbackWallpaper(), asset = wallpaper(id);
+      var path = Win.wallpaperUrl(id);
+      if (image.getAttribute('src') !== path) image.src = path;
+      title.textContent = asset ? asset.name : '沉玉谷 · 岁时祭祀';
       var showPause = selected() && !paused && !failure && !Win.reduceMotion();
       var text = showPause ? '暂停壁纸' : state === 'error' ? '重试播放' : '播放动态壁纸';
       if (play.dataset.label !== text) {
@@ -324,5 +364,7 @@
     id: ID, title: TITLE, icon: ID, width: 548, height: 460, minWidth: 310, minHeight: 275,
     keywords: '动态壁纸 视频 桌面背景 沉玉谷 wallpaper engine', render: render
   });
-  window.WallpaperDriver = { init: init, needsPreload: needsPreload, preload: preload };
+  window.WallpaperDriver = { init: init, needsPreload: needsPreload, preload: preload,
+    toggle: toggle, useStatic: useStatic, state: function () { return state; }, canToggle: function () { return selected(); },
+    previewSource: function (id) { var sources = sourceSet(id); return sources.length ? sources[sources.length - 1].src : ''; } };
 })();

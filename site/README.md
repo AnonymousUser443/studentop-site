@@ -30,6 +30,7 @@ node tools/dev-workspace.mjs --site-only
 | [窗口管理](assets/js/wm.js) | 窗口生命周期、拖动、缩放、贴靠、任务栏状态 |
 | [桌面外壳](assets/js/shell.js) | 菜单、搜索、任务栏、通知和日历 |
 | [壁纸驱动](assets/js/wallpaper-driver.js)、[壁纸视频](assets/media/) | 解码能力检测、开场预缓存、静音循环与自动回退 |
+| [主题开发](../docs/THEME-DEVELOPMENT.md)、[主题管理器](assets/js/apps-themes.js) | 开场、锁屏、桌面、控件样式与主题包管理 |
 | [系统应用](assets/js/apps-system.js)、[个人应用](assets/js/apps-about.js) | 前端应用与项目快捷方式 |
 | [样式目录](assets/css/) | 颜色、字体、窗口、菜单、响应式与减少动态 |
 
