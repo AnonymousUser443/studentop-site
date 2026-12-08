@@ -69,6 +69,7 @@ export function PaperTheatre({ revealed, animate }: { revealed: boolean; animate
           <stop stopColor="#ffdd98" /><stop offset=".45" stopColor="#b9e0bc" /><stop offset="1" stopColor="#7ba3a0" stopOpacity="0" />
         </linearGradient>
         <filter id={`${id}-glow`} x="-25%" y="-32%" width="150%" height="164%"><feGaussianBlur stdDeviation="6" /></filter>
+        <filter id={`${id}-cast`} x="-22%" y="-22%" width="144%" height="156%"><feGaussianBlur stdDeviation="13" /></filter>
         {revealed && <>
           <clipPath id={`${id}-window`}><path data-paper-window="" d={hole} /></clipPath>
           <mask id={`${id}-cut`} maskUnits="userSpaceOnUse" x="0" y="0" width="470" height="320">
@@ -76,6 +77,7 @@ export function PaperTheatre({ revealed, animate }: { revealed: boolean; animate
           </mask>
         </>}
       </defs>
+      <rect className="paper-cast" x="28" y="18" width="416" height="296" rx="52" fill="#07130e" opacity=".66" filter={ref('cast')} />
       {revealed && <g clipPath={ref('window')}>
         <rect x="50" y="30" width="340" height="275" fill="#d6c29f" />
         <image data-paper-portrait="" opacity={animate ? 0 : 1} x="64" y="48" width="323" height="323" href={portrait}
