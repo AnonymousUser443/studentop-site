@@ -258,7 +258,24 @@
   text-indent: .12em;
   text-shadow: 0 5px 20px #162921, 0 0 55px #cba7616e;
 }
-.slide--curtain .slide-body { margin: 32px 0 0; color: #fff1c8; font-size: 34px; letter-spacing: .28em; text-indent: .28em; }
+.slide--curtain .slide-body { margin: 26px 0 0; color: #fff1c8; font-size: 31px; letter-spacing: .3em; text-indent: .3em; }
+.curtain-verse {
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  margin: 26px 0 0;
+  color: #f7e3b6;
+  font: 500 39px / 1.25 var(--serif);
+  letter-spacing: .18em;
+  text-indent: .18em;
+}
+.curtain-verse p { margin: 0; }
+.curtain-verse p:last-child {
+  color: #ffe3a2;
+  font-size: 46px;
+  letter-spacing: .22em;
+  text-indent: .22em;
+}
 .curtain-performance { position: absolute; inset: 0; pointer-events: none; }
 .curtain-mark {
   position: absolute;
@@ -299,7 +316,11 @@
 .slide--curtain:is(.active, [data-departing]) .slide-eyebrow { animation: speech-open .62s .73s both ease-out; }
 .slide--curtain:is(.active, [data-departing]) h1 { animation: curtain-title 1.01s 1.02s both cubic-bezier(.23,.67,.19,1); }
 .slide--curtain:is(.active, [data-departing]) .stage-actor--bow { animation: curtain-bow 1.45s 1.43s both ease-out; }
-.slide--curtain:is(.active, [data-departing]) .slide-body { animation: speech-open .63s 2.52s both ease-out; }
+.slide--curtain:is(.active, [data-departing]) .curtain-verse p { animation: verse-line .82s both cubic-bezier(.22,.68,.28,1); }
+.slide--curtain:is(.active, [data-departing]) .curtain-verse p:nth-child(1) { animation-delay: 2.90s; }
+.slide--curtain:is(.active, [data-departing]) .curtain-verse p:nth-child(2) { animation-delay: 3.46s; }
+.slide--curtain:is(.active, [data-departing]) .curtain-verse p:nth-child(3) { animation-delay: 4.02s, 4.55s; animation-name: verse-line, verse-ember; }
+.slide--curtain:is(.active, [data-departing]) .slide-body { animation: speech-open .63s 4.86s both ease-out; }
 .slide--curtain:is(.active, [data-departing]) .curtain-leaves i {
   animation: curtain-leaf 4.4s var(--leaf-d) both cubic-bezier(.31,.43,.66,.92);
 }
@@ -369,6 +390,15 @@
   from { opacity: 0; clip-path: inset(0 50% 0 50%); transform: translateY(12px); }
   to { opacity: 1; clip-path: inset(0); transform: none; }
 }
+@keyframes verse-line {
+  0% { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  62% { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes verse-ember {
+  from { text-shadow: 0 0 0 #f0c26800; }
+  to { text-shadow: 0 0 36px #f0c26880; }
+}
 @keyframes curtain-bow {
   0% { opacity: 0; transform: translateY(53px) scale(.93); }
   45% { opacity: 1; transform: translateY(-5px) scaleY(1.065); }
@@ -383,13 +413,13 @@
 }
 
 .preview-viewport .slide :is(.stage-actor, .paper-theatre, .seal-press, .theatre-imprint, .seal-impact, .theatre-host p,
-  .design-thread, .duet-name, .curtain-light),
+  .design-thread, .duet-name, .curtain-light, .curtain-verse p),
 .preview-viewport .slide--curtain .slide-copy > * { animation: none !important; }
 .preview-viewport .curtain-leaves { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .slide :is(.stage-actor, .paper-theatre, .seal-press, .theatre-imprint, .seal-impact, .theatre-host p,
-    .design-thread, .duet-name, .hex-reel, .curtain-light, .curtain-leaves i),
+    .design-thread, .duet-name, .hex-reel, .curtain-light, .curtain-leaves i, .curtain-verse p),
   .slide--curtain .slide-copy > * { animation: none !important; }
   .slide .hex-reels, .curtain-leaves { display: none; }
   .slide .palette-hex .hex-exact { opacity: 1; }
