@@ -301,6 +301,11 @@ export function Stage({ index, cue = 0, preview = false, paused = false, onCue, 
                 <p className="slide-eyebrow">{page.layout === 'curtain' ? '谢幕' : page.eyebrow}</p>
                 {page.lead && page.layout !== 'curtain' && <p className="slide-lead">{page.lead}</p>}
                 <h1 id={heading}>{page.title}</h1>
+                {page.verse && (
+                  <div className="curtain-verse">
+                    {page.verse.map((line) => <p key={line}>{line}</p>)}
+                  </div>
+                )}
                 {page.body && <p className="slide-body">{page.body}</p>}
                 {page.layout === 'cover' && <p className="cover-prompt">按 → 随知野开卷</p>}
                 {sandbox && <SandboxSteps cue={sceneCue} onCue={active ? onCue : undefined} />}

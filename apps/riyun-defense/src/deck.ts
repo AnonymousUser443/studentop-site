@@ -14,6 +14,7 @@ export type Slide = {
   lead?: string;
   notes: string;
   artwork?: ArtworkPose;
+  verse?: readonly string[];
 };
 
 export const sandboxSteps = [
@@ -152,7 +153,7 @@ const anchors: readonly Slide[] = [
   },
 ];
 
-type Cut = Pick<Slide, 'id' | 'title' | 'body' | 'notes'> & { layout?: Slide['layout'] };
+type Cut = Pick<Slide, 'id' | 'title' | 'body' | 'notes' | 'verse'> & { layout?: Slide['layout'] };
 
 // The source script fixes the narrative order. Short playable scenes add stage time where
 // something has to move or be compared before the speaker continues.
@@ -196,7 +197,11 @@ const afterAnchor: Record<string, Cut[]> = {
     { id: 'delivery-rollback', title: '上线之后还有路要走', body: '健康检查、数据库备份与回滚把发布做成可维护的流程。', notes: '点到正式发布发现漏带依赖的例子。验证在切换前拦截，旧版本指针和已运行服务都保留。回到玩家走过的路线收束。' },
   ],
   closing: [
-    { id: 'curtain-call', layout: 'curtain', title: '理韵寻踪', body: '谢谢大家', notes: '翻到本页后停顿，等湖畔灯光亮起、知野行礼，再和观众一起说：以上就是我们的作品《理韵寻踪》，谢谢大家。' },
+    {
+      id: 'curtain-call', layout: 'curtain', title: '理韵寻踪', body: '谢谢大家',
+      verse: ['以技筑境，以艺赋魂。', '以人为本，以情铸形。', '心中有理，自在成韵！'],
+      notes: '翻到本页后停顿，等湖畔灯光亮起、知野行礼。三句诗逐行浮现，跟着念：以技筑境，以艺赋魂；以人为本，以情铸形；心中有理，自在成韵。念完最后一句，再说：以上就是我们的作品《理韵寻踪》，谢谢大家。',
+    },
   ],
 };
 
