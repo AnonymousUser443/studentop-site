@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError, fetchMe, fetchProgress, isAuthError, login, logout, readToken, saveProgress, writeToken, resetCloudProgress } from '../../account';
+import { ApiError, fetchMe, fetchProgress, isAuthError, login, loginWithDevice, logout, readToken, saveProgress, writeToken, resetCloudProgress } from '../../account';
 import type { AccountUser, ExplorationState } from '../../types';
 import { createInitialState } from '../../state';
 import { createCloudWriter } from '../saveLifecycle';
@@ -115,14 +115,16 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
     return () => { disposed = true; clearTimeout(timer); window.removeEventListener('online', online); };
   }, [account, syncedToken, isolated, suspended, syncRemote, detach]);
 
-  const handleLogin = useCallback(async (nickname: string, studentId: string, password: string, gm = false) => {
+  const handleLogin = useCallback(async (nickname: string, studentId: string, password?: string, gm = false) => {
     if (loginBusy) return;
     if (isolated) { setLoginError('当前为独立演示 / 标定模式，不连接真实账号；请在普通页面登录'); return; }
     setLoginBusy(true); setLoginError(null);
     const generation = ++lifecycle.current, intent = localIntent.current;
     clearPending();
     try {
-      const result = await login(nickname, studentId, password, gm);
+      const result = password === undefined
+        ? await loginWithDevice(nickname, studentId)
+        : await login(nickname, studentId, password, gm);
       if (lifecycle.current !== generation) return;
       useGmArchive(Boolean(result.user.gm));
       token.current = result.token; writeToken(result.token, Boolean(result.user.gm));
@@ -161,5 +163,6 @@ export function useAccountSession({ isolated, suspended = false, replace, messag
     if (isolated || !token.current) { replace(snapshot); return; }
     await runWrite(async t => { await resetCloudProgress(t); replace(snapshot); });
   }, [isolated, runWrite, replace]);
-  return { token: account ? token.current : null, runWrite, resetCloud, account, restoring, loginBusy, loginError, login: handleLogin, detach, persistNow, clearError: () => setLoginError(null) };
+  const clearError = useCallback(() => setLoginError(null), []);
+  return { token: account ? token.current : null, runWrite, resetCloud, account, restoring, loginBusy, loginError, login: handleLogin, detach, persistNow, clearError };
 }

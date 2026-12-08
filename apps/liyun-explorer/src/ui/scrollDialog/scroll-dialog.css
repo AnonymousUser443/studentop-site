@@ -56,7 +56,6 @@
 .entry-card.scroll-surface .entry-flourish { color: #806b3b; }
 .entry-card.scroll-surface .entry-flourish > span { background: var(--letter-line); }
 .entry-card.scroll-surface .entry-scene { opacity: .12; }
-.entry-card.scroll-surface .entry-content > small,
 .entry-card.scroll-surface .entry-login-help,
 .entry-card.scroll-surface .entry-login label > span { color: var(--ink-700); }
 .entry-card.scroll-surface .entry-login input {

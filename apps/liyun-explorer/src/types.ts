@@ -54,6 +54,7 @@ export type HudProps = {
   onPanel: (id: PanelId) => void; onSelect: (id: string) => void; onClose: () => void;
   onExplore: () => void; onLocate: () => void; onSettings: (settings: Partial<GameSettings>) => void;
   onReset: () => void; onFullscreen: () => void; onCenter: () => void; onEnter: () => void;
-  onLogin: (nickname: string, studentId: string, password: string, gm?: boolean) => void; onGuest: () => void;
+  onLogin: (nickname: string, studentId: string, password?: string, gm?: boolean) => void; onGuest: () => void;
+  onClearLoginError: () => void;
   onLogout: () => void; onLoginPrompt: () => void;
 };

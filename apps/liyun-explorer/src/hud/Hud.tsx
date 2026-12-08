@@ -1,5 +1,5 @@
 import { emitUiSound } from '../audio/useUiSound';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { AccountUser, HudProps, IconName } from '../types';
 import { Icon } from './Icon';
@@ -68,12 +68,16 @@ function Modal({ title, eyebrow, icon, children, onClose, onEscape, photoOpen, c
   </motion.div>;
 }
 
-const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEnter, onLogin, onGuest, onLogout, reduced }: {
+const internalEntry = import.meta.env.MODE === 'internal';
+type EntryMode = 'device' | 'legacy' | 'gm';
+
+const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEnter, onLogin, onClearLoginError, onGuest, onLogout, reduced }: {
   account: AccountUser | null;
   loginBusy: boolean;
   loginError: string | null;
   onEnter: () => void;
-  onLogin: (nickname: string, studentId: string, password: string, gm?: boolean) => void;
+  onLogin: HudProps['onLogin'];
+  onClearLoginError: () => void;
   onGuest: () => void;
   onLogout: () => void;
   reduced: boolean;
@@ -81,13 +85,50 @@ const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEn
   const [nickname, setNickname] = useState('');
   const [studentId, setStudentId] = useState('');
   const [password, setPassword] = useState('');
-  const [gmMode, setGmMode] = useState(false);
+  const [mode, setMode] = useState<EntryMode>('device');
+  const formId = useId();
+  const screen = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const state = useScrollState();
   useScrollFocus(card, state === 'open');
   useEffect(() => setPassword(''), [account]);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const element = screen.current;
+    if (!viewport || !element) return;
+    const update = () => {
+      element.style.setProperty('--entry-height', `${viewport.height}px`);
+      element.style.setProperty('--entry-width', `${viewport.width}px`);
+      element.style.setProperty('--entry-top', `${viewport.offsetTop}px`);
+      element.style.setProperty('--entry-left', `${viewport.offsetLeft}px`);
+      const focused = document.activeElement;
+      if (focused instanceof HTMLInputElement && element.contains(focused)) {
+        const content = focused.closest<HTMLElement>('.entry-content');
+        if (!content) return;
+        const input = focused.getBoundingClientRect();
+        const visible = content.getBoundingClientRect();
+        if (input.bottom > visible.bottom) content.scrollTop += input.bottom - visible.bottom;
+        else if (input.top < visible.top) content.scrollTop -= visible.top - input.top;
+      }
+    };
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+    };
+  }, []);
+  const gmMode = mode === 'gm';
+  const usePassword = internalEntry || mode !== 'device';
+  const showMode = (next: EntryMode) => {
+    setMode(next);
+    setPassword('');
+    onClearLoginError();
+  };
   return <motion.div className="entrance-overlay" data-scroll-state={state} inert={state === 'closing' || undefined}
     initial="rolled" animate="open" exit="closing" variants={entryScrim} custom={reduced}>
+    <div className="entry-screen" ref={screen}>
     <motion.div className="entry-card scroll-surface" role="dialog" aria-modal="true" aria-label={account ? '继续旅程' : '登录或以游客身份启程'}
       ref={card} tabIndex={-1} data-scroll-state={state} variants={scrollPaper} custom={reduced}>
     <ScrollFurniture reduced={reduced} />
@@ -102,29 +143,41 @@ const EntryGate = memo(function EntryGate({ account, loginBusy, loginError, onEn
     </div></motion.div>
     <div className="entry-content">
       <motion.div className="entry-flourish" variants={shortCopy} custom={reduced}>◇ <span/> 良乡 · 秋日 <span/> ◇</motion.div>
-      <p><ScrollText text="一纸山水，万般理韵" reduced={reduced} delay={.15} /></p>
-      {account ? <>
+      <p className="entry-verse"><ScrollText text="一纸山水，万般理韵" reduced={reduced} delay={.15} /></p>
+      {account ?
         <motion.div className="account-chip" variants={entryFormPart} custom={reduced}><motion.span variants={scrollIcon} custom={reduced} aria-hidden="true"><Icon name="people"/></motion.span><div><strong>{account.nickname}</strong><small>UID {account.uid} · 学号 {account.studentId}</small></div></motion.div>
-        <motion.button className="enter-campus" data-sfx="map-open" onClick={onEnter} variants={entryFootPart} custom={reduced}><span>继续旅程</span><Icon name="star"/></motion.button>
-        <motion.button className="entry-alt" onClick={onLogout} disabled={loginBusy} variants={entryFootPart} custom={reduced}>退出登录 · 以游客身份进入</motion.button>
-      </> : <>
-        <motion.form className="entry-login" variants={entryFormPart} custom={reduced} autoComplete="off" onSubmit={e => { e.preventDefault(); if (!loginBusy) { const submitted = password; setPassword(''); onLogin(nickname.trim(), studentId.trim(), submitted, gmMode); } }}>
-          <label><span>昵称</span><input value={nickname} onChange={e => setNickname(e.target.value)} placeholder="游戏昵称，请勿用真实姓名" required maxLength={24} autoComplete="off" disabled={loginBusy}/></label>
-          <label><span>学号 / ID</span><input value={studentId} onChange={e => setStudentId(e.target.value)} placeholder="可用测试游戏 ID，不作实名核验" required maxLength={32} autoComplete="off" spellCheck={false} disabled={loginBusy}/></label>
-          <label><span>访问口令</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="8–128 个字符，请勿复用学校密码" required minLength={8} maxLength={128} autoComplete="off" spellCheck={false} aria-describedby="entry-account-help" disabled={loginBusy}/></label>
-          <div id="entry-account-help" className="entry-login-help">{gmMode ? '使用正式站 GM 专用口令，进度保存在独立测试存档。' : import.meta.env.MODE === 'internal' ? '内测账号使用统一访问口令。首次使用该 ID 时会创建独立测试存档。' : '首次使用该 ID 会创建存档与访问口令；下次须用相同口令。旧版无口令存档请联系管理员核验迁移。口令提交后即清空，不写入本机存档。'}</div>
-          <button className="enter-campus" type="submit" disabled={loginBusy}><span>{loginBusy ? '登录中…' : gmMode ? '登录 GM 测试' : '登录并进入'}</span><Icon name="star"/></button>
+        : <motion.form id={formId} className="entry-login" variants={entryFormPart} custom={reduced} autoComplete="off"
+          onSubmit={e => {
+            e.preventDefault();
+            if (loginBusy) return;
+            const submitted = usePassword ? password : undefined;
+            setPassword('');
+            onLogin(gmMode ? 'Aiden' : nickname.trim(), gmMode ? '1145141919810' : studentId.trim(), submitted, gmMode);
+          }}>
+          <label><span>昵称</span><input value={gmMode ? 'Aiden' : nickname} onChange={e => setNickname(e.target.value)} placeholder="输入游戏昵称" required maxLength={24} autoComplete="off" disabled={loginBusy} readOnly={gmMode}/></label>
+          <label><span>学号 / ID</span><input value={gmMode ? '1145141919810' : studentId} onChange={e => setStudentId(e.target.value)} placeholder="可使用自选游戏 ID" required maxLength={32} autoComplete="off" spellCheck={false} disabled={loginBusy} readOnly={gmMode}/></label>
+          {usePassword && <label><span>访问口令</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="输入访问口令" required minLength={8} maxLength={128} autoComplete="off" spellCheck={false} disabled={loginBusy}/></label>}
+          <div className="entry-login-help">{gmMode ? '使用 GM 专用口令，进度保存在独立测试存档。' : internalEntry ? '内测账号使用统一访问口令。' : usePassword ? '使用创建账号时设置的口令。' : '首次使用会创建存档，下次请用同一浏览器继续。'}</div>
+          {loginError && <p className="entry-error" role="alert">{loginError}</p>}
         </motion.form>
-        {import.meta.env.MODE !== 'internal' && <motion.button type="button" className="entry-alt" data-testid="gm-login-mode" disabled={loginBusy}
-          variants={entryFootPart} custom={reduced} onClick={() => {
-            setNickname(gmMode ? '' : 'Aiden'); setStudentId(gmMode ? '' : '1145141919810'); setPassword(''); setGmMode(!gmMode);
-          }}>{gmMode ? '返回普通登录' : 'GM 内测入口'}</motion.button>}
-        <motion.button className="entry-alt" data-sfx="map-open" onClick={() => { setPassword(''); onGuest(); }} disabled={loginBusy} variants={entryFootPart} custom={reduced}>游客模式 · 进度仅保存在本机</motion.button>
-        {loginError && <motion.p className="entry-error" role="alert" variants={entryFormPart} custom={reduced}>{loginError}</motion.p>}
-      </>}
-      <motion.small variants={entryFootPart} custom={reduced}>轻触启程 · 开启声音与沉浸体验</motion.small>
+      }
     </div>
-  </motion.div></motion.div>;
+    <motion.div className="entry-actions" variants={entryFootPart} custom={reduced}>
+      {account ? <>
+        <button type="button" className="enter-campus" data-sfx="map-open" onClick={onEnter}><span>继续旅程</span><Icon name="star"/></button>
+        <button type="button" className="entry-alt" onClick={onLogout} disabled={loginBusy}>退出登录 · 以游客身份进入</button>
+      </> : <>
+        <button className="enter-campus" type="submit" form={formId} disabled={loginBusy}><span>{loginBusy ? '登录中…' : gmMode ? '登录 GM 测试' : '登录并进入'}</span><Icon name="star"/></button>
+        <div className="entry-alternatives">
+          <button type="button" className="entry-alt" data-sfx="map-open" aria-label="游客模式 · 进度仅保存在本机" title="进度仅保存在本机" onClick={() => { setPassword(''); onGuest(); }} disabled={loginBusy}>游客模式</button>
+          {!internalEntry && <>
+            <button type="button" className="entry-alt" disabled={loginBusy} onClick={() => showMode(mode === 'device' ? 'legacy' : 'device')}>{mode === 'device' ? '旧账号登录' : '返回普通登录'}</button>
+            {!gmMode && <button type="button" className="entry-alt" data-testid="gm-login-mode" disabled={loginBusy} onClick={() => showMode('gm')}>GM 内测入口</button>}
+          </>}
+        </div>
+      </>}
+    </motion.div>
+    </motion.div></div></motion.div>;
 });
 
 
@@ -213,7 +266,7 @@ export default function Hud(p: HudExtraProps) {
       </AnimatePresence>
     </div>
     <AnimatePresence custom={reduced} onExitComplete={p.entered ? p.onEntryDismissed : undefined}>
-      {!p.entered && p.entryVisible !== false && <EntryGate account={p.account} loginBusy={p.loginBusy} loginError={p.loginError} onEnter={p.onEnter} onLogin={p.onLogin} onGuest={p.onGuest} onLogout={p.onLogout} reduced={reduced}/>}
+      {!p.entered && p.entryVisible !== false && <EntryGate account={p.account} loginBusy={p.loginBusy} loginError={p.loginError} onEnter={p.onEnter} onLogin={p.onLogin} onClearLoginError={p.onClearLoginError} onGuest={p.onGuest} onLogout={p.onLogout} reduced={reduced}/>}
     </AnimatePresence>
   </>;
 }

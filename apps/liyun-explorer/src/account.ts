@@ -2,6 +2,7 @@ import type { AccountUser, ExplorationState } from './types';
 import { START_UV } from './data';
 import {KNOWN_ANCHORS} from './content/catalog';
 import { sanitizeSettings } from './app/stores/useSettings';
+import { deviceCredential } from './deviceCredential';
 
 // 账号与进度同步客户端。所有请求走同源 /api/*（开发经 Vite 反代，生产经 nginx 反代）。
 // 任何网络失败都向上抛出，由调用方决定是降级为「游客/本机存档」还是给出提示。
@@ -74,6 +75,19 @@ export function login(nickname: string, studentId: string, password: string, gm 
   if (typeof password !== 'string' || password.length < 8 || password.length > 128 || /[\u0000-\u001f\u007f]/.test(password)) return Promise.reject(new ApiError(400, '访问口令须为 8–128 个字符，且不能含控制字符'));
   if (typeof location !== 'undefined' && location.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return Promise.reject(new ApiError(400, '账号登录仅支持 HTTPS（本机开发除外）'));
   return api<LoginResult>(gm ? '/auth/gm-login' : '/auth/login', { method: 'POST', body: { nickname, studentId, password } });
+}
+
+export async function loginWithDevice(nickname: string, studentId: string): Promise<LoginResult> {
+  const id = studentId.trim();
+  const credential = await deviceCredential(id).catch(() => {
+    throw new ApiError(400, '浏览器无法保存本机凭据，请允许站点存储，或先以游客身份进入');
+  });
+  try {
+    return await login(nickname, id, credential);
+  } catch (error) {
+    if (isAuthError(error)) throw new ApiError(401, '此 ID 已有关联存档，请回到原浏览器，或用旧账号入口登录');
+    throw error;
+  }
 }
 
 export function logout(token: string): Promise<{ ok: boolean }> {

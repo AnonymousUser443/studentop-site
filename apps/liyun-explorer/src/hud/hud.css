@@ -44,10 +44,24 @@
 .collection-modal .modal-body { background: repeating-linear-gradient(0deg, transparent 0 35px, #ac96590d 35px 36px) local; }
 .hud-modal button:focus-visible, .hud-modal input:focus-visible, .hud-modal select:focus-visible { outline-color: var(--gold-600); outline-offset: 3px; }
 .collection-modal { width: min(690px, 100%); }
-.entrance-overlay { position: absolute; z-index: 40; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; background: color-mix(in srgb, var(--jade-950) 58.0392%, transparent); pointer-events: auto; touch-action: manipulation; }
+.entrance-overlay { position: absolute; z-index: 40; inset: 0; overflow: hidden; background: color-mix(in srgb, var(--jade-950) 58.0392%, transparent); pointer-events: auto; touch-action: manipulation; }
 .entrance-overlay[data-scroll-state='closing'] { pointer-events: none; }
-.entry-card { position: relative; text-align: center; width: min(460px, calc(100cqw - 48px)); }
-.entry-content { position: relative; z-index: 1; max-height: calc(100cqh - 26px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 32px 42px 30px; }
+.entry-screen {
+  position: absolute; top: var(--entry-top, 0px); left: var(--entry-left, 0px);
+  width: var(--entry-width, 100%); height: var(--entry-height, 100%);
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+/* The map remains on the rotated page. Keep its text fields aligned with the portrait keyboard. */
+@media (aspect-ratio < 1/1) {
+  .entrance-overlay { inset: 0 auto auto 0; width: 100dvw; height: 100dvh; transform-origin: top left; transform: translateY(100dvw) rotate(-90deg); }
+  .entry-screen { --entry-card-width: 390px; }
+}
+.entry-card { position: relative; display: flex; flex-direction: column; text-align: center; width: min(var(--entry-card-width, 460px), 100%); min-width: 0; max-height: 100%; }
+.entry-content { position: relative; z-index: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 30px clamp(18px, 6vw, 42px) 12px; }
+.entry-actions { position: relative; z-index: 1; flex: none; display: grid; justify-items: center; padding: 8px 12px 12px; }
+.entry-alternatives { display: flex; flex-wrap: wrap; justify-content: center; }
 .entry-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .entry-scene::before { content: ''; position: absolute; inset: 0; background: radial-gradient(130% 70% at 50% -12%, color-mix(in srgb, var(--gold-200) 16%, transparent), transparent 58%); }
 .scene-cloud { position: absolute; left: 0; background: var(--paper-100); border-radius: 999px; filter: blur(6px); opacity: .5; will-change: transform; }
@@ -63,25 +77,23 @@
 .wave-b { --wave-tile: 160px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='46' viewBox='0 0 160 46'%3E%3Cpath d='M0 14 Q20 28 40 14 T80 14 T120 14 T160 14 V46 H0 Z' fill='%23356955'/%3E%3C/svg%3E"); background-size: 160px 46px; animation: water-flow 3.3333s linear infinite reverse; opacity: .4; }
 .entry-flourish { display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--gold-soft); font-size: 10px; letter-spacing: .15em; white-space: nowrap; }
 .entry-flourish > span { width: 35px; height: 1px; background: color-mix(in srgb, var(--paper-500) 40%, transparent); }
-.entry-content > p { margin: 22px 0 23px; font: 400 25px/1.4 'Ma Shan Zheng', serif; letter-spacing: .06em; }
+.entry-verse { margin: 20px 0; font: 400 25px/1.4 'Ma Shan Zheng', serif; letter-spacing: .06em; }
 .enter-campus { display: flex; align-items: center; justify-content: center; gap: 18px; width: min(245px, 100%); min-height: 52px; margin: 0 auto; border: 1px solid var(--gold-soft); color: var(--ink-700)!important; background: var(--gold-200); box-shadow: inset 0 0 0 3px var(--gold-soft), inset 0 0 0 4px var(--paper-200); font-size: 20px; font-weight: 650; letter-spacing: .14em; transition: background .2s, transform .2s; }
 .enter-campus:hover { background: var(--gold-200); transform: translateY(-2px); }
 .enter-campus .ly-icon { width: 21px; height: 21px; color: var(--ink-300); }
-.entry-content > small { display: block; margin-top: 18px; color: var(--paper-400); font-size: 10px; letter-spacing: .06em; }
 .entry-login { display: flex; flex-direction: column; gap: 12px; width: min(320px, 100%); margin: 0 auto; }
 .entry-login label { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
 .entry-login label > span { flex: none; width: 66px; color: var(--paper-500); font-size: 12px; letter-spacing: .1em; }
 .entry-login input { flex: 1; min-width: 0; height: 44px; padding: 8px 12px; color: var(--gold-200); background: var(--jade-900); border: 1px solid var(--sage-500); outline: none; font-size: 14px; letter-spacing: .04em; }
 .entry-login input::placeholder { color: var(--sage-400); }
 .entry-login input:focus { border-color: var(--gold-300); }
-.entry-login .enter-campus { margin-top: 8px; }
 .entry-login-help { color: var(--paper-300); font-size: 11px; line-height: 1.6; text-align: left; overflow-wrap: anywhere; }
 .entry-login input { user-select: text; -webkit-user-select: text; }
 .enter-campus:disabled, .entry-alt:disabled { opacity: .55; cursor: default; transform: none; }
-.entry-alt { display: block; min-height: 44px; margin: 10px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--paper-400); font-size: 11px; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 3px; }
+.entry-alt { display: block; min-height: 44px; padding: 6px 9px; border: 0; background: none; color: var(--paper-400); font-size: 11px; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 3px; }
 .entry-alt:hover { color: var(--gold-200); }
-.entry-error { margin: 13px 0 0; color: var(--state-warn-on-dark); font-size: 11px; line-height: 1.6; }
-.account-chip { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 auto 20px; padding: 12px 18px; border: 1px solid var(--sage-500); background: var(--jade-900); }
+.entry-error { margin: 0; color: var(--state-warn-on-dark); font-size: 12px; line-height: 1.6; }
+.account-chip { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 auto; padding: 12px 18px; border: 1px solid var(--sage-500); background: var(--jade-900); }
 .account-chip .ly-icon { width: 30px; height: 30px; color: var(--gold-300); flex: none; }
 .account-chip > div { text-align: left; }
 .account-chip strong { display: block; color: var(--gold-200); font-size: 17px; letter-spacing: .05em; }
@@ -107,11 +119,11 @@
   .letter-title-block .eyebrow { margin-top: 4px; font-size: 11px; }
   .modal-body { padding-top: 10px; }
   .collection-modal { width: min(580px, 100%); }
-  .entry-card { width: min(332px, calc(100cqw - 42px)); }
-  .entry-content { padding: 22px 30px; }
-  .entry-content > p { font-size: 22px; margin: 17px 0; }
-  .enter-campus { min-height: 46px; width: 216px; font-size: 17px; }
-  .entry-content > small { margin-top: 14px; font-size: 9px; }
+  .entry-content { padding-top: 18px; }
+  .entry-verse { font-size: 22px; margin: 12px 0; }
+  .entry-login { gap: 8px; }
+  .entry-login input { font-size: 16px; }
+  .enter-campus { min-height: 46px; width: min(216px, 100%); font-size: 17px; }
 }
 
 @container page (max-width: 720px) {

@@ -112,7 +112,7 @@ export default function App() {
       photo={photo} account={session.account} loginBusy={session.loginBusy || session.restoring} loginError={session.loginError} onPanel={ui.showPanel} onSelect={ui.select} onClose={ui.close}
       onGmCheckIn={session.account?.gm ? actions.gmCheckIn : undefined}
       onExplore={() => ui.selectedId && journey.discover(ui.selectedId)} onLocate={map.locate} onSettings={actions.updateSettings} onReset={() => { void actions.reset().catch(() => undefined); }}
-      onFullscreen={environment.fullscreen} onCenter={map.center} onEnter={actions.enter} onLogin={session.login} onGuest={actions.guest} onLogout={actions.logout}
+      onFullscreen={environment.fullscreen} onCenter={map.center} onEnter={actions.enter} onLogin={session.login} onGuest={actions.guest} onLogout={actions.logout} onClearLoginError={session.clearError}
       onEntryDismissed={() => setEntryDismissed(true)}
       entryVisible={arrivalReady}
       onLoginPrompt={actions.loginPrompt} onOpenMenu={() => ui.setRoute('menu')}

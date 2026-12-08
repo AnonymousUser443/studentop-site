@@ -115,8 +115,30 @@ async function checkPortraitMapGesture(page) {
   check('Portrait double-click zooms, and a physical Y drag pans only along logical X',Math.abs(after.y-before.y)<1&&after.scale===before.scale);
 }
 async function login(page,id) {
-  await page.getByPlaceholder('游戏昵称，请勿用真实姓名').fill('PHOTO-QA');await page.getByPlaceholder('可用测试游戏 ID，不作实名核验').fill(id);await page.getByPlaceholder('8–128 个字符，请勿复用学校密码').fill('synthetic-photo-password');
+  await page.getByLabel('昵称',{exact:true}).fill('PHOTO-QA');await page.getByLabel('学号 / ID',{exact:true}).fill(id);
   await page.getByRole('button',{name:'登录并进入',exact:true}).click();await page.getByRole('button',{name:'继续旅程',exact:true}).click();
+}
+async function checkCompactEntry(page) {
+  await page.locator('.entry-actions .enter-campus').waitFor();
+  await page.getByLabel('学号 / ID',{exact:true}).focus();
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport,'height',{configurable:true,value:210});
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await page.waitForFunction(() => {
+    const button = document.querySelector('.entry-actions .enter-campus');
+    const card = document.querySelector('.entry-card')?.getBoundingClientRect();
+    if (!button || !card || card.left < 0 || card.right > visualViewport.width) return false;
+    const rect = button.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return rect.width > rect.height && rect.top >= 0 && rect.bottom <= visualViewport.height && button.contains(hit);
+  },undefined,{timeout:5000});
+  check('Portrait login stays upright and tappable above the keyboard',true);
+  check('Ordinary login has no password input',await page.locator('.entry-login input[type=password]').count()===0);
+  await page.evaluate(() => {
+    delete visualViewport.height;
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
 }
 const photoEntry=page=>page.getByTestId('landmark-photo-entry');
 const photoSheet=page=>page.getByTestId('landmark-photo-sheet');
@@ -220,6 +242,11 @@ async function takePhoto(page) {
 }
 try {
   const animated=await open('avif',{width:1440,height:900},'no-preference');
+  await animated.page.setViewportSize({width:320,height:640});
+  await checkPageOrientation(animated.page,{width:320,height:640});
+  await animated.page.locator('.entry-card[data-letter-ready]').waitFor();
+  await checkCompactEntry(animated.page);
+  await animated.page.setViewportSize({width:1440,height:900});
   await animated.page.getByRole('button',{name:'游客模式 · 进度仅保存在本机'}).click();
   await selectWencui(animated.page);
   await animated.page.locator('.landmark-modal[data-letter-ready]').waitFor();
@@ -443,8 +470,8 @@ try {
       await page.locator('.collection-modal').waitFor();
       store.db.prepare('DELETE FROM sessions WHERE user_id=?').run(user.id);expectedFailures.push('Injected expired session');
       await selectWencui(page);await openPhotoDrawer(page);await page.getByRole('button',{name:'登录已过期，重新登录',exact:true}).click();
-      await page.getByPlaceholder('游戏昵称，请勿用真实姓名').waitFor();
-      check('Expired session has a working sign-in recovery path',await page.getByPlaceholder('游戏昵称，请勿用真实姓名').isVisible());
+      await page.getByLabel('昵称',{exact:true}).waitFor();
+      check('Expired session has a working sign-in recovery path',await page.getByLabel('昵称',{exact:true}).isVisible());
       await login(page,'photo-browser-'+mode);await selectWencui(page);await openPhotoDrawer(page);await page.getByAltText('我的打卡照片').waitFor();
       check('Reauthentication restores the same account photo',store.getPhotoCheckins(user.id)[0].id===records[0].id&&await page.getByTestId('game-stage').getAttribute('data-progress')==='3');
     }
