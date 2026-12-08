@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { directPaperReveal } from './PaperTheatre';
 import './scene-direction.css';
 
 type Point = { x: number; y: number };
@@ -203,24 +204,19 @@ const directions: Record<string, Direction> = {
   culture({ all, open }) {
     open(all('.culture-objects button'), .72, 'left', .33, .155, 22);
   },
-  'culture-paper'({ all, open, cueTween }) {
+  'culture-paper'({ all, open, cueTween, root, timeline }) {
     const rules = all('.culture-objects button');
     open(rules, .64, 'top', .30, .12);
-    // The visible paper image is already the settled output of the real UI.
-    // Shift the foreground label as the image opening finishes, not the evidence.
+    const sheet = root.querySelector<SVGSVGElement>('.paper-theatre');
+    if (sheet) {
+      const clock = { time: 0 };
+      directPaperReveal(sheet, 0);
+      timeline.to(clock, { time: 1.46, duration: 1.46, ease: 'none', onUpdate: () => directPaperReveal(sheet, clock.time) }, .78);
+    }
     cueTween(all('.culture-shot figcaption span'), { x: 20, clipPath: closed.right },
       { x: 0, clipPath: 'inset(0)', duration: .43, ease: 'power3.out' }, 1.02);
   },
-  'culture-seal'({ all, open, root, marker, timeline, cueTween }) {
-    const evidence = all('.culture-shot .frame-window')[0];
-    if (evidence) {
-      const edge = stagePoint(root, evidence, .82, .79);
-      const stamp = marker('scene-impression', edge);
-      timeline.set(stamp, { visibility: 'visible' }, .72);
-      cueTween(stamp, { scale: 1.45, rotation: -7, clipPath: 'circle(0%)' },
-        { scale: .96, rotation: -7, clipPath: 'circle(75%)', duration: .43, ease: 'power4.in' }, .72);
-      timeline.to(stamp, { scale: 1.25, clipPath: 'circle(0%)', duration: .26, ease: 'power2.out' }, 1.15);
-    }
+  'culture-seal'({ all, open }) {
     open(all('.culture-objects button'), .62, 'left', .30, .15);
     open(all('.culture-shot figcaption span'), 1.08, 'top', .40);
   },

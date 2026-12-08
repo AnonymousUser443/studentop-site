@@ -319,7 +319,7 @@ export function Stage({ index, cue = 0, preview = false, paused = false, onCue, 
                   <li><strong>人做取舍</strong><span>打磨、重做或及时撤回</span></li>
                 </ol>
               )}
-              <StageAct scene={page.id} />
+              <StageAct scene={page.id} animate={animate} />
               {sandbox && <DevelopmentSandbox cue={sceneCue} enabled={sandboxPrepared} preview={preview} reduced={reduceMotion}
                 active={active && !paused} frozen={leaving} />}
             </section>
