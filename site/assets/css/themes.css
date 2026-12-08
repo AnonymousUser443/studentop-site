@@ -30,7 +30,7 @@
 
 :root[data-wall^="theme-wall-"] .wallpaper { background-color: var(--desktop-bg, #263c33); background-position: var(--theme-wall-position, center); }
 :root[data-wall^="theme-wall-"] .live-wallpaper { object-position: var(--theme-wall-position, center); }
-:root[data-wall^="theme-wall-"] .desktop-signature { display: none; }
+:root[data-theme-signature="hidden"] .desktop-signature { display: none; }
 :root[data-theme-material="glass"] {
   --shadow-window: 0 0 0 1px var(--stroke-2), 0 16px 50px #08191145;
   --shadow-window-inactive: 0 0 0 1px var(--stroke-1), 0 9px 26px #0819112b;

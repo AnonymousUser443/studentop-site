@@ -56,7 +56,7 @@
         var grid = body.querySelector('#expItems'); grid.innerHTML = ''; grid.classList.toggle('is-list', listView);
         entries.forEach(function (entry) {
           var button = document.createElement('button'); button.type = 'button'; button.className = 'folder-item';
-          button.innerHTML = '<span class="folder-icon">' + ICONS.app(entry.app ? (Win.apps[entry.app] || {}).icon : 'notepad') + '</span><span class="folder-name">' + esc(entry.name) + '</span><span class="folder-sub">' + esc(entry.sub) + '</span>';
+          button.innerHTML = '<span class="folder-icon">' + ICONS.app(entry.app ? (Win.apps[entry.app] || {}).icon : 'notepad', entry.app) + '</span><span class="folder-name">' + esc(entry.name) + '</span><span class="folder-sub">' + esc(entry.sub) + '</span>';
           if (entry.app) button.dataset.openApp = entry.app;
           else button.dataset.fileName = entry.name;
           button.addEventListener('click', function () { if (entry.app) WM.launch(entry.app); else openText(entry.text, entry.name); }); grid.appendChild(button);

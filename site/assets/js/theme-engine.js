@@ -1,7 +1,7 @@
 /* Versioned, declarative theme packages. Live system behavior stays with the host. */
 (function () {
   'use strict';
-  var DEFAULT = 'jade-paper';
+  var DEFAULT = 'zhiye-bit';
   var STORAGE = 'themePackages.v1';
   var MAX_SIZE = 1500000;
   var IDENTIFIER = /^[a-z][a-z0-9-]{1,39}$/;
@@ -155,7 +155,7 @@
     return Object.freeze(value);
   }
   function validate(value) {
-    var fields = ['schemaVersion', 'id', 'name', 'author', 'description', 'cover', 'desktop', 'surfaces', 'typography', 'lock', 'boot', 'motion', 'variants'];
+    var fields = ['schemaVersion', 'id', 'name', 'author', 'description', 'cover', 'favicon', 'desktop', 'surfaces', 'typography', 'lock', 'boot', 'motion', 'variants'];
     object(value, fields, 'theme');
     if (value.schemaVersion !== 1) invalid('schemaVersion');
     if (typeof value.id !== 'string' || !IDENTIFIER.test(value.id)) invalid('id');
@@ -163,7 +163,9 @@
     if (value.author !== undefined) result.author = string(value.author, 48, 'author');
     if (value.description !== undefined) result.description = string(value.description, 180, 'description');
     if (value.cover !== undefined) result.cover = image(value.cover, 'cover');
-    result.desktop = section(value.desktop, { wallpaper: wallpaper, align: choices(['center', 'left']), icons: desktopIcons }, 'desktop');
+    if (value.favicon !== undefined) result.favicon = media(value.favicon, 'icon', 'favicon');
+    result.desktop = section(value.desktop, { wallpaper: wallpaper, align: choices(['center', 'left']), icons: desktopIcons,
+      signature: choices(['paper', 'hidden']) }, 'desktop');
     result.surfaces = section(value.surfaces, { material: choices(['paper', 'glass', 'solid']),
       icons: choices(ICON_STYLES), font: choices(['serif', 'sans', 'mono']), appIcons: iconMap, glyphIcons: iconMap }, 'surfaces');
     result.typography = section(value.typography, { ui: font, display: font, mono: font }, 'typography');
@@ -204,7 +206,8 @@
     var desktop = Object.assign({}, BASE.desktop, pack.desktop);
     return {
       pack: pack, wall: typeof desktop.wallpaper === 'string' ? desktop.wallpaper : wallId(pack),
-      align: desktop.align, tokens: pack.variants[mode], desktopIcons: desktop.icons || {}, typography: pack.typography,
+      align: desktop.align, signature: desktop.signature || (typeof desktop.wallpaper === 'string' ? 'paper' : 'hidden'),
+      tokens: pack.variants[mode], desktopIcons: desktop.icons || {}, typography: pack.typography,
       surfaces: Object.assign({}, BASE.surfaces, pack.surfaces), lock: Object.assign({}, BASE.lock, pack.lock),
       boot: Object.assign({}, BASE.boot, pack.boot), motion: Object.assign({}, BASE.motion, pack.motion)
     };

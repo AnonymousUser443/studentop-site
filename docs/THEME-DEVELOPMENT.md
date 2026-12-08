@@ -40,9 +40,9 @@
 
 | 字段 | 值 |
 | --- | --- |
-| `name`、`author`、`description`、`cover` | 名称最多 40 字符，作者 48，简介 180。封面省略时用桌面壁纸。 |
+| `name`、`author`、`description`、`cover`、`favicon` | 名称最多 40 字符，作者 48，简介 180。封面省略时用桌面壁纸。`favicon` 设置浏览器标签页图标。 |
 | `desktop.wallpaper` | 现有壁纸 ID（`chenyu-live`、`chenyu`、`bloom`、`dusk`、`aurora`、`sakura`、`solid`），或对象 `{ image, name?, video?, position?, mobilePosition? }`。视频以图片作静态回退。 |
-| `desktop.align` | `center`、`left`。 |
+| `desktop.align`、`desktop.signature` | 任务栏对齐 `center`、`left`。`signature` 用 `paper` 显示青玉纸境的桌面题签，或用 `hidden` 隐藏。 |
 | `desktop.icons` | `style` 为 `color`、`outline`、`mono`，省略时沿用全局。`shape` 为 `none`、`tile`、`circle`，`size` 为 24–60 像素，`labels` 为 `pill`、`plain`、`hidden`。`assets` 只替换桌面图标。 |
 | `surfaces` | `material` 为 `paper`、`glass`、`solid`。`icons` 指定全局应用图标风格。`appIcons` 替换桌面、开始菜单、任务栏和窗口上的应用图标。`glyphIcons` 替换搜索、关闭、播放等系统操作图标，可用 ID 见 `ICONS.names`。旧版 `font` 仍可设置标题字体。 |
 | `typography` | `ui`、`display`、`mono` 分别设置界面、标题和等宽文字。各角色可选预设 `sans`、`serif`、`mono`、`system`，也可填 `{ preset?, families?, faces? }`。 |
@@ -81,3 +81,5 @@ ThemeBoot.register('my-intro', ({ surface, spec, reduced }) => {
 `sceneAt` 是可开始壁纸预载的毫秒数，`duration` 是开场结束时间。`stop()` 负责取消动画、计时器、监听器并释放媒体。预览和实际启动共用注册表，宿主负责跳过、锁屏和授权。用户导入的清单可选择已注册播放器。启动播放器代码随站点发布。
 
 本地功能回归运行 `node qa/theme-manager-browser.cjs`。发布前打包用 `node tools/build-site.mjs`，校验用 `node tools/build-site.mjs --check dist-site`。至少检查浅色、深色、窄屏、减少动态，以及缺失媒体时的回退。
+
+「知野的北理生活」为站点默认。它的图标清单按应用 ID 映射，覆盖应用注册表和桌面的项目入口。调整图案后可用 `node tools/build-zhiye-icons.mjs` 重新导出绘制的图标，需要 ImageMagick 7。主题管理器的银杏手账图标单独保存。
