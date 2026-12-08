@@ -19,10 +19,38 @@
   font-weight: 400 700;
   font-display: swap;
 }
-:root {
-  --font-ui: "Jade UI", "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-  --font-display: "Jade Serif", "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
-  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, "Ubuntu Mono", "Jade UI", monospace;
+:root, [data-theme-preview] {
+  --theme-font-sans: "Jade UI", "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --theme-font-serif: "Jade Serif", "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  --theme-font-mono: "Cascadia Code", "Cascadia Mono", Consolas, "Ubuntu Mono", "Jade UI", monospace;
+  --theme-font-system: system-ui, "Microsoft YaHei UI", "PingFang SC", "Jade UI", sans-serif;
+  --font-ui: var(--theme-font-sans);
+  --font-display: var(--theme-font-serif);
+  --font-mono: var(--theme-font-mono);
+  --desktop-label-bg: #0f2f23ad;
+  --desktop-label-fg: #fffdf3;
+  --desktop-icon-bg: #ffffff26;
+  --desktop-hover: #fbf9e829;
+  --desktop-selected: #f4efd545;
+  --desktop-selection-bg: #568e6f40;
+  --desktop-selection-border: #f3df9c;
+  --shortcut-bg: #fffaf0;
+  --shortcut-stroke: #b8c2aa;
+  --desktop-bg: #193f33;
+  --taskbar-edge: #f4eed452;
+  --danger-hover: #a64e3e;
+  --danger-active: #b0261a;
+  --danger-fg: #ffffff;
+  --snap-bg: #c6dcbc4d;
+  --snap-border: #f2df9d;
+  --switch-thumb: #ffffff;
+  --terminal-bg: #10271f;
+  --terminal-fg: #e0e8d8;
+  --terminal-tab-bg: #1c3529;
+  --terminal-current: #f2efd9;
+  --terminal-accent: #9ed5b6;
+  --terminal-dim: #a3b99f;
+  --terminal-error: #f2a690;
   --taskbar-h: 52px;
   --titlebar-h: 38px;
   --radius-window: 10px;
@@ -47,7 +75,7 @@
   --z-lock: 5000;
 }
 :root,
-:root[data-theme="light"] {
+:root[data-theme="light"], [data-theme-preview][data-theme="light"] {
   color-scheme: light;
   --bg-window: #eeecdf;
   --bg-content: #f6f3e9;
@@ -93,7 +121,7 @@
   --icon-shadow: 0 1px 3px rgba(8, 32, 25, .85);
   --wall-veil: rgba(20, 53, 40, .035);
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"], [data-theme-preview][data-theme="dark"] {
   color-scheme: dark;
   --bg-window: #1a302a;
   --bg-content: #1d342d;

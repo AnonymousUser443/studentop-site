@@ -29,6 +29,7 @@ function harness(responder, options = {}) {
     getClientRects() { return this.closest('[hidden]') ? [] : [{}]; }
   }
   for (const match of html.matchAll(/<([a-z0-9]+)\b[^>]*\bid="([^"]+)"/gi)) elements[match[2]] = new Element(match[2], match[1]);
+  elements.lockScreen.classList.toggle = (name, force) => (force ? elements.lockScreen.classes.add(name) : elements.lockScreen.classes.delete(name), force);
   document.body = new Element('body', 'body');
   elements.startBtn = new Element('startBtn', 'button'); elements.startBtn.parent = elements.desktop;
   for (const el of Object.values(elements)) if (el.id !== 'lockScreen' && el.id !== 'desktop' && el.id !== 'startBtn') el.parent = elements.lockScreen;
@@ -40,6 +41,8 @@ function harness(responder, options = {}) {
   const bus = { map: {}, on(name, fn) { (this.map[name] ||= []).push(fn); return () => {}; }, emit(name, data) { events.push(name); (this.map[name] || []).forEach(fn => fn(data)); } };
   const Win = { bus, reduceMotion: () => options.motion !== true, fmtTime: () => '12:34', fmtDateCN: () => '2026年10月28日', WEEK: ['日','一','二','三','四','五','六'], prefs: { wall: 'chenyu' }, avatarMarkup: () => 'A', wallpaperUrl: () => 'assets/img/wall-chenyu.webp', safeUrl: url => url, startClock() { bus.emit('clock', new Date()); } };
   const context = { console, Promise, Date, Math, String, Number, Object, Array, JSON, Error, AbortController, performance: { now: () => clock.mono }, history, location: { href: 'https://fixture.invalid/' }, document, Win,
+    WallpaperDriver: { needsPreload: () => false, preload: async () => {} },
+    requestAnimationFrame: fn => setTimeout(fn, 0),
     localStorage: { getItem: key => store.has(key) ? store.get(key) : null, setItem: (key, value) => store.set(key, value) },
     sessionStorage: new Proxy({}, { get() { throw new Error('Session storage is not an authorization source'); } }),
     setTimeout: (fn, delay) => setTimeout(fn, delay >= 12000 ? delay : Math.min(delay, 3)), clearTimeout,

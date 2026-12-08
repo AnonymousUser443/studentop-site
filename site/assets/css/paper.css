@@ -9,12 +9,12 @@
    snapped narrow apps, dark mode, keyboard focus and both reduced-motion paths. */
 
 /* Clear UI type; a restrained editorial serif only on narrative headings. */
-html, body { background: #193f33; }
+html, body { background: var(--desktop-bg); }
 button, a, input, select, textarea { touch-action: manipulation; }
 button:disabled { cursor: not-allowed; }
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible,
 input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid var(--accent-ink);
+  outline: 2px solid var(--focus-ring, var(--accent-ink));
   outline-offset: 3px;
 }
 input::placeholder, textarea::placeholder { color: var(--text-tertiary); opacity: 1; }
@@ -80,11 +80,11 @@ a { color: var(--accent-ink); }
 .desktop-icon { border-radius: 5px; gap: 5px; }
 .desktop-icon .di-icon { width: 44px; height: 44px; filter: drop-shadow(0 2px 0 rgba(14, 49, 32, .2)) drop-shadow(0 4px 5px rgba(14, 49, 32, .16)); }
 .desktop-icon .di-icon svg { width: 44px; height: 44px; }
-.desktop-icon .di-label { padding: 2px 5px 3px; border-radius: 3px; background: rgba(15, 47, 35, .68); color: #fffdf3; line-height: 1.4; }
-.desktop-icon:hover { background: rgba(251, 249, 232, .16); border-color: rgba(245, 233, 189, .38); }
-.desktop-icon.is-selected, .desktop-icon.is-selected:hover { background: rgba(244, 239, 213, .27); border-color: #f4e6b5; box-shadow: inset 0 0 0 1px rgba(35, 76, 50, .2); }
-.desktop-icon.is-shortcut .di-icon::after { border: 1px solid #b8c2aa; background-color: #fffaf0; box-shadow: 1px 1px 0 rgba(23, 60, 38, .3); }
-.desktop-selection { position: fixed; z-index: 30; pointer-events: none; border: 1px solid #f3df9c; background: rgba(86, 142, 111, .25); border-radius: 2px; }
+.desktop-icon .di-label { padding: 2px 5px 3px; border-radius: 3px; background: var(--desktop-label-bg); color: var(--desktop-label-fg); line-height: 1.4; }
+.desktop-icon:hover { background: var(--desktop-hover); border-color: var(--stroke-2); }
+.desktop-icon.is-selected, .desktop-icon.is-selected:hover { background: var(--desktop-selected); border-color: var(--desktop-selection-border); box-shadow: inset 0 0 0 1px var(--stroke-2); }
+.desktop-icon.is-shortcut .di-icon::after { border: 1px solid var(--shortcut-stroke); background-color: var(--shortcut-bg); box-shadow: 1px 1px 0 var(--stroke-2); }
+.desktop-selection { position: fixed; z-index: 30; pointer-events: none; border: 1px solid var(--desktop-selection-border); background: var(--desktop-selection-bg); border-radius: 2px; }
 
 /* Folded paper chrome: short stepped shadows, a thin gold edge, no heavy glass. */
 /* Explicit four regions: JS appends show-desktop as a fourth direct child.
@@ -128,7 +128,7 @@ a { color: var(--accent-ink); }
 .tray-clock { width: 96px; min-width: 96px; }
 .tray-clock .t-time, .tray-clock .t-date { white-space: nowrap; }
 
-.taskbar::before { content: ""; position: absolute; top: -4px; height: 3px; left: 0; right: 0; background: rgba(244, 238, 212, .32); pointer-events: none; }
+.taskbar::before { content: ""; position: absolute; top: -4px; height: 3px; left: 0; right: 0; background: var(--taskbar-edge); pointer-events: none; }
 .tb-btn { border-radius: 5px; }
 .tb-btn.is-active { box-shadow: inset 0 0 0 1px var(--stroke-1); background: var(--bg-card); }
 .tb-btn.is-active .indicator { background: var(--accent-ink); }
@@ -149,9 +149,10 @@ a { color: var(--accent-ink); }
 .tb-app { gap: 9px; }
 .tb-app .tb-icon, .tb-app .tb-icon svg { width: 18px; height: 18px; }
 .caption-btn:focus-visible { outline-offset: -4px; }
-.caption-btn.caption-close:hover { background: #a64e3e; }
+.caption-btn.caption-close:hover { background: var(--danger-hover); color: var(--danger-fg); }
+.caption-btn.caption-close:active { background: var(--danger-active); color: var(--danger-fg); }
 .window-body { min-width: 0; container-type: inline-size; container-name: app; background-image: repeating-linear-gradient(0deg, transparent 0 3px, var(--paper-fiber) 3px 4px); }
-.snap-preview { border: 2px solid #f2df9d; background: rgba(198, 220, 188, .3); box-shadow: inset 0 0 0 2px rgba(33, 79, 48, .25), 0 4px 16px rgba(18, 49, 34, .16); }
+.snap-preview { border: 2px solid var(--snap-border); background: var(--snap-bg); box-shadow: inset 0 0 0 2px var(--stroke-2), 0 4px 16px var(--stroke-1); }
 @keyframes paper-window-in { from { opacity: 0; transform: translateY(9px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes paper-window-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(5px) scale(.985); } }
 @keyframes paper-window-min { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px) scale(.96); } }
@@ -281,12 +282,12 @@ a { color: var(--accent-ink); }
 .tech-key { width: 80px; }
 .tech-val { min-width: 0; overflow-wrap: anywhere; }
 .info-value { white-space: normal; overflow-wrap: anywhere; }
-.terminal-app { background: #10271f; color: #e0e8d8; }
-.term-tabs { background: #1c3529; }
-.term-tab.is-active { background: #10271f; color: #f2efd9; border-top-color: #c2a46c; }
-.term-accent, .term-prompt { color: #9ed5b6; }
-.term-dim { color: #a3b99f; }
-.term-error { color: #f2a690; }
+.terminal-app { background: var(--terminal-bg); color: var(--terminal-fg); }
+.term-tabs { background: var(--terminal-tab-bg); }
+.term-tab.is-active { background: var(--terminal-bg); color: var(--terminal-current); border-top-color: var(--gold-line); }
+.term-accent, .term-prompt { color: var(--terminal-accent); }
+.term-dim { color: var(--terminal-dim); }
+.term-error { color: var(--terminal-error); }
 .term-body { line-height: 1.7; }
 .term-input-row { flex-wrap: wrap; }
 .term-input-row input { min-width: 90px; }
@@ -338,7 +339,7 @@ a { color: var(--accent-ink); }
 .taskbar-preview-thumb > svg { width: 44px; height: 44px; margin: 32px auto; }
 .taskbar-preview-close { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 3px; }
 .taskbar-preview-close svg { width: 12px; height: 12px; }
-.taskbar-preview-close:hover { background: #a64e3e; color: #fff; }
+.taskbar-preview-close:hover { background: var(--danger-hover); color: var(--danger-fg); }
 .quick-settings { position: absolute; right: 8px; bottom: calc(var(--taskbar-h) + 8px); width: min(420px, calc(100vw - 16px)); max-height: calc(100dvh - var(--taskbar-h) - 24px); overflow: auto; padding: 20px; }
 .quick-setting { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--stroke-2); border-radius: 5px; background: var(--bg-card); text-align: left; margin-block: 7px; }
 .quick-setting svg { width: 20px; height: 20px; flex: 0 0 auto; }

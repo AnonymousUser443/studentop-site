@@ -5,6 +5,7 @@
 
   function applyDeepLinks() {
     var params = new URLSearchParams(location.search);
+    if (params.get('themePack')) Win.setPref('themePack', params.get('themePack'));
     if (params.get('theme')) Win.setPref('themeMode', params.get('theme'));
     if (params.get('wall')) Win.setPref('wall', params.get('wall'));
     if (params.get('align')) Win.setPref('align', params.get('align'));

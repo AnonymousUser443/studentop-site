@@ -99,19 +99,31 @@
   A.code = A.projects;
   A.cpu = A.skills;
   A.globe = A.liyun;
+  A['theme-manager'] = '<rect x="3" y="6" width="42" height="36" rx="8" fill="#2f5c4d"/><rect x="7" y="10" width="34" height="23" rx="4" fill="#f5efde"/><circle cx="32" cy="16" r="3.5" fill="#c99665"/><path d="M8 30l8-9 7 5 6-4 10 8z" fill="#80a392"/><circle cx="18" cy="37" r="1.4" fill="#a8ccad"/><circle cx="24" cy="37" r="1.4" fill="#e9d4a9"/><circle cx="30" cy="37" r="1.4" fill="#ebaa8b"/>';
+
+  var outlines = { start: 'monitor', terminal: 'code', settings: 'settings', 'theme-manager': 'palette',
+    thispc: 'monitor', projects: 'folder', notepad: 'file', photos: 'image', 'wallpaper-driver': 'image',
+    about: 'info', contact: 'mail', tingchao: 'music', recycle: 'trash' };
 
   var GLYPH_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
   var APP_ATTRS = 'viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"';
 
   function glyph(name) {
-    var body = G[name];
-    if (!body) body = G.info;
-    return '<svg ' + GLYPH_ATTRS + '>' + body + '</svg>';
+    var key = Object.hasOwn(G, name) ? name : 'info';
+    return '<svg class="theme-glyph" style="--glyph-image:var(--theme-glyph-icon-' + key + ',none);--glyph-base:var(--theme-glyph-default-' + key + ',1)" ' + GLYPH_ATTRS + '><g class="theme-glyph-base">' + G[key] + '</g></svg>';
   }
-  function app(name) {
-    var body = A[name];
-    if (!body) body = A.notepad;
-    return '<svg ' + APP_ATTRS + '>' + body + '</svg>';
+  function app(name, appId) {
+    var key = Object.hasOwn(A, name) ? name : 'notepad';
+    var id = typeof appId === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(appId) ? appId : key;
+    var outline = G[outlines[key]];
+    var appImage = 'var(--theme-app-icon-' + id + ',var(--theme-app-icon-' + key + ',none))';
+    var appBase = 'var(--theme-app-default-' + id + ',var(--theme-app-default-' + key + ',1))';
+    var desktopImage = 'var(--theme-desktop-icon-' + id + ',var(--theme-desktop-icon-' + key + ',var(--app-icon-image)))';
+    var desktopBase = 'var(--theme-desktop-default-' + id + ',var(--theme-desktop-default-' + key + ',var(--app-icon-base)))';
+    return '<svg class="theme-app-icon' + (outline ? ' has-outline' : '') + '" style="--app-icon-image:' + appImage + ';--app-icon-base:' + appBase +
+      ';--desktop-icon-image:' + desktopImage + ';--desktop-icon-base:' + desktopBase + '" ' + APP_ATTRS + '>' +
+      '<g class="theme-icon-base"><g class="theme-icon-color">' + A[key] + '</g>' +
+      (outline ? '<g class="theme-icon-outline" transform="translate(5 5) scale(1.58)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + outline + '</g>' : '') + '</g></svg>';
   }
 
   window.ICONS = {

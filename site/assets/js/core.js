@@ -61,25 +61,36 @@ window.Win = (function () {
   }
 
   /* ---------------- 偏好 ---------------- */
+  var themes = window.ThemeEngine;
+  if (themes) themes.initialize(store);
   var defaults = {
+    themePack: themes ? themes.defaultId : 'jade-paper',
     themeMode: 'light',   // light | dark | auto
     wall: 'chenyu-live',
     align: 'center',
     accent: '#28776b',
-    motion: true
+    motion: true,
+    bootEffect: ''
   };
+  var appearanceKeys = ['wall', 'align', 'accent', 'bootEffect'];
   function validPref(key, value) {
+    if (key === 'themePack') return !!themes && themes.has(value);
     if (key === 'themeMode') return ['light', 'dark', 'auto'].indexOf(value) !== -1;
     if (key === 'align') return ['center', 'left'].indexOf(value) !== -1;
     if (key === 'motion') return typeof value === 'boolean';
     if (key === 'accent') return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
-    if (key === 'wall') return typeof value === 'string' && (['chenyu-live', 'chenyu', 'bloom', 'dusk', 'aurora', 'sakura', 'solid'].indexOf(value) !== -1 || ((window.SITE || {}).wallpapers || []).some(function (w) { return w.id === value; }));
+    if (key === 'wall') return typeof value === 'string' && (['chenyu-live', 'chenyu', 'bloom', 'dusk', 'aurora', 'sakura', 'solid'].indexOf(value) !== -1 || !!(themes && themes.getWallpaper(value)) || ((window.SITE || {}).wallpapers || []).some(function (w) { return w.id === value; }));
+    if (key === 'bootEffect') return ['', 'jade', 'horizon', 'still'].indexOf(value) !== -1;
     return false;
   }
   var prefs = Object.assign({}, defaults);
+  var overrides = {};
   var savedPrefs = store.get('prefs', {});
   if (savedPrefs && typeof savedPrefs === 'object' && !Array.isArray(savedPrefs)) {
-    Object.keys(defaults).forEach(function (key) { if (validPref(key, savedPrefs[key])) prefs[key] = savedPrefs[key]; });
+    var legacyPrefs = !Object.prototype.hasOwnProperty.call(savedPrefs, 'themePack');
+    Object.keys(defaults).forEach(function (key) {
+      if (validPref(key, savedPrefs[key]) && (!legacyPrefs || savedPrefs[key] !== defaults[key])) overrides[key] = savedPrefs[key];
+    });
   }
 
   function effectiveTheme() {
@@ -87,29 +98,76 @@ window.Win = (function () {
     return prefs.themeMode === 'dark' ? 'dark' : 'light';
   }
 
-  function applyAccent(hex) {
+  function applyAccent(hex, palette) {
     var root = document.documentElement.style;
     root.setProperty('--accent', hex);
-    root.setProperty('--accent-hover', shade(hex, 0.10));
-    root.setProperty('--accent-pressed', shade(hex, 0.20));
-    root.setProperty('--accent-soft', rgba(hex, 0.12));
-    root.setProperty('--accent-soft-2', rgba(hex, 0.2));
+    root.setProperty('--accent-hover', palette['accent-hover'] || shade(hex, 0.10));
+    root.setProperty('--accent-pressed', palette['accent-pressed'] || shade(hex, 0.20));
+    root.setProperty('--accent-soft', palette['accent-soft'] || rgba(hex, 0.12));
+    root.setProperty('--accent-soft-2', palette['accent-soft-2'] || rgba(hex, 0.2));
   }
 
+  function themeAppearance() {
+    if (!themes) return null;
+    var view = themes.appearance(prefs.themePack, effectiveTheme());
+    if (prefs.bootEffect) view.boot = Object.assign({}, view.boot, { player: prefs.bootEffect });
+    return view;
+  }
+  function resolvePrefs() {
+    Object.keys(defaults).forEach(function (key) {
+      if (key in overrides && !validPref(key, overrides[key])) delete overrides[key];
+      prefs[key] = key in overrides ? overrides[key] : defaults[key];
+    });
+    if (!themes) return;
+    var view = themeAppearance();
+    if (!('wall' in overrides)) prefs.wall = view.wall;
+    if (!('align' in overrides)) prefs.align = view.align;
+    if (!('accent' in overrides)) prefs.accent = view.tokens.accent || defaults.accent;
+  }
+  resolvePrefs();
+
   function applyPrefs() {
+    resolvePrefs();
     var html = document.documentElement;
-    html.dataset.theme = effectiveTheme();
+    if (themes) html.style.removeProperty('--accent-fg');
+    var scheme = effectiveTheme();
+    var view = themeAppearance();
+    if (view) themes.paint(html, view, scheme, !prefs.motion || reduceMotionMQ.matches);
+    else html.dataset.theme = scheme;
     html.dataset.wall = prefs.wall;
     html.dataset.align = prefs.align;
-    applyAccent(prefs.accent);
+    var taskbar = $('#taskbar');
+    if (taskbar) taskbar.dataset.align = prefs.align;
+    var launcher = $('#desktopIcons');
+    if (view && launcher) themes.styleDesktop(launcher, view);
+    applyAccent(prefs.accent, view && !('accent' in overrides) ? view.tokens : {});
+    if (view && ('accent' in overrides || !view.tokens['accent-fg'] && view.tokens.accent)) {
+      var rgb = hexToRgb(prefs.accent);
+      var linear = function (n) { n /= 255; return n <= .04045 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4); };
+      var luminance = .2126 * linear(rgb.r) + .7152 * linear(rgb.g) + .0722 * linear(rgb.b);
+      html.style.setProperty('--accent-fg', luminance > .179 ? '#000000' : '#ffffff');
+    }
     html.dataset.motion = prefs.motion ? 'on' : 'off';
+    var background = $('#wallpaper');
+    var packWallpaper = view && prefs.wall.startsWith('theme-wall-') && themes.getWallpaper(prefs.wall);
+    if (background) {
+      background.style.backgroundImage = packWallpaper ? themes.cssImage(packWallpaper.src) : '';
+      if (packWallpaper) {
+        background.style.setProperty('--theme-wall-position', themes.cssPosition(packWallpaper.position));
+        background.style.setProperty('--theme-wall-mobile', themes.cssPosition(packWallpaper.mobilePosition ?? packWallpaper.position));
+      } else {
+        background.style.removeProperty('--theme-wall-position');
+        background.style.removeProperty('--theme-wall-mobile');
+      }
+    }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', effectiveTheme() === 'dark' ? '#152c29' : '#e8efdf');
+    if (meta) meta.setAttribute('content', (view && view.tokens['theme-color']) || (scheme === 'dark' ? '#152c29' : '#e8efdf'));
+    if (view) bus.emit('theme:change', view);
   }
 
   var prefsStorageWarned = false;
   function savePrefs() {
-    var ok = store.set('prefs', prefs);
+    var ok = store.set('prefs', Object.assign({ themePack: defaults.themePack }, overrides));
     if (!ok && !prefsStorageWarned) {
       prefsStorageWarned = true;
       notify({ icon: 'info', title: '浏览器存储不可用', body: '外观设置在本次访问中仍有效，刷新后可能恢复默认。' });
@@ -118,16 +176,32 @@ window.Win = (function () {
   }
 
   function setPref(key, value) {
-    if (!validPref(key, value) || prefs[key] === value) return false;
-    prefs[key] = value;
-    savePrefs();
+    if (!validPref(key, value) || (prefs[key] === value && (!appearanceKeys.includes(key) || key in overrides))) return false;
+    overrides[key] = value;
+    refreshPrefs();
+    return true;
+  }
+  function refreshPrefs() {
     applyPrefs();
+    savePrefs();
     bus.emit('prefs', prefs);
+  }
+  function clearThemeOverrides() {
+    appearanceKeys.forEach(function (key) { delete overrides[key]; });
+    refreshPrefs();
+  }
+  function clearThemeOverride(key) {
+    if (appearanceKeys.includes(key) && key in overrides) { delete overrides[key]; refreshPrefs(); }
+  }
+  function resetAppearance() {
+    overrides = {};
+    refreshPrefs();
   }
 
   darkMQ.addEventListener && darkMQ.addEventListener('change', function () {
     if (prefs.themeMode === 'auto') { applyPrefs(); bus.emit('prefs', prefs); }
   });
+  if (reduceMotionMQ.addEventListener && themes) reduceMotionMQ.addEventListener('change', applyPrefs);
 
   /* ---------------- 时间格式化 ---------------- */
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -245,6 +319,8 @@ window.Win = (function () {
   }
 
   function wallpaperUrl(id) {
+    var themed = themes && themes.getWallpaper(id);
+    if (themed && themed.src) return themed.src;
     var item = ((window.SITE || {}).wallpapers || []).filter(function (w) { return w.id === id; })[0];
     if (item && item.src && safeUrl(item.src)) return item.src;
     var map = { chenyu: 'assets/img/wall-chenyu.webp', bloom: 'assets/img/wall-bloom.jpg', dusk: 'assets/img/wall-dusk.jpg', aurora: 'assets/img/wall-aurora.jpg', sakura: 'assets/img/wall-sakura.jpg', solid: 'assets/img/wall-solid.jpg' };
@@ -335,8 +411,10 @@ window.Win = (function () {
     safeUrl: safeUrl, resolveProjectUrl: resolveProjectUrl, openExternal: openExternal,
     avatarMarkup: avatarMarkup, wallpaperUrl: wallpaperUrl,
     prefs: prefs, defaults: defaults,
-    applyPrefs: applyPrefs, setPref: setPref, savePrefs: savePrefs,
-    effectiveTheme: effectiveTheme,
+    applyPrefs: applyPrefs, setPref: setPref, savePrefs: savePrefs, refreshPrefs: refreshPrefs,
+    effectiveTheme: effectiveTheme, themeAppearance: themeAppearance,
+    hasThemeOverride: function (key) { return appearanceKeys.includes(key) && key in overrides; },
+    clearThemeOverride: clearThemeOverride, clearThemeOverrides: clearThemeOverrides, resetAppearance: resetAppearance,
     fmtTime: fmtTime, fmtDateTaskbar: fmtDateTaskbar, fmtDateCN: fmtDateCN, fmtDateShort: fmtDateShort, WEEK: WEEK,
     startClock: startClock,
     notify: notify, toast: toast, notifications: notifications,

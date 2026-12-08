@@ -25,6 +25,10 @@ window.WM = (function () {
   function isMobile() { return window.matchMedia('(max-width: 900px)').matches; }
 
   function emit(name, data) { Win.bus.emit('wm:' + name, data); Win.bus.emit('wm:change', { name: name, data: data }); }
+  function animateWindows() {
+    var appearance = Win.themeAppearance && Win.themeAppearance();
+    return !Win.reduceMotion() && (!appearance || appearance.motion.windows !== 'instant');
+  }
 
   function activeWin() { return activeId ? wins[activeId] : null; }
 
@@ -163,7 +167,7 @@ window.WM = (function () {
     el.innerHTML =
       '<div class="titlebar">' +
         '<div class="tb-app">' +
-          '<span class="tb-icon">' + ICONS.app(app.icon) + '</span>' +
+          '<span class="tb-icon">' + ICONS.app(app.icon, app.id) + '</span>' +
           '<span class="tb-title"></span>' +
         '</div>' +
         '<div class="captions">' +
@@ -214,7 +218,7 @@ window.WM = (function () {
       }
     }
 
-    win.openTimer = setTimeout(function () { el.classList.remove('is-opening'); win.opening = false; }, Win.reduceMotion() ? 0 : 220);
+    win.openTimer = setTimeout(function () { el.classList.remove('is-opening'); win.opening = false; }, animateWindows() ? 220 : 0);
     emit('open', win);
     return win;
   }
@@ -277,7 +281,7 @@ window.WM = (function () {
     win.el.querySelectorAll('[id]').forEach(function (node) { node.removeAttribute('id'); });
     win.el.classList.add('is-closing');
     var el = win.el;
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, Win.reduceMotion() ? 0 : 200);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, animateWindows() ? 200 : 0);
     delete wins[win.id];
     order = order.filter(function (id) { return id !== win.id; });
     if (activeId === win.id) {
@@ -341,7 +345,8 @@ window.WM = (function () {
     win.state = 'min';
     win.el.inert = true;
     win.el.setAttribute('aria-hidden', 'true');
-    if (!Win.reduceMotion()) {
+    var animated = animateWindows();
+    if (animated) {
       var t = minimizeTarget(win);
       win.el.style.transition = 'transform 240ms cubic-bezier(0.8,0,0.2,1), opacity 220ms linear';
       win.el.style.transformOrigin = 'center';
@@ -349,7 +354,7 @@ window.WM = (function () {
       win.el.style.opacity = '0';
     }
     win.el.style.pointerEvents = 'none';
-    win.transitionTimer = setTimeout(function () { if (win.state === 'min') win.el.style.display = 'none'; }, Win.reduceMotion() ? 0 : 240);
+    win.transitionTimer = setTimeout(function () { if (win.state === 'min') win.el.style.display = 'none'; }, animated ? 240 : 0);
     if (activeId === win.id) { activeId = null; focusNext(win.taskbarBtn); }
     emit('minimize', win);
   }
@@ -364,7 +369,7 @@ window.WM = (function () {
     win.el.inert = false;
     win.el.removeAttribute('aria-hidden');
     fitWindow(win);
-    if (!Win.reduceMotion()) {
+    if (animateWindows()) {
       var t = minimizeTarget(win);
       win.el.style.transition = 'none';
       win.el.style.transform = 'translate(' + t.dx + 'px,' + t.dy + 'px) scale(' + t.scale + ')';
