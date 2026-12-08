@@ -87,7 +87,7 @@
   overflow: visible;
   pointer-events: none;
 }
-.paper-silhouette { filter: drop-shadow(0 13px 15px #0a1c16b3); }
+.paper-cast { pointer-events: none; }
 .slide:is(.active, [data-departing]) .paper-theatre[data-revealed='false'] {
   animation: paper-fold .57s .42s both cubic-bezier(.21,.72,.31,1);
   transform-origin: 53% 86%;
