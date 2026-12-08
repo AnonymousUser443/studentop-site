@@ -143,7 +143,7 @@
           card.className = 'project-card';
           card.innerHTML =
             '<div class="pc-head">' +
-              '<span class="pc-icon">' + ICONS.app(p.icon || 'projects') + '</span>' +
+              '<span class="pc-icon">' + ICONS.app(p.icon || 'projects', p.id) + '</span>' +
               '<span class="pc-year">' + esc(p.year || '') + '</span>' +
             '</div>' +
             '<h3 class="pc-title">' + esc(p.title) + '</h3>' +

@@ -635,7 +635,7 @@ window.Shell = (function () {
       var row = document.createElement('button');
       row.className = 'rec-item';
       row.type = 'button';
-      row.innerHTML = '<span class="rec-icon">' + ICONS.app(item.icon, item.id) + '</span>' +
+      row.innerHTML = '<span class="rec-icon">' + ICONS.app(item.icon, item.app || item.id) + '</span>' +
         '<span class="rec-text"><span class="rec-title">' + Win.esc(item.title) + '</span>' +
         '<span class="rec-sub">' + Win.esc(item.sub) + '</span></span>';
       row.addEventListener('click', function () { launchApp(item.app); });
@@ -711,7 +711,7 @@ window.Shell = (function () {
           var row = document.createElement('button');
           row.className = 'search-item';
           row.type = 'button';
-          row.innerHTML = '<span class="si-icon">' + ICONS.app(p.icon) + '</span>' +
+          row.innerHTML = '<span class="si-icon">' + ICONS.app(p.icon, p.id) + '</span>' +
             '<span><span class="si-title">' + Win.esc(p.title) + '</span><br><span class="si-sub">' + Win.esc(p.subtitle) + '</span></span>' +
             '<span class="si-kind">项目</span>';
           row.addEventListener('click', function () { launchApp('projects'); });

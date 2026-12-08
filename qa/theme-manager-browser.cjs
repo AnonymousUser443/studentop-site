@@ -29,7 +29,24 @@ async function run() {
     const wait = (condition, label, timeout = 12000) => until(() => browser.evaluate(condition), timeout, label);
     const click = (selector, count) => browser.click(selector, count);
     const screenshot = name => process.env.AIDEN_THEME_QA_OUT && browser.screenshot(path.join(process.env.AIDEN_THEME_QA_OUT, name + '.png'));
-    await browser.navigate(fixture.origin + '/?open=theme-manager');
+    await browser.navigate(fixture.origin + '/');
+    await wait('Win.prefs.themePack === "zhiye-bit" && gateBoot.dataset.bootPlayer === "horizon"', 'new browser uses the Zhiye desktop and startup');
+    assert.deepEqual(await browser.evaluate(`(() => {
+      const icons = ThemeEngine.get('zhiye-bit').surfaces.appIcons;
+      const appIds = Object.keys(Win.apps);
+      return [ThemeEngine.defaultId, appIds.length >= 23, appIds.every(id => !!icons[id]),
+        new Set(appIds.map(id => icons[id])).size === appIds.length, themeFavicon.href.endsWith('/theme-manager.webp')];
+    })()`), ['zhiye-bit', true, true, true, true]);
+    assert.equal(await browser.evaluate(`Promise.all(Object.values(ThemeEngine.get('zhiye-bit').surfaces.appIcons)
+      .map(src => { const image = new Image(); image.src = src; return image.decode(); })).then(() => true)`), true, 'all themed icon assets decode');
+    await browser.evaluate(`localStorage.setItem('win11home.v1.prefs', JSON.stringify({themePack:'jade-paper', themeMode:'dark'})); true`);
+    await browser.navigate(fixture.origin + '/');
+    assert.deepEqual(await browser.evaluate(`(() => {
+      const saved = JSON.parse(localStorage.getItem('win11home.v1.prefs'));
+      return [Win.prefs.themePack, Win.prefs.themeMode, saved.defaultTheme];
+    })()`), ['zhiye-bit', 'dark', 'zhiye-bit'], 'old default migrates once and retains the selected color scheme');
+    await browser.evaluate(`localStorage.removeItem('aiden.desktop.bootSeen.v2.zhiye-bit'); true`);
+    await browser.navigate(fixture.origin + '/?open=theme-manager&themePack=jade-paper&theme=light');
     await wait('gateBoot.dataset.bootPlayer === "jade" && !gateSkip.closest("[hidden]")', 'default startup player');
     await click('#gateSkip');
     await wait('lockScreen.dataset.gateStatus === "ready"', 'locked ready');
@@ -68,7 +85,14 @@ async function run() {
       const root = document.documentElement;
       return [root.dataset.themePack, root.dataset.themeMaterial, root.dataset.themeIcons, taskbar.dataset.align,
         getComputedStyle(root).getPropertyValue('--radius-window').trim(), wallpaper.style.backgroundImage.includes('desktop.webp')];
-    })()`), ['zhiye-bit', 'glass', 'outline', 'left', '18px', true]);
+    })()`), ['zhiye-bit', 'glass', 'color', 'left', '18px', true]);
+    assert.equal(await browser.evaluate(`(() => {
+      const style = selector => getComputedStyle(document.querySelector(selector)).backgroundImage;
+      return style('#desktopIcons [data-app="theme-manager"] svg').includes('/theme-manager.webp') &&
+        style('.window[data-app="theme-manager"] .tb-icon svg').includes('/theme-manager.webp') &&
+        style('[data-taskbar-app="thispc"] svg').includes('/thispc.webp');
+    })()`), true, 'redrawn app icons render in desktop, taskbar and window chrome');
+    await screenshot('zhiye-themed-desktop');
     await click('[data-page-tab="personalize"]');
     await browser.evaluate(`(() => {
       const select = document.querySelector('[data-pref="themeMode"]');
@@ -84,7 +108,7 @@ async function run() {
     assert.equal(await browser.evaluate(`desktop.inert && !!document.querySelector('#gateBoot .theme-boot-art[src$="boot.webp"]')`), true);
     await sleep(1250);
     await screenshot('zhiye-startup');
-    await click('#gateSkip');
+    await browser.evaluate('if (lockScreen.dataset.gateView === "boot") gateSkip.click(); true');
     await wait('!Win.isLocked() && !!document.querySelector(".theme-manager")', 'existing authorized session resumes');
     await sleep(280);
     await click('[data-page-tab="editor"]');
@@ -141,7 +165,7 @@ async function run() {
     await wait('!Win.isLocked() && !!document.querySelector(".theme-manager")', 'restored manager');
     await sleep(260);
     await click('[data-action="remove"]');
-    assert.equal(await browser.evaluate('!ThemeEngine.has("qa-video") && Win.prefs.themePack === "jade-paper"'), true, 'removing active theme falls back');
+    assert.equal(await browser.evaluate('!ThemeEngine.has("qa-video") && Win.prefs.themePack === "zhiye-bit"'), true, 'removing active theme falls back to Zhiye');
     assert.equal(await browser.evaluate(`![...document.fonts].some(face => face.family.includes('Aiden-Theme-Face-'))`), true, 'font faces are released');
     await browser.evaluate(`(() => {
       const input = document.querySelector('[data-import]');
@@ -154,7 +178,7 @@ async function run() {
     await wait('ThemeEngine.has("qa-import") && !!document.querySelector("[data-pack=qa-import]")', 'theme file imported into library');
 
     await click('[data-pack="zhiye-bit"]');
-    await click('[data-action="apply"]');
+    assert.equal(await browser.evaluate('Win.prefs.themePack === "zhiye-bit"'), true);
     await browser.call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true, screenWidth: 390, screenHeight: 844 });
     await wait('innerWidth === 390', 'mobile viewport');
     await screenshot('zhiye-mobile');
@@ -166,7 +190,7 @@ async function run() {
     await wait('lockScreen.dataset.gateView === "boot" && gateBoot.dataset.bootPlayer === "horizon"', 'replay the active theme on mobile');
     await sleep(1250);
     await screenshot('zhiye-mobile-startup');
-    await click('#gateSkip');
+    await browser.evaluate('if (lockScreen.dataset.gateView === "boot") gateSkip.click(); true');
     await wait('Win.isLocked() && lockScreen.dataset.gateView === "clock"', 'skipping replay keeps the mobile desktop locked');
     const pageErrors = browser.errors.filter(error => /^EXCEPTION:|^CONSOLE:|HTTP [45]\d\d:.*\/(?:assets|__desktop)\//.test(error));
     assert.deepEqual(pageErrors, []);

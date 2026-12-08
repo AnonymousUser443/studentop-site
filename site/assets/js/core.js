@@ -86,9 +86,12 @@ window.Win = (function () {
   var prefs = Object.assign({}, defaults);
   var overrides = {};
   var savedPrefs = store.get('prefs', {});
+  var migrateDefaultTheme = false;
   if (savedPrefs && typeof savedPrefs === 'object' && !Array.isArray(savedPrefs)) {
     var legacyPrefs = !Object.prototype.hasOwnProperty.call(savedPrefs, 'themePack');
+    migrateDefaultTheme = defaults.themePack === 'zhiye-bit' && savedPrefs.themePack === 'jade-paper' && savedPrefs.defaultTheme !== defaults.themePack;
     Object.keys(defaults).forEach(function (key) {
+      if (migrateDefaultTheme && key === 'themePack') return;
       if (validPref(key, savedPrefs[key]) && (!legacyPrefs || savedPrefs[key] !== defaults[key])) overrides[key] = savedPrefs[key];
     });
   }
@@ -125,6 +128,7 @@ window.Win = (function () {
     if (!('accent' in overrides)) prefs.accent = view.tokens.accent || defaults.accent;
   }
   resolvePrefs();
+  if (migrateDefaultTheme) store.set('prefs', persistedPrefs());
 
   function applyPrefs() {
     resolvePrefs();
@@ -136,6 +140,12 @@ window.Win = (function () {
     else html.dataset.theme = scheme;
     html.dataset.wall = prefs.wall;
     html.dataset.align = prefs.align;
+    if (view) {
+      html.dataset.themeSignature = view.signature;
+      var iconLink = $('#themeFavicon');
+      var favicon = view.pack.favicon || themes.get(themes.defaultId).favicon;
+      if (iconLink && favicon && iconLink.getAttribute('href') !== favicon) iconLink.setAttribute('href', favicon);
+    }
     var taskbar = $('#taskbar');
     if (taskbar) taskbar.dataset.align = prefs.align;
     var launcher = $('#desktopIcons');
@@ -166,8 +176,11 @@ window.Win = (function () {
   }
 
   var prefsStorageWarned = false;
+  function persistedPrefs() {
+    return Object.assign({ themePack: defaults.themePack, defaultTheme: defaults.themePack }, overrides);
+  }
   function savePrefs() {
-    var ok = store.set('prefs', Object.assign({ themePack: defaults.themePack }, overrides));
+    var ok = store.set('prefs', persistedPrefs());
     if (!ok && !prefsStorageWarned) {
       prefsStorageWarned = true;
       notify({ icon: 'info', title: '浏览器存储不可用', body: '外观设置在本次访问中仍有效，刷新后可能恢复默认。' });
