@@ -5,16 +5,15 @@ import post from './assets/zhiye/acts/post.webp';
 import player from './assets/zhiye/acts/player.webp';
 import developer from './assets/zhiye/acts/developer.webp';
 import brush from './assets/zhiye/acts/brush.webp';
-import disguise from './assets/zhiye/acts/disguise.webp';
-import discovered from './assets/zhiye/acts/discovered.webp';
-import startled from './assets/zhiye/acts/startled.webp';
-import introduce from './assets/zhiye/acts/introduce.webp';
+import pressSeal from './assets/zhiye/acts/press-seal.webp';
+import presentScreen from './assets/zhiye/acts/present-screen.webp';
 import director from './assets/zhiye/acts/director.webp';
 import codex from './assets/zhiye/acts/codex.webp';
 import pack from './assets/zhiye/acts/pack.webp';
 import launch from './assets/zhiye/acts/launch.webp';
 import maintain from './assets/zhiye/acts/maintain.webp';
 import bow from './assets/zhiye/acts/bow.webp';
+import { PaperTheatre } from './PaperTheatre';
 import './stage-acts.css';
 
 const poses = {
@@ -25,10 +24,8 @@ const poses = {
   player: [player, '玩家知野专心玩掌机'],
   developer: [developer, '开发者知野在笔记本电脑上编辑'],
   brush: [brush, '知野抱着一支大毛笔，笔尖指向工坊画面'],
-  disguise: [disguise, '知野换上女装汉服，在宣纸后以袖掩面'],
-  discovered: [discovered, '宣纸揭开，被认出的知野睁大眼睛，双手惊讶地抬起'],
-  startled: [startled, '朱印落在身边，同一身汉服的知野吓得向后一跳'],
-  introduce: [introduce, '知野擦擦额头，指向右侧大屏'],
+  press: [pressSeal, '知野双手捧着一枚朱砂方印，朝观众盖印'],
+  present: [presentScreen, '知野歪身眨眼，一手指向右侧屏幕，一手托起演示画面'],
   director: [director, '知野摊开草图，为 Codex 指明创作方向'],
   codex: [codex, 'Q 版 Codex，银发、双角、淡紫龙翼和尾巴，正根据图纸操作键盘'],
   pack: [pack, '知野抱着打包完成的发布箱'],
@@ -42,33 +39,29 @@ export function Actor({ pose, decorative = false }: { pose: keyof typeof poses; 
   return <img className={`stage-actor stage-actor--${pose}`} src={src} alt={decorative ? '' : alt} draggable="false" />;
 }
 
-export function StageAct({ scene }: { scene: string }) {
+export function StageAct({ scene, animate }: { scene: string; animate: boolean }) {
   switch (scene) {
     case 'overview': return <Actor pose="game" />;
     case 'journey': return <Actor pose="bike" />;
     case 'journey-collect': return <Actor pose="post" />;
     case 'culture':
     case 'culture-paper':
-      return (
-        <div className="paper-theatre" data-revealed={scene === 'culture-paper'}>
-          <Actor pose="disguise" decorative={scene === 'culture-paper'} />
-          {scene === 'culture-paper' && <Actor pose="discovered" />}
-          <div className="theatre-veil" aria-hidden="true" />
-          {scene === 'culture-paper' && <div className="theatre-surprise" aria-hidden="true">！</div>}
-        </div>
-      );
+      return <PaperTheatre revealed={scene === 'culture-paper'} animate={animate} />;
     case 'culture-seal':
       return (
         <div className="seal-theatre">
-          <div className="theatre-imprint"><span>知野</span></div>
-          <div className="seal-ripple" aria-hidden="true" />
-          <Actor pose="startled" />
+          <div className="seal-press">
+            <Actor pose="press" />
+            <span className="seal-face" aria-hidden="true">知野</span>
+          </div>
+          <div className="theatre-imprint" aria-label="知野朱印">知野</div>
+          <div className="seal-impact" aria-hidden="true" />
         </div>
       );
     case 'finale':
       return (
         <div className="theatre-host">
-          <Actor pose="introduce" />
+          <Actor pose="present" />
           <p>请大家看大屏演示吧～</p>
         </div>
       );

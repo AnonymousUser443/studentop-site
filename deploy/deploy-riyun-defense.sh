@@ -19,11 +19,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-[[ -f "$source_dir/index.html" && -f "$source_dir/media/ten-sights.mp4" && -f "$source_dir/media/studio-sync.mp4" ]]
+[[ -f "$source_dir/index.html" && -f "$source_dir/deck-cache.js" && -f "$source_dir/media/ten-sights.mp4" && -f "$source_dir/media/studio-sync.mp4" ]]
 [[ -z "$(find "$source_dir" ! -type f ! -type d -print -quit)" ]]
 entry="$(grep -Eo 'src="\./assets/index-[A-Za-z0-9_-]+\.js"' "$source_dir/index.html" | cut -d'"' -f2)"
 [[ -n "$entry" && -s "$source_dir/$entry" ]]
-tar -czf "$local_stage/deck.tar.gz" -C "$source_dir" index.html assets fonts media emblems
+tar -czf "$local_stage/deck.tar.gz" -C "$source_dir" index.html deck-cache.js assets fonts media emblems
 archive_hash="$(sha256sum "$local_stage/deck.tar.gz" | cut -d' ' -f1)"
 config_hash="$(sha256sum "$config" | cut -d' ' -f1)"
 

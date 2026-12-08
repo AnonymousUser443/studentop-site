@@ -1,0 +1,27 @@
+.deck-ready { width: 100%; height: 100%; }
+.deck-launch {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 36px 28px;
+  background: radial-gradient(ellipse at 51% 43%,#294435 0%,#172b22 61%,#102219 100%);
+  color: #f4e1b1;
+}
+.deck-launch-copy { width: min(440px, 100%); }
+.deck-launch-kicker { margin: 0 0 .6rem; color: #dfc488; font-size: .875rem; letter-spacing: .28em; }
+.deck-launch h1 { margin: 0; color: #fff1c9; font: 800 clamp(3.2rem, 9vw, 5.8rem)/1.12 var(--serif); letter-spacing: .035em; }
+.deck-launch-status { margin: 2rem 0 .7rem; color: #e8ddbf; overflow-wrap: anywhere; }
+.deck-launch-progress { display: flex; align-items: center; gap: .9rem; font-variant-numeric: tabular-nums; }
+.deck-launch-progress progress { width: 100%; height: .55rem; accent-color: #d4b676; }
+.deck-launch-progress span { width: 3ch; }
+.deck-launch-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.2rem; }
+.deck-launch-actions button {
+  border: 1px solid #d9bb77;
+  border-radius: 3px;
+  padding: .45rem .8rem;
+  background: #253f30;
+  color: #ffecc1;
+  font: inherit;
+  cursor: pointer;
+}
