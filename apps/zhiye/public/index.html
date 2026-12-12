@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf4df">
+<title>知野的表情研究所 · 日常表情包灵感征集</title>
+<link rel="icon" href="art/peek-magnifier.webp">
+<link rel="stylesheet" href="style.css">
+<header>
+  <div class="brand"><svg viewBox="0 0 44 44" width="43" height="43" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#315d51"/><path d="M20 35Q22 20 32 11M22 28Q9 28 10 16Q21 16 22 28M24 22Q23 9 35 9Q36 21 24 22" stroke="#fff7d9" stroke-width="2" fill="#cfdf99"/><circle cx="31" cy="29" r="4" fill="#ffca60"/></svg>知野日常</div>
+  <nav><button id="sound" aria-label="音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="m16 10 5 5m0-5-5 5"/></svg></button><button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3h.01"/></svg>征集说明</button></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="heading">
+      <div class="label">✦　日常表情包 · 灵感征集　✦</div>
+      <h1>知野的<svg class="sprout" viewBox="0 0 90 65"><path d="M13 56Q32 32 63 28M26 43Q0 25 22 4Q40 22 26 43M43 34Q51 4 84 17Q73 42 43 34" fill="#9fc081" stroke="#325648" stroke-width="4" stroke-linejoin="round"/></svg><br><span>表情研究所</span></h1>
+    </div>
+    <div class="figure">
+      <span class="spark">✦</span><span class="spark small">✦</span>
+      <button type="button" id="hello" aria-label="和知野打招呼"><img id="host" src="art/brush.webp" alt="知野"></button>
+      <div id="speech">让我瞧瞧你的脑洞！</div>
+      <svg class="swoosh" viewBox="0 0 400 27"><path d="M6 17Q195 2 394 13M85 23Q205 17 321 21" fill="none" stroke="#527763" stroke-linecap="round" stroke-width="5"/></svg>
+    </div>
+  </section>
+  <article>
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="progress"><strong id="counter"></strong><div id="steps"><i></i><i></i></div></div>
+    <form id="form">
+      <section id="write">
+        <h2 tabindex="-1">你脑海里的知野，长啥样？</h2>
+        <p>随手画、写几句、贴参考图，都可以！</p>
+        <div id="studio">
+          <div class="tools">
+            <div id="colors" aria-label="笔色"></div>
+            <button type="button" id="erase" aria-pressed="false" title="橡皮擦" aria-label="橡皮擦"><svg viewBox="0 0 24 24"><path d="m3 14 11-11 7 7-11 11H8l-5-5zM8 9l7 7m-5 5h11"/></svg></button>
+            <button type="button" id="undo" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11q7 0 7 6t-7 5"/></svg></button>
+            <button type="button" id="redo" aria-label="重做" title="重做"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10q-7 0-7 6t7 5"/></svg></button>
+          </div>
+          <div class="sheet"><canvas width="960" height="600" id="pad" aria-label="自由涂鸦画布"></canvas><span id="hint">从这里落笔吧</span></div>
+          <div class="tools lower">
+            <span id="tip"></span><input id="size" type="range" aria-label="画笔粗细" min="3" max="52" value="10">
+            <button type="button" id="clear">清空</button>
+            <button type="button" id="expand" aria-pressed="false">放大画布</button>
+          </div>
+        </div>
+        <label for="idea">灵感描述 <small id="count">0 / 500</small></label>
+        <textarea id="idea" maxlength="500" rows="2" placeholder="想让知野做什么动作，说什么话？"></textarea>
+        <input hidden id="file" type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif">
+        <div id="images"></div><button id="add" type="button">＋ 添加参考图 <small>可拖入或粘贴 · 最多 3 张</small></button>
+      </section>
+      <section id="review" hidden>
+        <h2 tabindex="-1">一起看看这封灵感信</h2>
+        <p>确认后就寄给知野的创作者。</p>
+        <div id="letter"><img id="sketch" alt="我的涂鸦" hidden><div id="bodyText"></div><div id="photos"></div></div>
+        <label for="name">落款 <small>选填</small></label>
+        <input id="name" placeholder="匿名小伙伴" maxlength="30" autocomplete="off">
+        <p class="note">文字和图片仅供创作参考，不会公开展示。</p>
+      </section>
+      <section id="done" hidden>
+        <h2 tabindex="-1">灵感已签收！</h2><p id="receipt"></p>
+        <img class="seal" src="art/press-seal.webp" alt="知野盖章">
+      </section>
+      <div role="status" id="status"></div>
+      <footer><button type="button" id="back" hidden>← 上一步</button><button id="next"><span></span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></footer>
+    </form>
+  </article>
+</main>
+<dialog><h2>征集说明</h2><p>知野的日常表情包上线啦！下一张画什么，想听听你的主意。</p><p>涂鸦、文字和参考图可以单独寄，也能一起寄。清空画布后可以撤销。参考图限 JPG、PNG、WebP 或 AVIF，每张最多 12 MB。动图取静态画面。</p><p>请先遮住隐私信息，仅提交有权分享的内容。涂鸦和参考图在本机转为 AVIF，确认寄出后供创作者查看。可以匿名。</p><form method="dialog"><button>知道啦</button></form></dialog>
+<script type="module" src="app.js"></script>
+</html>
