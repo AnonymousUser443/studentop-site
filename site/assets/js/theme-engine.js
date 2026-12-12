@@ -176,6 +176,7 @@
       return player;
     }, image: image, video: video, tint: color, position: position, mobilePosition: position,
     caption: function (caption, field) { return string(caption, 65, field); },
+    revision: function (revision, field) { return number(revision, [1, 999], field); },
     options: function (options, field) {
       try { return window.ThemeBoot.options(value.boot.player, options); } catch (_) { invalid(field); }
     },

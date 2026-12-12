@@ -30,7 +30,7 @@ async function run() {
     const click = (selector, count) => browser.click(selector, count);
     const screenshot = name => process.env.AIDEN_THEME_QA_OUT && browser.screenshot(path.join(process.env.AIDEN_THEME_QA_OUT, name + '.png'));
     await browser.navigate(fixture.origin + '/');
-    await wait('Win.prefs.themePack === "zhiye-bit" && gateBoot.dataset.bootPlayer === "horizon"', 'new browser uses the Zhiye desktop and startup');
+    await wait('Win.prefs.themePack === "zhiye-bit" && gateBoot.dataset.bootPlayer === "zhiye-sticker"', 'new browser uses the Zhiye desktop and startup');
     assert.deepEqual(await browser.evaluate(`(() => {
       const icons = ThemeEngine.get('zhiye-bit').surfaces.appIcons;
       const appIds = Object.keys(Win.apps);
@@ -39,13 +39,21 @@ async function run() {
     })()`), ['zhiye-bit', true, true, true, true]);
     assert.equal(await browser.evaluate(`Promise.all(Object.values(ThemeEngine.get('zhiye-bit').surfaces.appIcons)
       .map(src => { const image = new Image(); image.src = src; return image.decode(); })).then(() => true)`), true, 'all themed icon assets decode');
-    await browser.evaluate(`localStorage.setItem('win11home.v1.prefs', JSON.stringify({themePack:'jade-paper', themeMode:'dark'})); true`);
+    const seenKey = 'aiden.desktop.bootSeen.v2.zhiye-bit.1';
+    await browser.evaluate(`
+      localStorage.removeItem(${JSON.stringify(seenKey)});
+      localStorage.setItem('aiden.desktop.bootSeen.v2.zhiye-bit', '1');
+      localStorage.setItem('win11home.v1.prefs', JSON.stringify({themePack:'jade-paper', themeMode:'dark'}));
+      true;
+    `);
     await browser.navigate(fixture.origin + '/');
     assert.deepEqual(await browser.evaluate(`(() => {
       const saved = JSON.parse(localStorage.getItem('win11home.v1.prefs'));
       return [Win.prefs.themePack, Win.prefs.themeMode, saved.defaultTheme];
     })()`), ['zhiye-bit', 'dark', 'zhiye-bit'], 'old default migrates once and retains the selected color scheme');
-    await browser.evaluate(`localStorage.removeItem('aiden.desktop.bootSeen.v2.zhiye-bit'); true`);
+    await wait('gateBoot.querySelector(".zhiye-intro")?.dataset.animate === "true"', 'the revised intro plays for visitors who saw the previous one');
+    assert.equal(await browser.evaluate(`localStorage.getItem(${JSON.stringify(seenKey)})`), '1', 'the revised intro has a separate first-play flag');
+    await browser.evaluate(`localStorage.removeItem(${JSON.stringify(seenKey)}); true`);
     await browser.navigate(fixture.origin + '/?open=theme-manager&themePack=jade-paper&theme=light');
     await wait('gateBoot.dataset.bootPlayer === "jade" && !gateSkip.closest("[hidden]")', 'default startup player');
     await click('#gateSkip');
@@ -76,10 +84,32 @@ async function run() {
     await click('[data-scene="lock"]');
     assert.equal(await browser.evaluate('!!document.querySelector(".theme-demo-lock") && document.documentElement.dataset.themePack === "jade-paper"'), true);
     await click('[data-scene="boot"]');
+    assert.deepEqual(await browser.evaluate(`(async () => {
+      const surface = document.createElement('div');
+      const player = ThemeBoot.mount(surface, ThemeEngine.get('zhiye-bit').boot, true);
+      const face = surface.querySelector('.zhiye-face');
+      try {
+        await Promise.all([...face.querySelectorAll('img')].map(part => part.decode()));
+        return [1040, 1950, 2490, 4400].map(time => {
+          player.seek(time);
+          return [face.dataset.eyes, face.dataset.mouth];
+        });
+      } finally { player.stop(); }
+    })()`), [['closed', 'rest'], ['open', 'greeting'], ['closed', 'greeting'], ['open', 'rest']], 'the generated raster expressions decode and follow the startup timeline');
     await click('[data-action="replay"]');
-    await wait('document.querySelector(".theme-preview .theme-boot-scene")?.dataset.animate === "true"', 'startup preview playback');
-    await sleep(800);
+    await wait(`(() => {
+      const intro = document.querySelector('.theme-preview .zhiye-intro');
+      return intro?.dataset.animate === 'true' && intro.dataset.pose === 'wave' &&
+        parseFloat(intro.style.getPropertyValue('--zhiye-arm-angle')) < 22;
+    })()`, 'startup preview reaches an articulated wave');
     await screenshot('zhiye-startup-preview');
+    await browser.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await wait(`(() => {
+      const intro = document.querySelector('.theme-preview .zhiye-intro');
+      return intro?.dataset.animate === 'false' && intro.dataset.pose === 'rest' &&
+        !!intro.querySelector('.zhiye-rig[data-ready="true"]');
+    })()`, 'reduced motion shows a static assembled character');
+    await browser.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
     await click('[data-action="apply"]');
     assert.deepEqual(await browser.evaluate(`(() => {
       const root = document.documentElement;
@@ -104,9 +134,10 @@ async function run() {
     await screenshot('zhiye-personalize');
 
     await browser.navigate(fixture.origin + '/?open=theme-manager');
-    await wait('gateBoot.dataset.bootPlayer === "horizon" && lockScreen.dataset.gateView === "boot"', 'selected package starts on reload');
-    assert.equal(await browser.evaluate(`desktop.inert && !!document.querySelector('#gateBoot .theme-boot-art[src$="boot.webp"]')`), true);
-    await sleep(1250);
+    await wait('gateBoot.dataset.bootPlayer === "zhiye-sticker" && lockScreen.dataset.gateView === "boot"', 'selected package starts on reload');
+    assert.equal(await browser.evaluate(`desktop.inert && document.querySelectorAll('#gateBoot .zhiye-face img').length === 4`), true);
+    await wait('gateBoot.querySelector(".zhiye-intro")?.dataset.pose === "wave"', 'real startup reaches the greeting');
+    await sleep(400);
     await screenshot('zhiye-startup');
     await browser.evaluate('if (lockScreen.dataset.gateView === "boot") gateSkip.click(); true');
     await wait('!Win.isLocked() && !!document.querySelector(".theme-manager")', 'existing authorized session resumes');
@@ -187,8 +218,8 @@ async function run() {
     assert.equal(await browser.evaluate('lockWall.style.backgroundImage.includes("boot.webp") && desktop.inert'), true);
     await screenshot('zhiye-mobile-lock');
     await click('#gateReplay');
-    await wait('lockScreen.dataset.gateView === "boot" && gateBoot.dataset.bootPlayer === "horizon"', 'replay the active theme on mobile');
-    await sleep(1250);
+    await wait('lockScreen.dataset.gateView === "boot" && gateBoot.dataset.bootPlayer === "zhiye-sticker" && gateBoot.querySelector(".zhiye-intro")?.dataset.pose === "wave"', 'replay the active theme on mobile');
+    await sleep(400);
     await screenshot('zhiye-mobile-startup');
     await browser.evaluate('if (lockScreen.dataset.gateView === "boot") gateSkip.click(); true');
     await wait('Win.isLocked() && lockScreen.dataset.gateView === "clock"', 'skipping replay keeps the mobile desktop locked');

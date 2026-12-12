@@ -102,6 +102,7 @@
     return {
       art: handle.art, sceneAt: reduced ? 0 : Math.min(10000, Math.max(0, handle.sceneAt || 0)),
       duration: reduced ? 0 : Math.min(10000, Math.max(0, handle.duration || 0)),
+      seek: typeof handle.seek === 'function' ? function (milliseconds) { if (!done) handle.seek(milliseconds); } : undefined,
       stop: function () {
         if (done) return;
         done = true;

@@ -344,6 +344,8 @@
   function shouldPlayFirstBoot() {
     try {
       var key = Win.prefs.themePack && Win.prefs.themePack !== 'jade-paper' ? BOOT_KEY + '.' + Win.prefs.themePack : BOOT_KEY;
+      var theme = Win.themeAppearance && Win.themeAppearance();
+      if (theme && theme.boot.revision) key += '.' + theme.boot.revision;
       var seen = localStorage.getItem(key) === '1';
       if (!seen) localStorage.setItem(key, '1');
       return !seen;

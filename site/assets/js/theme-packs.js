@@ -49,7 +49,7 @@ window.AIDEN_THEME_PACKS = [
     }, glyphIcons: { 'wallpaper-driver': 'assets/img/themes/zhiye/icons/wallpaper-driver.webp' } },
     typography: { ui: { families: ['HarmonyOS Sans SC'], preset: 'sans' }, display: 'sans', mono: 'mono' },
     lock: { image: 'assets/img/themes/zhiye/boot.webp', clock: 'left', ink: '#fff5e7', shade: '#17281d', mobilePosition: 88 },
-    boot: { player: 'horizon', image: 'assets/img/themes/zhiye/boot.webp', caption: '今天，也在良乡见。', tint: '#f7d2a5', duration: 3200, mobilePosition: 85 },
+    boot: { player: 'zhiye-sticker', image: 'assets/img/themes/zhiye/boot.webp', caption: '早呀，今天也在良乡见。', tint: '#f7d2a5', duration: 4400, revision: 1, mobilePosition: 85 },
     motion: { windows: 'lift', reveal: 'fade' },
     variants: {
       light: {
