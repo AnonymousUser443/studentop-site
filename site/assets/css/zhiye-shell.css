@@ -1,0 +1,268 @@
+/* 知野 · 银杏季 */
+.scenery-toggle, .tb-wordmark, .tb-search-label, .gate-brand { display: none; }
+
+:root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) {
+  --clock-type: 'Segoe UI Variable Display', 'Segoe UI Light', 'Helvetica Neue', Arial, sans-serif;
+  --shell-glass: #fffdf1d9;
+  --shell-edge: #ffffffe0;
+  --shell-shadow: 0 8px 32px #152c2630, 0 2px 6px #152c2614;
+  --titlebar-h: 44px;
+  &[data-theme="dark"] { --shell-glass: #1c312bea; --shell-edge: #f7ffe02e; }
+
+  &[data-theme-pack="aiden-standard"] {
+    --shell-glass: var(--mica);
+    --shell-edge: var(--stroke-1);
+    --shell-shadow: 0 8px 32px #0d204833, 0 2px 6px #0d204814;
+  }
+
+  /* Put the clock in the open sky rather than over the gate tower. */
+  & .desktop-gate .gate-clock-view {
+    align-items: center;
+    padding-top: clamp(48px, 12dvh, 156px);
+    padding-inline: 18px;
+  }
+  & .gate-clock-view :is(.lock-inner, .gate-clock-bottom) { text-align: center; align-items: center; text-shadow: 0 2px 20px #0a221f48; }
+  & .gate-brand { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 17px; font-weight: 600; letter-spacing: -.03em; }
+  & .gate-brand::before { content: ''; width: 32px; height: 32px; background: var(--theme-app-icon-start, url('../img/jade-start.svg')) center / contain no-repeat; }
+  & .desktop-gate .lock-clock { font: 300 min(16dvh, 32vw, 170px)/1.12 var(--clock-type); letter-spacing: -.056em; font-variant-numeric: tabular-nums; margin: 0 .055em 0 0; }
+  & .lock-date-row { justify-content: center; gap: 16px; margin-top: 8px; }
+  & .desktop-gate :is(.lock-date, .lock-weekday) { font-weight: 400; letter-spacing: .06em; color: inherit; }
+  & .gate-login, & .gate-replay, & .scenery-toggle {
+    display: flex; flex-direction: row; align-items: center; gap: 8px;
+    color: #fffcf1; background: #172f2990; border: 1px solid #fff9de47; border-radius: 40px;
+    backdrop-filter: blur(16px); box-shadow: inset 0 1px #ffffff10, 0 3px 16px #101d1714;
+    cursor: pointer;
+  }
+  & .gate-login { min-height: 48px; padding: 0 24px 0 18px; font-size: 15px; letter-spacing: .04em; }
+  & .gate-login svg { width: 21px; height: 21px; }
+  & .gate-key-hint { font-size: 12px; color: #fff9eada; margin-top: 6px; }
+  & .gate-replay { font-size: 12px; padding: 8px 14px; }
+  & .gate-replay::before { content: '↻'; font: 18px/1 Arial, sans-serif; }
+  & :is(.gate-login, .gate-replay, .scenery-toggle):hover { background: #172f29a6; border-color: #fffcf599; }
+  & .gate-input-wrap { height: 50px; border: 1px solid #fff9e85c; background: #10251e80; }
+  & .gate-input-wrap:focus-within { outline: 2px solid #ffe2a4; outline-offset: 2px; }
+  & .gate-submit { margin: 4px; border: none; border-radius: 9px; color: #203e32; background: #ffe3a9; }
+  & .gate-submit:hover:not(:disabled) { color: #203e32; background: #fff2cc; }
+  & .gate-input-note { color: #fffcf1cc; font-size: 12px; margin-top: 14px; }
+  & .gate-form-user .avatar { outline: 3px solid #fff4d9; outline-offset: 4px; }
+  & .gate-form-user h1 { font-size: 30px; font-weight: 600; }
+
+  /* Fill from the top left, one column at a time. */
+  & :is(.desktop-icons, .gate-clock-view, .gate-question-view, .scenery-toggle) { --focus-ring: #ffe4a3; }
+  & .desktop-icons[hidden] { display: none; }
+  & .desktop-icons {
+    --cell: clamp(91px, 11dvh, 100px);
+    inset: max(12px, env(safe-area-inset-top)) 16px calc(var(--taskbar-h) + 8px) 10px; pointer-events: none;
+    padding: 0; gap: 0; max-width: calc(100vw - 32px);
+    grid-template: repeat(auto-fill, var(--cell)) / none; grid-auto-flow: column; grid-auto-columns: 94px;
+  }
+  & .desktop-icon {
+    pointer-events: auto; width: 100%; height: var(--cell); max-width: none; gap: 4px; padding: 5px 3px 2px;
+    border-radius: 6px; min-width: 0;
+  }
+  & .desktop-icon:hover { background: #ffffff24; border-color: #ffffff38; }
+  & .desktop-icon.is-selected { background: #ceeaff47; border-color: #ffffff96; box-shadow: none; }
+  & .desktop-icon .di-icon { filter: drop-shadow(0 2px 2px #101e3054); transition: transform .16s ease; }
+  @media (hover: hover) { & .desktop-icon:hover .di-icon { transform: translateY(-2px); } }
+  & .desktop-icon .di-label {
+    font-size: 13px; line-height: 1.28; padding: 0; color: white;
+    text-shadow: 0 1px 2px #000e, 0 0 5px #101722cc, 0 0 12px #101722aa;
+  }
+  & .scenery-toggle { position: absolute; right: max(26px, env(safe-area-inset-right)); bottom: calc(var(--taskbar-h) + 22px); z-index: var(--z-desktop-icons); font-size: 12px; padding: 9px 15px; }
+  & .scenery-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; }
+}
+
+/* The measured bar includes its bottom gap, so maximized windows and flyouts
+   continue to use the same work area as the window manager. */
+:root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) {
+  & .taskbar { background: var(--shell-glass); border-color: var(--shell-edge); box-shadow: var(--shell-shadow); }
+  & .tb-center { scroll-snap-type: x proximity; }
+  & .tb-center .tb-btn { scroll-snap-align: start; }
+  & .tb-btn .theme-app-icon { width: 29px; height: 29px; }
+  & .tb-btn[aria-expanded="true"], & .tb-btn.is-active { background: var(--pressed); box-shadow: none; }
+  & .tb-btn.is-running .indicator { bottom: 0; border-radius: 4px; }
+  & .tb-btn.is-active .indicator { width: 20px; }
+  & .wallpaper-tray svg { width: 26px; height: 26px; }
+  & .tray-clock { width: 90px; min-width: 90px; }
+  & .tray-clock .t-time { font-size: 14px; font-weight: 600; }
+  & .tray-clock .t-date { font-size: 11px; }
+  & :is(.tray-clock, .tray-btn, .notif-btn, .start-user, .start-power) { border-radius: 10px; }
+  & .tb-show-desktop { align-self: center; height: 26px; border-color: var(--stroke-2); }
+  & :is(.start-menu, .flyout, .context-menu, .toast) { background: var(--shell-glass); border-color: var(--shell-edge); box-shadow: var(--shell-shadow); }
+  & .start-menu { width: min(686px, calc(100vw - 20px)); padding-top: 22px; border-radius: 22px; overflow: hidden; }
+  & .start-search, & .search-input-wrap { border: 1px solid var(--stroke-1); border-radius: 12px; gap: 12px; }
+  & :is(.start-search, .search-input-wrap):focus-within { box-shadow: 0 0 0 2px var(--accent); }
+  & :is(.start-search, .search-input-wrap) input:focus-visible { outline: none; }
+  & .start-search { margin: 0 24px 16px; flex-basis: 42px; }
+  & .start-search input { min-width: 0; font-size: 14px; }
+  & .start-menu-body { padding: 0 22px 10px; }
+  & .start-section-head { font-size: 15px; margin: 0 4px 10px; }
+  & .start-section-head .more { border-color: var(--stroke-1); border-radius: 18px; padding: 0 14px; }
+  & .start-groups { display: flex; gap: 14px; }
+  & .start-groups button { position: relative; height: 36px; padding: 0 5px; color: var(--text-secondary); cursor: pointer; }
+  & .start-groups button:hover, & .start-groups [aria-pressed="true"] { color: var(--text-primary); }
+  & .start-groups [aria-pressed="true"]::after { content: ''; position: absolute; inset: auto 5px 0; height: 3px; border-radius: 2px; background: var(--accent); }
+  & .start-layout { display: grid; place-items: center; margin: 0 8px 0 auto; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; }
+  & .start-layout:hover { background: var(--hover); }
+  & .start-layout svg { width: 18px; height: 18px; }
+  & .start-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 18px; }
+  & .start-grid.is-list { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); }
+  & .is-list .start-tile { flex-direction: row; padding: 7px 10px; gap: 10px; }
+  & .is-list .start-tile :is(.st-icon, .st-icon svg) { width: 28px; height: 28px; }
+  & .start-tile { border-radius: 14px; gap: 5px; padding: 8px 2px; }
+  & .start-tile:hover { box-shadow: none; border-color: var(--stroke-1); }
+  & .start-tile :is(.st-icon, .st-icon svg) { width: 38px; height: 38px; }
+  & .start-tile .st-label { min-height: 0; }
+  & .rec-item { border-radius: 12px; padding: 8px 12px; }
+  & .rec-item :is(.rec-icon, .rec-icon svg) { width: 36px; height: 36px; }
+  & .rec-item .rec-title, & .start-user .su-name { font-size: 13px; font-weight: 500; }
+  & .rec-item .rec-sub { font-size: 12px; }
+  & .start-recommend { gap: 6px; }
+  & .start-recommend .rec-item { background: color-mix(in srgb, var(--bg-card) 56%, transparent); }
+  & .start-recommend .rec-item:hover { background: var(--bg-card); }
+  & .start-footer { padding-inline: 24px; margin-top: 4px; background: var(--hover); border-color: var(--stroke-1); }
+  & .toast { border-radius: 16px; }
+  & .window { border-color: var(--stroke-1); }
+  & .window.is-active { border-color: var(--shell-edge); box-shadow: var(--shell-shadow), 0 24px 68px #0a231d30; }
+  & .window .titlebar { background: var(--bg-window); border-bottom-color: var(--stroke-1); box-shadow: none; }
+  & .tb-app { padding-left: 14px; }
+  & .tb-app :is(.tb-icon, .tb-icon svg) { width: 26px; height: 26px; }
+  & .tb-app .tb-title { font-size: 13px; font-weight: 500; }
+  & .caption-btn { border-radius: 0; }
+  & .caption-btn svg { width: 15px; height: 15px; }
+}
+
+:root[data-theme-pack="zhiye-bit"] {
+  & .start-menu { border-radius: 15px; }
+  & .start-search, & .start-section-head .more, & .start-tile { border-radius: 8px; }
+  & .desktop-icon.is-shortcut .di-icon::after { width: 13px; height: 13px; bottom: -1px; left: -2px; }
+  & .app :is(.chip, .tag, .about-status) { border-radius: 20px; }
+  & .app :is(.fact-card, .link-row, .topic-card, .about-hero, .info-card, .project-card, .skill-card, .drive-card) { border: 1px solid var(--stroke-1); border-radius: var(--radius-card); box-shadow: none; }
+  & .app .about-hero {
+    background: linear-gradient(90deg, var(--bg-card) 22%, transparent 80%), url('../img/themes/zhiye/boot.webp') center 68% / cover;
+    align-items: center;
+  }
+  & .app :is(.about-hero, .project-card)::before, & .app :is(.about-hero, .project-card)::after { display: none; }
+  & .about-hero .avatar.xl { box-shadow: 0 4px 16px #162b2024; outline: none; }
+  & .about-hero-right { padding: 12px 16px; border-radius: 14px; background: var(--shell-glass); backdrop-filter: blur(12px); }
+  & .about-quote { font-size: clamp(17px, 4.8cqw, 21px); font-weight: 600; padding: 0; border: none; }
+  & .about-bio p { max-width: 52em; font-size: 14px; }
+  & .about-section h2::before { width: 4px; height: 14px; transform: none; border-radius: 4px; background: var(--accent); }
+  & .fact-card .fact-icon svg { width: 21px; height: 21px; color: var(--accent-ink); }
+  & .project-grid { gap: 14px; }
+  & .app .project-card:hover { border-color: var(--stroke-2); box-shadow: 0 5px 16px #1328190d; }
+  /* Three campus illustrations from apps/liyun-explorer/public/assets/landmarks (see its docs/ASSETS.md). */
+  & [data-project="frost-atlas"] { --cover: url('../img/themes/zhiye/beihu.webp'); }
+  & [data-project="liyun-explorer"] { --cover: url('../img/themes/zhiye/tower.webp'); }
+  & [data-project="genshin-start"] { --cover: url('../img/themes/zhiye/wenbo.webp'); }
+  & .app .project-card { padding: 16px; overflow: hidden; }
+  & [data-project="win11-home"] { --cover: url('../img/themes/zhiye/desktop.webp'); }
+  & [data-project="genshin-original"] { --cover: url('../img/thumb-aurora.jpg'); }
+  & [data-project="voxel-campus"] { --tint: #86bb9e; }
+  & [data-project="liyun-moyuan"] { --tint: #d99a6e; }
+  & [data-project="rpi-task-manager"] { --tint: #86b6b5; }
+  & [data-project="pi-stress"] { --tint: #d6aa74; }
+  & [data-project="midi-player"] { --tint: #a39abf; }
+  & .pc-head { height: 108px; margin: -16px -16px 6px; padding: 12px 14px; align-items: flex-end;
+    background: var(--cover, none) center / cover,
+      radial-gradient(#fff7db80 1px, transparent 1.5px) 0 0 / 10px 10px,
+      linear-gradient(115deg, var(--bg-card-alt), var(--tint, var(--gold-soft))); }
+  & .pc-icon, & .pc-year { background: var(--shell-glass); border: 1px solid var(--shell-edge); backdrop-filter: blur(12px); border-radius: 12px; }
+  & .pc-year { align-self: flex-start; padding: 3px 9px; color: var(--text-primary); }
+  & .pc-icon svg { width: 42px; height: 42px; }
+  & .pc-desc { font-size: 13px; }
+  & .pc-tags .tag { border: 0; color: var(--text-secondary); background: var(--bg-card-alt); padding: 4px 10px; }
+  & .pc-foot .btn { background: var(--accent); color: var(--accent-fg); border: 0; box-shadow: none; padding-inline: 14px; }
+  & .pc-foot .btn:hover { background: var(--accent-hover); }
+  @container app (max-width: 640px) {
+    & .app .about-hero { align-items: flex-start; background-image: linear-gradient(90deg, var(--bg-card), transparent 130%), url('../img/themes/zhiye/boot.webp'); }
+    & .about-hero-right { padding: 6px 10px; }
+  }
+}
+@media (min-width: 901px) {
+  :root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) {
+    --taskbar-h: 70px;
+    /* Reserve the full tray, including the floating bar's side insets. */
+    & .taskbar[data-align="center"] { grid-template-columns: minmax(246px, 1fr) minmax(0, max-content) minmax(246px, 1fr) 10px; }
+    & .taskbar[data-align="center"] > .tb-center { max-width: 100%; }
+    & .taskbar { inset-inline: 14px; padding: 0 9px 12px; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    & .taskbar::after { content: ''; position: absolute; z-index: -1; inset: 0 0 12px; border: 1px solid var(--shell-edge); border-radius: 19px; background: var(--shell-glass); box-shadow: var(--shell-shadow); backdrop-filter: blur(30px) saturate(140%); }
+    &[data-theme-pack="zhiye-bit"] .taskbar::after { border-radius: 13px; }
+    & .taskbar .tb-center { gap: 4px; }
+    & .taskbar > .tb-center > .tb-btn { flex-basis: 44px; height: 44px; }
+    & .taskbar .tb-start { display: flex; align-items: center; justify-content: center; gap: 4px; }
+    & .tb-start svg { width: 31px; height: 31px; }
+    & .taskbar[data-align="left"] .tb-start { flex-basis: 121px; }
+    & [data-align="left"] .tb-wordmark { display: block; font-size: 16px; font-weight: 650; letter-spacing: -.035em; }
+    & .taskbar[data-align="left"] #searchBtn { flex-basis: clamp(100px, 10vw, 172px); height: 36px; display: flex; align-items: center; gap: 9px; padding-left: 12px; margin: 0 4px; border: 1px solid var(--stroke-1); background: var(--bg-card); border-radius: 20px; }
+    & .taskbar[data-align="left"] #searchBtn:hover { border-color: var(--stroke-3); }
+    & [data-align="left"] .tb-search-label { display: block; color: var(--text-secondary); }
+    & #searchBtn svg { width: 19px; height: 19px; }
+    & #taskViewBtn { margin-right: 13px; }
+    & #taskViewBtn::after { content: ''; position: absolute; right: -9px; width: 1px; height: 23px; background: var(--stroke-2); }
+    &[data-align="left"] :is(.start-menu, .search-panel) { left: 14px; transform: none; animation-name: flyout-left-open; }
+    &[data-align="left"] :is(.start-menu, .search-panel).is-closing { animation-name: flyout-left-close; }
+  }
+}
+@keyframes flyout-left-open { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes flyout-left-close { to { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 900px) {
+  :root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) {
+    & .taskbar > .tb-center { container: pinned / inline-size; }
+    @container pinned (max-width: 352px) {
+      & .taskbar > .tb-center > .tb-btn { flex-basis: 14.2857%; }
+    }
+    @container pinned (max-width: 279px) {
+      & .taskbar > .tb-center > .tb-btn { flex-basis: 16.6667%; }
+    }
+    @container pinned (max-width: 239px) {
+      & .taskbar > .tb-center > .tb-btn { flex-basis: 20%; }
+    }
+    @container pinned (max-width: 199px) {
+      & .taskbar > .tb-center > .tb-btn { flex-basis: 25%; }
+    }
+    @container pinned (max-width: 159px) {
+      & .taskbar > .tb-center > .tb-btn { flex-basis: 33.3333%; }
+    }
+    & .tray-clock { min-width: 54px; width: 54px; }
+    & .start-grid { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
+    & .start-menu-body { padding-inline: 14px; }
+    & .start-search { margin-inline: 16px; }
+    & .start-search input { font-size: 16px; }
+    & .start-tile :is(.st-icon, .st-icon svg) { width: 38px; height: 38px; }
+    & .start-recommend { grid-template-columns: repeat(auto-fit, minmax(182px, 1fr)); }
+  }
+}
+@media (max-width: 700px), (max-height: 580px) {
+  :root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) {
+    & .desktop-icons {
+      --cell: 87px; --desktop-icon-size: 42px;
+      inset-inline: 6px 56px; pointer-events: auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+      grid-template: none / repeat(auto-fill, minmax(78px, 1fr)); grid-auto-flow: row;
+    }
+    & .desktop-icon .di-label { font-size: 12px; }
+    & .scenery-toggle { top: max(16px, env(safe-area-inset-top)); bottom: auto; right: 10px; padding: 12px; }
+    & .scenery-toggle span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  :root[data-theme-pack="zhiye-bit"] .desktop-icons {
+    inset: 43dvh 6px calc(var(--taskbar-h) + 8px); max-width: none;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    --cell: clamp(80px, 10.5dvh, 92px);
+  }
+}
+@media (max-height: 580px) {
+  :root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) {
+    & .gate-brand, & .gate-key-hint { display: none; }
+    & .gate-clock-view { padding-block: 28px 10px; }
+  }
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  :root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) .desktop-icon:hover .di-icon { transform: none; }
+}
+:root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"])[data-motion="off"] .desktop-icon:hover .di-icon { transform: none; }
+@media (forced-colors: active) {
+  :root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) :is(.di-label, .gate-login, .scenery-toggle) { background: Canvas; color: CanvasText; text-shadow: none; }
+  :root:is([data-theme-pack="zhiye-bit"], [data-theme-pack="aiden-standard"]) .start-groups [aria-pressed="true"] { outline: 2px solid Highlight; }
+}

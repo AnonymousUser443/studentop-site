@@ -21,7 +21,7 @@ window.SITE = {
     // 关于我：可以多段，回车分段
     bio: [
       '你好，我是 Aiden，一名在北京读书的学生。喜欢把想法做成能跑起来的东西：写点前端，折腾树莓派，偶尔研究一下内网穿透，让宿舍里那块小板子也能被世界访问到。',
-      '这个页面也是我在慢慢打磨的作品。Windows 11 的操作习惯，配上一点青玉、纸张和山水。双击图标可以打开窗口，手机上轻点就好；终端里也藏了几条可试的模拟命令。',
+      '这个页面也是我在慢慢打磨的作品。沿用 Windows 11 的操作习惯，换上了校园里的风景。双击图标可以打开窗口，手机上轻点就好；终端里也藏了几条可试的模拟命令。',
       '如果你也对「用网页复刻真实系统」这件事感兴趣，欢迎随时找我聊聊。'
     ],
     // 快速信息卡片
@@ -208,14 +208,20 @@ window.SITE = {
     { id: 'solid',  name: '午夜纯色',   thumb: '', dark: true }
   ],
 
-  /* ---------- 桌面图标（按顺序排两列） ---------- */
-  desktop: ['tingchao', 'thispc', 'projects', 'theme-manager', 'zhuiguang-memory', 'frost-atlas', 'liyun-explorer', 'riyun-defense', 'genshin-start', 'genshin-original', 'voxel-campus', 'liyun-moyuan', 'rpi-task-manager', 'about', 'skills', 'contact', 'cv', 'notepad', 'terminal', 'settings', 'recycle'],
+  /* ---------- 桌面图标（按列排列） ---------- */
+  desktop: ['thispc', 'recycle', 'projects', 'tingchao', 'notepad', 'pdf', 'terminal', 'settings', 'theme-manager', 'about', 'skills', 'contact', 'cv', 'zhuiguang-memory', 'frost-atlas', 'liyun-explorer', 'riyun-defense', 'genshin-start', 'genshin-original', 'voxel-campus', 'liyun-moyuan', 'rpi-task-manager'],
+
+  /* 知野开始菜单；“所有应用”和搜索始终使用完整的注册表。 */
+  startGroups: {
+    daily: ['thispc', 'projects', 'tingchao', 'notepad', 'pdf', 'terminal', 'about', 'skills', 'contact', 'photos', 'theme-manager', 'settings'],
+    works: ['projects', 'frost-atlas', 'liyun-explorer', 'liyun-moyuan', 'voxel-campus', 'genshin-start', 'genshin-original', 'riyun-defense', 'zhuiguang-memory', 'rpi-task-manager']
+  },
 
   /* ---------- 任务栏固定项 ---------- */
   taskbarPinned: ['tingchao', 'thispc', 'projects', 'about', 'terminal', 'settings'],
 
   /* ---------- 开始菜单固定项 ---------- */
-  startPinned: ['tingchao', 'theme-manager', 'about', 'projects', 'zhuiguang-memory', 'frost-atlas', 'liyun-explorer', 'genshin-start', 'genshin-original', 'voxel-campus', 'liyun-moyuan', 'rpi-task-manager', 'skills', 'contact', 'thispc', 'terminal', 'settings', 'notepad', 'photos', 'cv', 'recycle'],
+  startPinned: ['tingchao', 'theme-manager', 'about', 'projects', 'zhuiguang-memory', 'frost-atlas', 'liyun-explorer', 'genshin-start', 'genshin-original', 'voxel-campus', 'liyun-moyuan', 'rpi-task-manager', 'skills', 'contact', 'thispc', 'terminal', 'settings', 'notepad', 'pdf', 'photos', 'cv'],
 
   /* ---------- 开始菜单「推荐的项目」 ---------- */
   recommended: [

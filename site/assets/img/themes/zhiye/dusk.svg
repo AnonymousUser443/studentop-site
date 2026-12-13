@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 200" fill="none">
+ <defs>
+  <radialGradient id="halo"><stop stop-color="#ffc983" stop-opacity=".35"/><stop offset="1" stop-color="#68bea1" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffebad"/><stop offset="1" stop-color="#e6925d"/></linearGradient>
+  <pattern id="scan" width="3" height="4" patternUnits="userSpaceOnUse"><path stroke="#092324" stroke-opacity=".23" d="M0 0H3"/></pattern>
+  <path id="pine" d="M0 0l-6 18 3-1-8 16 4-1-8 14h12v6h6v-6h12L7 32l4 1-8-16 3 1z"/>
+  <path id="star" d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z"/>
+ </defs>
+ <ellipse cx="344" cy="116" rx="200" ry="148" fill="url(#halo)"/>
+ <g fill="#fbe4a2"><use href="#star" x="191" y="42"/><use href="#star" x="422" y="22"/><use href="#star" x="273" y="16"/><use href="#star" x="476" y="66"/><circle cx="225" cy="61" r="1.4"/><circle cx="387" cy="37" r="1"/><circle cx="253" cy="39" r="1"/><circle cx="165" cy="81" r="1"/><circle cx="442" cy="46" r="1.2"/></g>
+ <circle cx="344" cy="91" r="49" fill="url(#sun)"/>
+ <path d="M159 112h120m-30-44h60m-25-4h36m56 17h95m-100 5h54m-236 7h25" stroke="#ffeec4" stroke-opacity=".6"/>
+ <path fill="#528e80" d="m95 146 56-35 13 3 33-16 13 1 54-24 9 9 11-1 33 24 18-2 21 12 35-27 12 2 20-14 11 3 18-14 61 45v60H95Z"/>
+ <path fill="#285a54" d="m52 138 77-9 27-9 14 3 49-16 24 12 18-2 37 11 52-11 21 1 19-7 29-1 61-19 56 21v57H52Z"/>
+ <path fill="#51877a" d="M0 138h540v62H0z"/>
+ <path stroke="#ffe3a0" stroke-width="2" d="M311 141h64m-54 4h23m6 0h10m-52 5h43m-30 4h41m-62 6h43m-7 5h23m-45 3h12m12 5h31m-48 6h27"/>
+ <path stroke="#8fc9a7" d="M160 144h121m-76 10h98m86 3h36m-174 5h32m77-11h65m-169 23h46m-49-6h63"/>
+ <g fill="#163f38"><use href="#pine" x="160" y="88"/><use href="#pine" x="178" y="103"/><use href="#pine" x="420" y="91"/><use href="#pine" x="440" y="76"/><use href="#pine" x="463" y="62"/><path d="m0 103 145 18 53 13 53 7H0Zm540-19-84 23-29 24-52 10h165Z"/></g>
+ <g fill="#0d2625"><use href="#pine" transform="translate(107 61) scale(2)"/><use href="#pine" transform="translate(142 113) scale(1.25)"/><use href="#pine" transform="translate(479 64) scale(2)"/><use href="#pine" transform="translate(508 30) scale(2.7)"/><use href="#pine" x="449" y="117"/><path d="m0 107 145 44 107 15 53 34H0Zm540 18-112 38-73 37h185Z"/></g>
+ <path fill="url(#scan)" d="M0 0h540v200H0z"/>
+</svg>

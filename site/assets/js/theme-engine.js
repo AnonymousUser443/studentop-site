@@ -172,6 +172,8 @@
     result.lock = section(value.lock, { image: image, clock: choices(['center', 'left']), ink: color, shade: color,
       position: position, mobilePosition: position }, 'lock');
     result.boot = section(value.boot, { player: function (player, field) {
+      // Keep saved copies of the old Zhiye pack usable without loading its retired player.
+      if (player === 'zhiye-sticker') return 'horizon';
       if (typeof player !== 'string' || !window.ThemeBoot || !window.ThemeBoot.has(player)) invalid(field);
       return player;
     }, image: image, video: video, tint: color, position: position, mobilePosition: position,

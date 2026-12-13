@@ -1,5 +1,5 @@
 /* =====================================================================
-   系统类应用：此电脑 / 设置 / 终端 / 记事本 / 照片 / 回收站
+   系统类应用：此电脑 / 设置 / 照片 / 回收站
    ===================================================================== */
 (function () {
   'use strict';
@@ -24,6 +24,7 @@
         { app: 'contact', name: '联系我', sub: '写封邮件' },
         { app: 'cv', name: '简历', sub: '一页纸版本' },
         { app: 'notepad', name: '记事本', sub: '浏览器内保存' },
+        { app: 'pdf', name: 'PDF 编辑器', sub: '本地阅读与批注' },
         { app: 'photos', name: '照片', sub: '壁纸收藏' },
         { app: 'terminal', name: '模拟终端', sub: '仅本站命令' },
         { app: 'settings', name: '设置', sub: '网页外观' }
@@ -49,8 +50,10 @@
       }
       function render() {
         var files = Object.keys(window.SITE.terminalFiles || {}).map(function (name) { return { name: name, text: String(window.SITE.terminalFiles[name]), sub: '本站只读文本', icon: 'notepad' }; });
-        var saved = Win.store.get('notepad.document', null);
-        if (saved && typeof saved.text === 'string') files.unshift({ name: typeof saved.name === 'string' ? saved.name : '便笺.txt', text: saved.text, sub: '浏览器保存的便笺', icon: 'notepad' });
+        var notes = Win.savedNotes();
+        files = notes.map(function (note) {
+          return { name: note.name, noteId: note.id, sub: '浏览器保存的便笺', icon: 'notepad' };
+        }).concat(files);
         var entries = (view === 'files' ? [] : folders).concat(view === 'apps' ? [] : files).filter(function (entry) { return (entry.name + ' ' + entry.sub).toLowerCase().indexOf(search) !== -1; });
         entries.sort(function (a, b) { return a.name.localeCompare(b.name, 'zh-CN') * (sortAscending ? 1 : -1); });
         var grid = body.querySelector('#expItems'); grid.innerHTML = ''; grid.classList.toggle('is-list', listView);
@@ -59,7 +62,7 @@
           button.innerHTML = '<span class="folder-icon">' + ICONS.app(entry.app ? (Win.apps[entry.app] || {}).icon : 'notepad', entry.app) + '</span><span class="folder-name">' + esc(entry.name) + '</span><span class="folder-sub">' + esc(entry.sub) + '</span>';
           if (entry.app) button.dataset.openApp = entry.app;
           else button.dataset.fileName = entry.name;
-          button.addEventListener('click', function () { if (entry.app) WM.launch(entry.app); else openText(entry.text, entry.name); }); grid.appendChild(button);
+          button.addEventListener('click', function () { if (entry.app) WM.launch(entry.app); else if (entry.noteId) WM.launch('notepad').openNote(entry.noteId); else openText(entry.text, entry.name); }); grid.appendChild(button);
         });
         if (!entries.length) grid.innerHTML = '<p class="empty-state">没有匹配的内容。</p>';
         body.querySelector('#expCount').textContent = entries.length + ' 个项目';
@@ -298,314 +301,6 @@
     if (/Safari\//.test(ua)) return 'Safari';
     return '浏览器';
   }
-
-  /* ======================= 终端 ======================= */
-  defs.push({
-    id: 'terminal',
-    title: '模拟终端',
-    desktopLabel: '终端',
-    icon: 'terminal',
-    keywords: 'terminal 终端 命令行 shell powershell cmd',
-    width: 880,
-    height: 560,
-    minWidth: 520,
-    minHeight: 320,
-    render: function (body, ctx) {
-      var PROMPT = 'PS C:\\Users\\Aiden&gt;';
-      var history = [];
-      var hIndex = -1;
-      body.innerHTML =
-        '<div class="terminal-app">' +
-          '<div class="term-tabs"><button type="button" class="term-tab is-active">' + ICONS.app('terminal') + '<span>模拟终端</span>' +
-            '<span class="term-tab-close" aria-hidden="true">' + ICONS.glyph('close') + '</span></button><button type="button" class="term-newtab" disabled title="模拟终端仅提供一个会话">+</button></div>' +
-          '<div class="term-body" id="termBody">' +
-            '<div class="term-out" id="termOut"></div>' +
-            '<div class="term-input-row"><span class="term-prompt">' + PROMPT + '</span>' +
-            '<input type="text" id="termInput" autocomplete="off" spellcheck="false" aria-label="终端输入"></div>' +
-          '</div>' +
-        '</div>';
-
-      var out = body.querySelector('#termOut');
-      var input = body.querySelector('#termInput');
-      var termBody = body.querySelector('#termBody');
-
-      function line(html, cls) {
-        var div = document.createElement('div');
-        div.className = 'term-line' + (cls ? ' ' + cls : '');
-        div.innerHTML = html;
-        out.appendChild(div);
-        termBody.scrollTop = termBody.scrollHeight;
-      }
-      line('本站模拟终端 · 不执行系统命令，不连接远程设备', 'term-dim');
-      line('Copyright (C) Aiden. 这只是一张网页，请随意折腾。', 'term-dim');
-      line('输入 <b>help</b> 查看可用命令。', 'term-dim');
-      line('');
-
-      function run(cmd) {
-        var raw = cmd;
-        var args = cmd.trim().split(/\s+/);
-        var c = (args[0] || '').toLowerCase();
-        line('<span class="term-prompt">' + PROMPT + '</span> ' + esc(raw));
-        if (!c) return;
-        switch (c) {
-          case 'help':
-            line('可用命令：', '');
-            line('  <b>help</b>            显示这个帮助');
-            line('  <b>about</b> / <b>whoami</b>  关于我');
-            line('  <b>projects</b>        项目列表');
-            line('  <b>skills</b>          技能列表');
-            line('  <b>contact</b>         联系方式');
-            line('  <b>open</b> &lt;应用&gt;     打开应用，如 open projects');
-            line('  <b>ls</b> / <b>dir</b>        查看文件');
-            line('  <b>cat</b> &lt;文件&gt;      查看文件内容');
-            line('  <b>neofetch</b>        看看这台机器');
-            line('  <b>theme</b> dark|light  切换主题');
-            line('  <b>date</b> / <b>echo</b> / <b>clear</b> / <b>exit</b>');
-            break;
-          case 'about':
-          case 'whoami':
-            line(esc(window.SITE.profile.name) + ' — ' + esc(window.SITE.profile.role));
-            line(esc(window.SITE.profile.tagline), 'term-dim');
-            line(esc(window.SITE.profile.school) + ' · ' + esc(window.SITE.profile.location), 'term-dim');
-            break;
-          case 'projects':
-            (window.SITE.projects || []).forEach(function (p) {
-              line('  ' + esc(p.title) + '  <span class="term-dim">' + esc(p.year) + ' · ' + esc((p.tags || []).join(' / ')) + '</span>');
-            });
-            break;
-          case 'skills':
-            (window.SITE.skills || []).forEach(function (g) {
-              line('  ' + esc(g.group) + '：' + g.items.map(function (s) { return esc(s.name); }).join('、'));
-            });
-            break;
-          case 'contact':
-            line('  email : ' + esc(window.SITE.profile.email));
-            line('  github: ' + esc(window.SITE.profile.links.filter(function (l) { return l.icon === 'github'; }).map(function (l) { return l.url; })[0] || ''));
-            break;
-          case 'open':
-            if (args[1] && window.Win.apps[args[1]]) { WM.launch(args[1]); line('已打开 ' + esc(args[1]), 'term-dim'); }
-            else line('找不到这个应用：' + esc(args[1] || '（空）'), 'term-error');
-            break;
-          case 'ls':
-          case 'dir':
-            line('    目录: C:\\Users\\Aiden', 'term-dim');
-            line('');
-            line('Mode                 LastWriteTime         Length Name');
-            line('----                 -------------         ------ ----');
-            line('d-----             2026/10/27 13:00               projects');
-            line('d-----             2026/10/27 13:00               skills');
-            Object.keys(window.SITE.terminalFiles || {}).forEach(function (f) {
-              line('-a----             2026/10/27 13:00              ' + (window.SITE.terminalFiles[f].length + 42) + ' ' + esc(f));
-            });
-            break;
-          case 'cat':
-          case 'type':
-            if (!args[1]) { line('用法: cat &lt;文件&gt;', 'term-error'); break; }
-            if (window.SITE.terminalFiles[args[1]]) line(esc(window.SITE.terminalFiles[args[1]]).replace(/\n/g, '<br>'));
-            else line('找不到文件：' + esc(args[1]), 'term-error');
-            break;
-          case 'neofetch': {
-            var logo = [
-              '▓▓  ▓▓',
-              '▓▓  ▓▓',
-              '      ',
-              '▓▓  ▓▓',
-              '▓▓  ▓▓',
-              '      ',
-              '      '
-            ];
-            var info = [
-              'aiden@win11-home',
-              '---------------------',
-              'OS: Debian 13 (trixie) aarch64',
-              'Host: Raspberry Pi 4 Model B',
-              'Kernel: 6.18.50+rpt-rpi-v8',
-              'Shell: nginx + 自写窗口管理器',
-              'Domain: ' + esc(window.SITE.profile.domain),
-              'Uptime: 网页演示（不读取服务器运行时间）',
-              'Theme: ' + Win.prefs.themeMode
-            ];
-            for (var ni = 0; ni < info.length; ni++) {
-              line('<span class="term-accent">' + (logo[ni] || '      ') + '</span>  ' + info[ni]);
-            }
-            break;
-          }
-          case 'theme':
-            if (['dark', 'light', 'auto'].indexOf(args[1]) > -1) { Win.setPref('themeMode', args[1]); line('已切换主题：' + args[1], 'term-dim'); }
-            else line('用法: theme dark|light|auto', 'term-error');
-            break;
-          case 'window':
-            line('浏览器窗口：' + window.innerWidth + ' × ' + window.innerHeight + '，像素比 ' + (window.devicePixelRatio || 1), 'term-dim');
-            break;
-          case 'date':
-            line(new Date().toString());
-            break;
-          case 'echo':
-            line(esc(args.slice(1).join(' ')));
-            break;
-          case 'clear':
-          case 'cls':
-            out.innerHTML = '';
-            break;
-          case 'sudo':
-            line('sudo: 这里没有 root，只有一张网页。', 'term-error');
-            break;
-          case 'ping':
-            line('PING ' + esc(args[1] || 'studentop.cn') + '：此模拟终端不会发送 ICMP 或网络探测请求。', 'term-dim');
-            break;
-          case 'exit':
-            ctx.close();
-            break;
-          default:
-            line('无法将「' + esc(args[0]) + '」识别为 cmdlet、函数、脚本文件或可运行程序的名称。', 'term-error');
-            line('输入 <b>help</b> 看看能做什么。', 'term-dim');
-        }
-      }
-
-      input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          var v = input.value;
-          if (v.trim()) { history.push(v); hIndex = history.length; }
-          run(v);
-          input.value = '';
-          e.preventDefault();
-        } else if (e.key === 'ArrowUp') {
-          if (!history.length) return;
-          hIndex = Math.max(0, hIndex - 1);
-          input.value = history[hIndex] || '';
-          e.preventDefault();
-        } else if (e.key === 'ArrowDown') {
-          if (!history.length) return;
-          hIndex = Math.min(history.length, hIndex + 1);
-          input.value = history[hIndex] || '';
-          e.preventDefault();
-
-        }
-      });
-      termBody.addEventListener('click', function (e) {
-        if (e.target.closest('a')) return;
-        if (window.getSelection().toString()) return;
-        input.focus();
-      });
-      body.querySelector('.term-tab-close').addEventListener('click', function (e) {
-        e.stopPropagation();
-        ctx.close();
-      });
-      body.querySelector('.term-newtab').addEventListener('click', function () {
-        line('已经有一个终端了，再开一个也是同一张网页 :)', 'term-dim');
-      });
-      setTimeout(function () { if (input.isConnected && WM.activeWin() === ctx.win && !Win.isLocked()) input.focus(); }, 80);
-    }
-  });
-
-  /* ======================= 记事本 ======================= */
-  defs.push({
-    id: 'notepad',
-    title: '记事本',
-    desktopLabel: '记事本',
-    icon: 'notepad',
-    keywords: 'notepad 记事本 文本 说明 欢迎',
-    width: 760,
-    height: 560,
-    minWidth: 480,
-    minHeight: 320,
-    render: function (body, ctx) {
-      var text = [
-        '写给第一次来到这个主页的你',
-        '',
-        '这个页面不是真的 Windows。',
-        '它是一张用 HTML、CSS 和一点点 JavaScript 手写的网页：',
-        '窗口可以拖动、可以贴边分屏，任务栏和开始菜单也都是真的能点的。',
-        '',
-        '建议你试试：',
-        '  1. 双击桌面上任意图标；',
-        '  2. 把某个窗口拖到屏幕边缘，看它会不会自动分屏；',
-        '  3. 点右下角的时间，看看日历和通知；',
-        '  4. 打开「终端」，敲一句 help。',
-        '',
-        '如果你发现了什么有趣的 bug，欢迎写信告诉我。',
-        '',
-        '—— Aiden',
-        new Date().getFullYear() + ' 年'
-      ].join('\n');
-
-      var saved = Win.store.get('notepad.document', null);
-      var filename = cleanName(saved && typeof saved.name === 'string' ? saved.name : '写给访客.txt');
-      if (saved && typeof saved.text === 'string') text = saved.text;
-      var baseline = text, dirty = false, imported = false;
-      body.innerHTML = '<div class="notepad-app">' +
-        '<div class="np-toolbar"><button type="button" class="np-btn" id="npNew">' + ICONS.glyph('file') + '<span>新建</span></button>' +
-        '<button type="button" class="np-btn" id="npSave" title="保存到本浏览器；编辑区 Ctrl+S">' + ICONS.glyph('check') + '<span>保存</span></button>' +
-        '<button type="button" class="np-btn" id="npDownload">' + ICONS.glyph('download') + '<span>下载 .txt</span></button>' +
-        '<span class="np-spacer"></span><span class="np-count" id="npCount">0 字</span></div>' +
-        '<div class="np-tabs"><span class="np-tab is-active">' + ICONS.glyph('file') + '<span class="np-filename"></span></span><span class="np-save-state" role="status" aria-live="polite"></span></div>' +
-        '<textarea class="np-editor" id="npEditor" aria-label="记事本文本" spellcheck="false"></textarea>' +
-        '<div class="np-status"><span>UTF-8 · 本浏览器</span><span>LF</span><span id="npPosition">第 1 行，第 1 列</span></div></div>';
-      var editor = body.querySelector('#npEditor'), count = body.querySelector('#npCount'), status = body.querySelector('.np-save-state');
-      editor.value = text;
-      function onBeforeUnload(e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } }
-      function update() {
-        var wasDirty = dirty;
-        dirty = imported || editor.value !== baseline;
-        if (dirty && !wasDirty) window.addEventListener('beforeunload', onBeforeUnload);
-        if (!dirty && wasDirty) window.removeEventListener('beforeunload', onBeforeUnload);
-        count.textContent = editor.value.replace(/\s/g, '').length + ' 字';
-        body.querySelector('.np-filename').textContent = filename + (dirty ? ' *' : '');
-        status.textContent = dirty ? '有未保存更改' : '无未保存更改';
-        ctx.setTitle((dirty ? '* ' : '') + filename + ' — 记事本');
-        updatePosition();
-      }
-      function updatePosition() {
-        var before = editor.value.slice(0, editor.selectionStart || 0).split('\n');
-        body.querySelector('#npPosition').textContent = '第 ' + before.length + ' 行，第 ' + (before[before.length - 1].length + 1) + ' 列';
-      }
-      function canDiscard() { return !dirty || window.confirm('这个便笺有未保存的更改。确定放弃更改吗？取消后可先保存到浏览器或下载文本。'); }
-      function cleanName(name) { return String(name || '未命名.txt').replace(/[\\/\u0000-\u001f]/g, '_').slice(0, 120) || '未命名.txt'; }
-      function loadDocument(value, name, isImport) {
-        if (!canDiscard()) return false;
-        editor.value = String(value); filename = cleanName(name); baseline = isImport ? '' : editor.value; imported = !!isImport;
-        update(); editor.focus(); return true;
-      }
-      function newDocument() { return loadDocument('', '未命名.txt', false); }
-      function save() {
-        var persistent = Win.store.set('notepad.document', { name: filename, text: editor.value });
-        if (persistent) {
-          baseline = editor.value; imported = false; update(); status.textContent = '已保存到本浏览器';
-          Win.bus.emit('notepad:saved');
-          Win.notify({ icon: 'notepad', title: '便笺已保存到本浏览器', body: '清除站点数据会移除它；重要内容请另行下载。' });
-        } else {
-          imported = true; update(); status.textContent = '浏览器存储不可用，请下载';
-          Win.notify({ icon: 'info', title: '无法持久保存', body: '当前内容暂留在本次访问的内存中，刷新可能丢失。请下载文本备份。' });
-        }
-      }
-      editor.addEventListener('input', update);
-      editor.addEventListener('click', updatePosition); editor.addEventListener('keyup', updatePosition); editor.addEventListener('select', updatePosition);
-      editor.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); save(); }
-      });
-      body.querySelector('#npNew').addEventListener('click', newDocument);
-      body.querySelector('#npSave').addEventListener('click', save);
-      body.querySelector('#npDownload').addEventListener('click', function () {
-        var url, anchor;
-        try {
-          url = URL.createObjectURL(new Blob([editor.value], { type: 'text/plain;charset=utf-8' }));
-          anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-          status.textContent = '已请求下载，请在浏览器中确认';
-          Win.notify({ icon: 'download', title: '已请求浏览器下载', body: filename + '。网页无法确认文件是否已写入磁盘；本地保存状态不变。' });
-        } catch (e) {
-          if (anchor) anchor.remove(); if (url) URL.revokeObjectURL(url);
-          Win.notify({ icon: 'info', title: '未能创建下载', body: '请复制文本备份后再关闭。' });
-        }
-      });
-      ctx.win.isDirty = function () { return dirty; };
-      ctx.win.beforeClose = canDiscard;
-      ctx.win.dispose = function () { window.removeEventListener('beforeunload', onBeforeUnload); };
-      ctx.win.openText = function (value, name) { return loadDocument(value, name, true); };
-      ctx.win.newDocument = newDocument;
-      update();
-    }
-  });
 
   /* ======================= 照片 ======================= */
   defs.push({

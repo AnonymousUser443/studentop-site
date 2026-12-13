@@ -17,7 +17,7 @@
     defs.push({
       id: 'genshin-original',
       title: '原神启动 · 原版',
-      desktopLabel: '原神启动（原版）',
+      desktopLabel: '原神启动',
       icon: 'genshin-original',
       external: projectUrls['genshin-original'],
       shortcutHint: '原版天空与开门动画 · 新标签页 · 本地恢复，尚未部署',
@@ -51,7 +51,7 @@
     defs.push({
       id: 'zhuiguang-memory',
       title: '追光者 · 活动记忆',
-      desktopLabel: '追光者 · 活动记忆',
+      desktopLabel: '追光者',
       icon: 'zhuiguang-memory',
       external: 'https://studentop.cn:14355/zhuiguang/memory/',
       shortcutHint: '回放演讲与现场互动',

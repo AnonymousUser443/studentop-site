@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="a" x2="65%" y2="100%"><stop offset="0%" stop-color="#acbfd1"/><stop offset="100%" stop-color="#61748d"/></linearGradient>
+    <linearGradient id="b" x2="28%" y2="100%"><stop offset="0%" stop-color="#c9d7e5"/><stop offset="50%" stop-color="#798ba3"/><stop offset="100%" stop-color="#53667f"/></linearGradient>
+    <linearGradient id="c" x2="65%" y2="100%"><stop offset="0%" stop-color="#4bdffa"/><stop offset="100%" stop-color="#1774e9"/></linearGradient>
+  </defs>
+  <g transform="rotate(0 32 32)"><rect x="26" y="2" width="12" height="16" rx="3" fill="url(#a)"/></g><g transform="rotate(45 32 32)"><rect x="26" y="2" width="12" height="16" rx="3" fill="url(#a)"/></g><g transform="rotate(90 32 32)"><rect x="26" y="2" width="12" height="16" rx="3" fill="url(#a)"/></g><g transform="rotate(135 32 32)"><rect x="26" y="2" width="12" height="16" rx="3" fill="url(#a)"/></g><g transform="rotate(180 32 32)"><rect x="26" y="2" width="12" height="16" rx="3" fill="url(#a)"/></g><g transform="rotate(225 32 32)"><rect x="26" y="2" width="12" height="16" rx="3" fill="url(#a)"/></g><g transform="rotate(270 32 32)"><rect x="26" y="2" width="12" height="16" rx="3" fill="url(#a)"/></g><g transform="rotate(315 32 32)"><rect x="26" y="2" width="12" height="16" rx="3" fill="url(#a)"/></g>
+  <circle cx="32" cy="32" r="24" fill="url(#b)"/>
+  <circle cx="32" cy="32" r="16" fill="#435570"/>
+  <circle cx="32" cy="32" r="13" fill="#eef9ff"/>
+  <circle cx="32" cy="32" r="10" fill="url(#c)"/>
+</svg>

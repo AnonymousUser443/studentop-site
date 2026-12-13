@@ -23,7 +23,7 @@
       var p = window.SITE.profile;
       var bio = (p.bio || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
       var facts = (p.facts || []).map(function (f) {
-        return '<div class="fact-card"><span class="fact-icon">' + ICONS.app('skills') + '</span>' +
+        return '<div class="fact-card"><span class="fact-icon">' + ICONS.glyph(f.icon || 'info') + '</span>' +
           '<div class="fact-text"><span class="fact-label">' + esc(f.label) + '</span>' +
           '<span class="fact-value">' + esc(f.value) + '</span></div></div>';
       }).join('');
@@ -114,26 +114,37 @@
 
       body.innerHTML =
         '<div class="app projects-app">' +
-          '<div class="app-toolbar">' +
-            '<div class="filter-chips" id="projectFilters">' +
+          '<div class="app-toolbar project-toolbar">' +
+            '<h2>项目作品</h2><span class="toolbar-meta" role="status"></span>' +
+            '<label class="project-search">' + ICONS.glyph('search') +
+              '<input type="search" placeholder="搜索项目或技术栈" aria-label="搜索项目或技术栈">' +
+            '</label>' +
+            '<button type="button" class="btn project-filter-toggle" aria-controls="projectFilters" aria-expanded="false"><span>全部标签</span>' + ICONS.glyph('chevron-down') + '</button>' +
+          '</div>' +
+          '<div class="filter-chips" id="projectFilters" hidden>' +
               tags.map(function (t, i) {
-                return '<button type="button" class="chip' + (i === 0 ? ' is-active' : '') + '" data-filter="' + esc(t) + '">' + esc(t) + '</button>';
+                return '<button type="button" class="chip' + (i === 0 ? ' is-active' : '') + '" aria-pressed="' + (i === 0) + '" data-filter="' + esc(t) + '">' + esc(t) + '</button>';
               }).join('') +
-            '</div>' +
-            '<div class="toolbar-meta">' + projects.length + ' 个项目</div>' +
           '</div>' +
           '<div class="project-grid" id="projectGrid"></div>' +
         '</div>';
 
       var grid = body.querySelector('#projectGrid');
 
-      function render(filter) {
+      var filter = '全部';
+      var search = body.querySelector('.project-search input');
+      var toggle = body.querySelector('.project-filter-toggle');
+      var filters = body.querySelector('#projectFilters');
+      function render() {
+        var q = search.value.trim().toLowerCase();
         grid.innerHTML = '';
         var list = projects.filter(function (p) {
-          return filter === '全部' || (p.tags || []).indexOf(filter) > -1;
+          var match = filter === '全部' || (p.tags || []).indexOf(filter) > -1;
+          return match && (!q || [p.title, p.subtitle, p.id].concat(p.tags || []).join(' ').toLowerCase().indexOf(q) !== -1);
         });
+        body.querySelector('.toolbar-meta').textContent = list.length + ' 个项目';
         if (!list.length) {
-          grid.innerHTML = '<div class="empty-state">这个分类下还没有项目。</div>';
+          grid.innerHTML = '<div class="empty-state">没找到匹配的项目，试试其他关键词或标签。</div>';
           return;
         }
         list.forEach(function (p) {
@@ -141,6 +152,7 @@
           var nativeApp = p.appId && Win.apps[p.appId] && !Win.apps[p.appId].external ? p.appId : '';
           var card = document.createElement('article');
           card.className = 'project-card';
+          card.dataset.project = p.id;
           card.innerHTML =
             '<div class="pc-head">' +
               '<span class="pc-icon">' + ICONS.app(p.icon || 'projects', p.id) + '</span>' +
@@ -158,14 +170,25 @@
           if (nativeApp) card.querySelector('[data-native-project]').addEventListener('click', function () { WM.launch(nativeApp); });
         });
       }
-      render('全部');
-
-      body.querySelector('#projectFilters').addEventListener('click', function (e) {
+      render();
+      search.addEventListener('input', render);
+      function showFilters(open) {
+        filters.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+      toggle.addEventListener('click', function () { showFilters(filters.hidden); });
+      filters.addEventListener('click', function (e) {
         var chip = e.target.closest('.chip');
         if (!chip) return;
-        body.querySelectorAll('#projectFilters .chip').forEach(function (c) { c.classList.remove('is-active'); });
-        chip.classList.add('is-active');
-        render(chip.getAttribute('data-filter'));
+        filters.querySelectorAll('.chip').forEach(function (c) {
+          c.classList.toggle('is-active', c === chip);
+          c.setAttribute('aria-pressed', String(c === chip));
+        });
+        filter = chip.dataset.filter;
+        toggle.querySelector('span').textContent = filter === '全部' ? '全部标签' : filter;
+        showFilters(false);
+        toggle.focus({ preventScroll: true });
+        render();
       });
     }
   });

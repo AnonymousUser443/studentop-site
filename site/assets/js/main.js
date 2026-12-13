@@ -38,7 +38,7 @@
 
     var welcomed = false;
     Win.bus.on('unlock', function (e) {
-      if (welcomed) return;
+      if (welcomed || Win.prefs.themePack === 'zhiye-bit') return;
       welcomed = true;
       setTimeout(function () {
         if (Win.isLocked()) return;
