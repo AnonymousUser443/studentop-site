@@ -7,6 +7,14 @@
 
   /* ---------------- 单色 UI 图标（24 × 24，stroke = currentColor） ---------------- */
   var G = {
+    sidebar: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16M6 9h1m-1 4h1"/>',
+    undo: '<path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/>',
+    redo: '<path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"/>',
+    marker: '<path d="m3 20 4-5 3 3-2 2H3ZM6 13l10-10 5 5-10 10-5-5Zm9 7h6"/>',
+    text: '<path d="M4 8V5h16v3M12 5v14M8 19h8"/>',
+    minus: '<path d="M5 12h14"/>',
+    fit: '<path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/>',
+    pan: '<path d="M7 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 4-2 6-6 6h-1c-4 0-5-2-9-8-1-2 1-3 2-2l2 2Z"/>',
     music: '<path d="M9 18V6l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
     search: '<circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.3 15.3 20.5 20.5"/>',
     taskview: '<rect x="3" y="5" width="12.5" height="15" rx="2.2"/><path d="M18 8.5v9.8a2.2 2.2 0 0 1-2.2 2.2H7.5"/>',
@@ -82,6 +90,7 @@
   A.contact = "<rect x=\"5\" y=\"12\" width=\"39\" height=\"28\" rx=\"3\" fill=\"#214b39\" opacity=\".2\"/><rect x=\"3\" y=\"9\" width=\"40\" height=\"28\" rx=\"3\" fill=\"#a8c4a7\" stroke=\"#678b6e\"/><path d=\"m4 35 15-12h9l14 12\" fill=\"#6f9c7b\"/><path d=\"M4 10h38L23 27z\" fill=\"#fff6de\" stroke=\"#c4b488\"/><circle cx=\"23\" cy=\"26\" r=\"4.5\" fill=\"#ae674e\"/><path d=\"M21 26h4m-2-2v4\" stroke=\"#f0d3a0\" stroke-width=\"1\"/>";
   A.settings = "<path d=\"M20 3h8l2 6 5-1 5 5-2 6 6 2v8l-6 2 2 5-5 5-6-2-2 6h-8l-2-6-5 2-5-5 2-6-6-2v-8l6-2-2-5 5-5 6 2z\" fill=\"#71987e\" stroke=\"#ced5b3\"/><circle cx=\"24\" cy=\"24\" r=\"12\" fill=\"#254f3c\"/><circle cx=\"24\" cy=\"24\" r=\"9\" fill=\"#eadab0\"/><circle cx=\"24\" cy=\"24\" r=\"5\" fill=\"#426f55\"/><path d=\"M21 5h5\" stroke=\"#f1e7bd\" stroke-width=\"1.5\"/>";
   A.terminal = "<rect x=\"5\" y=\"8\" width=\"40\" height=\"35\" rx=\"4\" fill=\"#153b29\" opacity=\".25\"/><rect x=\"3\" y=\"5\" width=\"40\" height=\"35\" rx=\"4\" fill=\"#183e2e\" stroke=\"#98af8c\"/><path d=\"M4 14h38\" stroke=\"#69866d\"/><rect x=\"8\" y=\"8\" width=\"12\" height=\"3\" rx=\"1\" fill=\"#a7ba91\"/><path d=\"M32 10h4m3 0h1\" stroke=\"#c0ba8e\"/><path d=\"m11 21 6 6-6 6\" fill=\"none\" stroke=\"#bee2ba\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M23 33h10\" stroke=\"#e3c68a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>";
+  A.pdf = '<path d="M9 5h20l11 11v29H9Z" fill="#193e2c" opacity=".18"/><path d="M7 3h21l11 11v29H7Z" fill="#fff9e9" stroke="#c2b38c"/><path d="M28 3v11h11" fill="#dce4c6" stroke="#b1b994"/><path d="M12 12h10m-10 5h17" stroke="#9aa98b" stroke-width="1.6"/><rect x="4" y="22" width="36" height="16" rx="2" fill="#b95347"/><path d="M11 34v-8h3a2.3 2.3 0 0 1 0 4.6h-3m10-4.6v8h1a4 4 0 0 0 0-8h-1Zm10 8v-8h5m-5 4h4" fill="none" stroke="#fff9e9" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
   A.notepad = "<path d=\"M10 6h20l10 10v29H10z\" fill=\"#193e2c\" opacity=\".18\"/><path d=\"M7 3h22l10 10v29l-4-1-4 1-4-1-4 1-4-1-4 1-4-1-4 1z\" fill=\"#fff9e9\" stroke=\"#c2b38c\"/><path d=\"M29 3v10h10\" fill=\"#dce4c6\" stroke=\"#b1b994\"/><path d=\"M12 9v27\" stroke=\"#bf8970\" opacity=\".5\"/><path d=\"M16 19h17M16 25h17M16 31h12\" stroke=\"#91aa8d\" stroke-width=\"1.5\"/><path d=\"M12 5h10\" stroke=\"#fffdf5\"/>";
   A.photos = "<rect x=\"5\" y=\"6\" width=\"38\" height=\"39\" rx=\"6\" fill=\"#183e30\" opacity=\".18\"/><rect x=\"3\" y=\"3\" width=\"40\" height=\"40\" rx=\"6\" fill=\"#faf5e4\" stroke=\"#b9ad86\"/><path d=\"M8 8h30v25H8z\" fill=\"#d9e5c4\"/><circle cx=\"30\" cy=\"15\" r=\"4\" fill=\"#d6b66b\"/><path d=\"m8 30 9-13 10 10 6-6 5 6v6H8z\" fill=\"#a3bb98\"/><path d=\"m8 31 8-6 8 5 8-7 6 8v2H8z\" fill=\"#508166\"/><path d=\"M10 38h16\" stroke=\"#b9a36c\" stroke-width=\"1.5\"/>";
   A.recycle = "<path d=\"M13 12h24l-3 28-5 4H20l-5-4z\" fill=\"#193e2c\" opacity=\".18\"/><path d=\"M11 10h24l-3 28-5 4H18l-5-4z\" fill=\"#bdcfad\" stroke=\"#7b9d79\"/><path d=\"M12 13h22\" stroke=\"#e8edce\"/><rect x=\"8\" y=\"5\" width=\"30\" height=\"6\" rx=\"2\" fill=\"#7fa784\" stroke=\"#bfd0ad\"/><path d=\"M18 5V3h10v2\" stroke=\"#5e896a\" fill=\"none\" stroke-width=\"2\"/><path d=\"m20 20 4-2 5 6m0-4v4h-4m1 9-4 2-5-6m0 4v-4h4\" fill=\"none\" stroke=\"#3d7957\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
@@ -102,7 +111,7 @@
   A['theme-manager'] = '<rect x="3" y="6" width="42" height="36" rx="8" fill="#2f5c4d"/><rect x="7" y="10" width="34" height="23" rx="4" fill="#f5efde"/><circle cx="32" cy="16" r="3.5" fill="#c99665"/><path d="M8 30l8-9 7 5 6-4 10 8z" fill="#80a392"/><circle cx="18" cy="37" r="1.4" fill="#a8ccad"/><circle cx="24" cy="37" r="1.4" fill="#e9d4a9"/><circle cx="30" cy="37" r="1.4" fill="#ebaa8b"/>';
 
   var outlines = { start: 'monitor', terminal: 'code', settings: 'settings', 'theme-manager': 'palette',
-    thispc: 'monitor', projects: 'folder', notepad: 'file', photos: 'image', 'wallpaper-driver': 'image',
+    thispc: 'monitor', projects: 'folder', notepad: 'file', pdf: 'file', photos: 'image', 'wallpaper-driver': 'image',
     about: 'info', contact: 'mail', tingchao: 'music', recycle: 'trash' };
 
   var GLYPH_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';

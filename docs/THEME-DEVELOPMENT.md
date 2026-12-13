@@ -80,10 +80,10 @@ ThemeBoot.register('my-intro', ({ surface, spec, reduced }) => {
 
 `sceneAt` 是可开始壁纸预载的毫秒数，`duration` 是开场结束时间。`stop()` 负责取消动画、计时器、监听器并释放媒体。预览和实际启动共用注册表，宿主负责跳过、锁屏和授权。用户导入的清单可选择已注册播放器。启动播放器代码随站点发布。
 
-### 知野的分件开场
+### 知野的校门开场
 
-`zhiye-sticker` 的头部、衣身、袖子和飘巾分存为透明 WebP。ImageGen 绘制的睁眼、闭眼和两种嘴型分别导出为透明 WebP，跟随头部切换。时间轨在 [`zhiye-intro.js`](../site/assets/js/zhiye-intro.js) 中，以毫秒标注眨眼、表情、歪头、挥手和布料动作。`ThemeBoot.mount()` 返回的 `seek(ms)` 可暂停并检视指定姿势。升级开场可提高 `boot.revision`（1–999），该主题的新版开场会为访客播放一次。
+知野使用 `horizon` 展示良乡校门，开场与锁屏共用 `boot.webp`。旧主题副本里的 `zhiye-sticker` 在读取时会转换为 `horizon`。提高 `boot.revision`（1–999）会让访客重新播放一次开场；本次保留现有版本号。
 
 本地功能回归运行 `node qa/theme-manager-browser.cjs`。发布前打包用 `node tools/build-site.mjs`，校验用 `node tools/build-site.mjs --check dist-site`。至少检查浅色、深色、窄屏、减少动态，以及缺失媒体时的回退。
 
-「知野的北理生活」为站点默认。29 枚应用和项目图标采用独立轮廓、奶油色描边和校园文具的配色。图案源码见 [`zhiye-sticker-art.mjs`](../tools/zhiye-sticker-art.mjs)，可用 `node tools/build-zhiye-icons.mjs` 导出透明 WebP，需要 ImageMagick 7。主题管理器和浏览器标签页共用单独绘制的银杏手账。
+「知野的北理生活」为站点默认，与「青玉纸境」共用 [icons.js](../site/assets/js/icons.js) 中的内联纸雕图标。「AidenOS 标准」则通过 `surfaces.appIcons` 配置[系统原色图标](../site/assets/img/system/)。

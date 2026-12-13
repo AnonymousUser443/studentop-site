@@ -28,11 +28,14 @@ window.Win = (function () {
         return v === null || v === undefined ? fallback : JSON.parse(v);
       } catch (e) { return fallback; }
     },
-    set: function (key, value) {
+    set: function (key, value, requirePersistent) {
       var json;
       try { json = JSON.stringify(value); if (json === undefined) return false; } catch (e) { return false; }
+      // Document writes must not replace the last good in-memory notebook on quota failure.
+      try { localStorage.setItem(PREFIX + key, json); }
+      catch (e) { if (!requirePersistent) memory[key] = json; return false; }
       memory[key] = json;
-      try { localStorage.setItem(PREFIX + key, json); return true; } catch (e) { return false; }
+      return true;
     },
     del: function (key) {
       memory[key] = null;

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="a" x2="65%" y2="100%"><stop offset="0%" stop-color="#a8bdce"/><stop offset="100%" stop-color="#596c86"/></linearGradient>
+    <linearGradient id="b" x2="28%" y2="100%"><stop offset="0%" stop-color="#495c74"/><stop offset="100%" stop-color="#142337"/></linearGradient>
+    <linearGradient id="c" x2="65%" y2="100%"><stop offset="0%" stop-color="#44e8fa"/><stop offset="50%" stop-color="#147cff"/><stop offset="100%" stop-color="#142993"/></linearGradient>
+    <linearGradient id="d" x2="28%" y2="100%"><stop offset="0%" stop-color="#91fffa"/><stop offset="100%" stop-color="#26a3ff"/></linearGradient>
+    <linearGradient id="e" x2="65%" y2="100%"><stop offset="0%" stop-color="#e3f4fa"/><stop offset="100%" stop-color="#91a7bc"/></linearGradient>
+  </defs>
+  <path fill="url(#a)" d="M25 43H39L41 54H23Z"/>
+  <rect x="14" y="53" width="36" height="5" rx="2.5" fill="url(#e)"/>
+  <rect x="2" y="7" width="60" height="41" rx="5" fill="url(#b)"/>
+  <rect x="5" y="10" width="54" height="34" rx="2" fill="url(#c)"/>
+  <path fill="url(#d)" d="M5 39C21 38 27 14 59 15V29C36 25 28 46 5 42Z"/>
+  <path fill="#155ce0" d="M5 44C32 39 28 24 59 29V42Q59 44 57 44Z"/>
+</svg>

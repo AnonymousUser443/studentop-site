@@ -8,7 +8,7 @@
   var currentId = null, pendingId = null, deferredId = null;
   var initialized = false, suspended = false, interval = null, request = null, boundBus = null;
   var lastAttempt = -Infinity, navigationUntil = 0, notice = null, description = null, lastOutsideFocus = null;
-  var normalDescription = '更新只会重新载入本页，不会清除浏览器保存的数据。请先保存未完成的便笺。';
+  var normalDescription = '更新只会重新载入本页，不会清除浏览器保存的数据。请先保存笔记或导出 PDF 批注。';
 
   function normalizeId(value) {
     return typeof value === 'string' && /^[a-f0-9]{1,128}$/i.test(value) ? value.toLowerCase() : null;
@@ -102,12 +102,12 @@
     if (!url) return;
     var drafts = inspectDrafts();
     if (drafts.unknown) {
-      description.textContent = '无法确认便笺是否已保存。请先保存内容，再尝试更新；当前页面保持不变。';
+      description.textContent = '无法确认文档是否已保存。请先保存内容，再尝试更新；当前页面保持不变。';
       return;
     }
     if (drafts.dirty) {
       var confirmed = false;
-      try { confirmed = window.confirm('有未保存的便笺。立即更新会重新载入页面，未保存内容可能丢失。建议先取消并保存；仍要立即更新吗？'); }
+      try { confirmed = window.confirm('有未保存的文档或批注。立即更新会重新载入页面，未保存内容可能丢失。建议先取消并保存；仍要立即更新吗？'); }
       catch (e) { confirmed = false; }
       if (!confirmed) return;
     }

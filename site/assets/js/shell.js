@@ -12,6 +12,7 @@ window.Shell = (function () {
     taskViewOpen: false,
     startFilter: '',
     startAll: false,
+    startGroup: 'daily',
     quickOpen: false,
     calMonth: new Date()
   };
@@ -81,7 +82,12 @@ window.Shell = (function () {
   }
 
   function syncPanelButtons() {
-    [['startBtn', state.startOpen], ['searchBtn', state.searchOpen], ['taskViewBtn', state.taskViewOpen], ['trayClock', state.calOpen && state.calTrigger && state.calTrigger.id === 'trayClock'], ['notifBtn', state.calOpen && state.calTrigger && state.calTrigger.id === 'notifBtn'], ['trayTray', state.quickOpen]].forEach(function (item) {
+    var calendarOwner = state.calOpen && state.calTrigger && state.calTrigger.id;
+    [
+      ['startBtn', state.startOpen], ['searchBtn', state.searchOpen], ['taskViewBtn', state.taskViewOpen],
+      ['trayClock', calendarOwner === 'trayClock'],
+      ['notifBtn', calendarOwner === 'notifBtn'], ['trayTray', state.quickOpen]
+    ].forEach(function (item) {
       var button = document.getElementById(item[0]);
       if (button) { button.setAttribute('aria-expanded', String(!!item[1])); button.setAttribute('aria-haspopup', 'dialog'); }
     });
@@ -123,7 +129,27 @@ window.Shell = (function () {
 
   /* ================= 桌面图标 ================= */
   var selectedIcons = [], selectionAnchor = null;
+  var recentApps = []; // Keep usage in this page only, never in shared browser storage.
   function desktopNodes() { return Array.prototype.slice.call(document.querySelectorAll('#desktopIcons .desktop-icon')); }
+
+  function modernShell() {
+    return Win.prefs.themePack === 'zhiye-bit' || Win.prefs.themePack === 'aiden-standard';
+  }
+  function initScenery() {
+    var icons = document.getElementById('desktopIcons'), scenery = document.getElementById('sceneryToggle');
+    if (!icons || !scenery) return;
+    function setScenery(on) {
+      icons.hidden = on;
+      scenery.setAttribute('aria-pressed', String(on));
+      scenery.querySelector('span').textContent = on ? '显示图标' : '纯净桌面';
+      scenery.title = on ? '显示桌面图标' : '隐藏桌面图标';
+      selectIcon(null);
+    }
+    scenery.addEventListener('click', function () { setScenery(!icons.hidden); });
+    Win.bus.on('prefs', function () {
+      if (icons.hidden && !modernShell()) setScenery(false);
+    });
+  }
   function selectIcon(node, opts) {
     opts = opts || {};
     var nodes = desktopNodes();
@@ -409,7 +435,7 @@ window.Shell = (function () {
     startBtn.id = 'startBtn';
     startBtn.setAttribute('aria-label', '开始');
     startBtn.title = '开始';
-    startBtn.innerHTML = ICONS.app('start');
+    startBtn.innerHTML = ICONS.app('start') + '<span class="tb-wordmark">AidenOS</span>';
     startBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleStart(); });
     host.appendChild(startBtn);
 
@@ -419,7 +445,7 @@ window.Shell = (function () {
     searchBtn.id = 'searchBtn';
     searchBtn.setAttribute('aria-label', '搜索');
     searchBtn.title = '搜索';
-    searchBtn.innerHTML = ICONS.glyph('search');
+    searchBtn.innerHTML = ICONS.glyph('search') + '<span class="tb-search-label">搜索</span>';
     searchBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleSearch(); });
     host.appendChild(searchBtn);
 
@@ -524,7 +550,7 @@ window.Shell = (function () {
     var search = document.createElement('div');
     search.className = 'start-search';
     search.innerHTML = ICONS.glyph('search') +
-      '<input type="text" id="startSearchInput" placeholder="搜索应用、文件和网页" autocomplete="off" spellcheck="false" aria-label="搜索">';
+      '<input type="text" id="startSearchInput" placeholder="搜索应用" autocomplete="off" spellcheck="false" aria-label="搜索">';
     menu.appendChild(search);
 
     var body = document.createElement('div');
@@ -565,6 +591,7 @@ window.Shell = (function () {
 
   function renderStartBody(body) {
     var q = state.startFilter.toLowerCase();
+    var groups = modernShell() && window.SITE.startGroups;
     var apps = window.Win.appList ? window.Win.appList() : [];
     body.innerHTML = '';
 
@@ -574,7 +601,7 @@ window.Shell = (function () {
       });
       var head = document.createElement('div');
       head.className = 'start-section-head';
-      head.innerHTML = '<span>' + (q ? '搜索结果' : '所有应用') + '</span><button type="button" class="more" data-start-back>返回已固定</button>';
+      head.innerHTML = '<span>' + (q ? '搜索结果' : '所有应用') + '</span><button type="button" class="more" data-start-back>' + (groups ? '返回' : '返回已固定') + '</button>';
       head.querySelector('button').addEventListener('click', function () { state.startAll = false; state.startFilter = ''; var menu = body.parentElement, input = menu.querySelector('input'); input.value = ''; renderStartBody(body); focusSearch(menu, input); });
       if (!q) hits.sort(function (a, b) { return a.title.localeCompare(b.title, 'zh-CN'); });
       body.appendChild(head);
@@ -602,13 +629,35 @@ window.Shell = (function () {
 
     var head1 = document.createElement('div');
     head1.className = 'start-section-head';
-    head1.innerHTML = '<span>已固定</span><button class="more" type="button" data-start-all>所有应用 ›</button>';
-    head1.querySelector('button').addEventListener('click', function () { state.startAll = true; renderStartBody(body); var first = body.querySelector('[data-app-target]'); if (first) first.focus(); });
+    var list = groups && Win.store.get('startList', false) === true;
+    var tabs = '<div class="start-groups" role="group" aria-label="应用分类">' +
+      '<button type="button" data-start-group="daily">常用</button>' +
+      '<button type="button" data-start-group="works">作品</button></div>' +
+      '<button class="start-layout" type="button" title="' + (list ? '切换到图标视图' : '切换到列表视图') + '">' +
+      ICONS.glyph(list ? 'grid-view' : 'list-view') + '</button>';
+    head1.innerHTML = (groups ? tabs : '<span>已固定</span>') +
+      '<button class="more" type="button" data-start-all>所有应用 ›</button>';
+    if (groups) {
+      head1.querySelectorAll('[data-start-group]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.startGroup === state.startGroup));
+        button.addEventListener('click', function () {
+          state.startGroup = button.dataset.startGroup;
+          renderStartBody(body);
+          body.querySelector('[data-start-group="' + state.startGroup + '"]').focus();
+        });
+      });
+      head1.querySelector('.start-layout').addEventListener('click', function () {
+        Win.store.set('startList', !list);
+        renderStartBody(body);
+        body.querySelector('.start-layout').focus();
+      });
+    }
+    head1.querySelector('[data-start-all]').addEventListener('click', function () { state.startAll = true; renderStartBody(body); var first = body.querySelector('[data-app-target]'); if (first) first.focus(); });
     body.appendChild(head1);
 
     var grid = document.createElement('div');
-    grid.className = 'start-grid';
-    (window.SITE.startPinned || []).forEach(function (appId) {
+    grid.className = list ? 'start-grid is-list' : 'start-grid';
+    (groups ? groups[state.startGroup] : window.SITE.startPinned || []).forEach(function (appId) {
       var app = appDef(appId);
       if (!app) return;
       var tile = document.createElement('button');
@@ -616,22 +665,27 @@ window.Shell = (function () {
       tile.type = 'button';
       tile.dataset.appTarget = appId;
       tile.title = app.title;
+      tile.setAttribute('aria-label', app.title);
       tile.innerHTML = '<span class="st-icon">' + ICONS.app(app.icon, app.id) + '</span>' +
-        '<span class="st-label">' + Win.esc(app.title) + '</span>';
+        '<span class="st-label">' + Win.esc(app.desktopLabel || app.title) + '</span>';
       tile.addEventListener('click', function () { launchApp(appId); });
       grid.appendChild(tile);
     });
     body.appendChild(grid);
 
+    var recent = groups ? recentApps.map(appDef).filter(Boolean) : [];
     var head2 = document.createElement('div');
     head2.className = 'start-section-head';
-    head2.innerHTML = '<span>推荐的项目</span>' +
-      '<button class="more" type="button">更多 ›</button>';
+    head2.innerHTML = '<span>' + (recent.length ? '最近使用' : '推荐的项目') + '</span>' +
+      '<button class="more" type="button">项目作品 ›</button>';
     body.appendChild(head2);
 
     var rec = document.createElement('div');
     rec.className = 'start-recommend';
-    (window.SITE.recommended || []).forEach(function (item) {
+    var entries = recent.length ? recent.map(function (app) {
+      return { icon: app.icon, title: app.title, app: app.id, sub: WM.isRunning(app.id) ? '正在运行' : '重新打开' };
+    }) : window.SITE.recommended || [];
+    entries.forEach(function (item) {
       var row = document.createElement('button');
       row.className = 'rec-item';
       row.type = 'button';
@@ -979,7 +1033,7 @@ window.Shell = (function () {
       { icon: 'sort', label: '恢复默认顺序', action: function () { Win.store.set('desktopSort', 'default'); renderDesktop(); } },
       { icon: 'refresh', label: '刷新桌面图标', action: renderDesktop },
       { sep: true },
-      { icon: 'file', label: '新建便笺', action: function () { launchApp('notepad'); } },
+      { icon: 'file', label: '新建便笺', action: function () { var note = WM.launch('notepad'); if (note) note.newDocument(); } },
       { icon: 'display', label: '显示桌面 / 恢复窗口', action: function () { WM.showDesktop(); } },
       { icon: 'palette', label: '个性化', action: function () { launchApp('settings'); } },
       { icon: 'info', label: '网页快捷键与快速设置', action: toggleQuickSettings },
@@ -1024,6 +1078,10 @@ window.Shell = (function () {
       var desktop = e.target.closest('#desktop');
       if (desktop) { e.preventDefault(); selectIcon(null); openDesktopMenu(e.clientX, e.clientY); }
     });
+    Win.bus.on('wm:focus', function (win) {
+      if (!modernShell() || !win || !win.appId) return;
+      recentApps = [win.appId].concat(recentApps.filter(function (id) { return id !== win.appId; })).slice(0, 4);
+    });
     Win.bus.on('wm:change', function () { syncTaskbar(); });
     var viewportWidth = window.innerWidth;
     window.addEventListener('resize', function () {
@@ -1045,6 +1103,7 @@ window.Shell = (function () {
     if (initialized) return;
     initialized = true;
     flyoutHost = document.getElementById('flyoutHost');
+    initScenery();
     renderDesktop();
     renderTaskbarCenter();
     renderTray();
@@ -1056,7 +1115,7 @@ window.Shell = (function () {
       var panel = document.querySelector('[data-flyout="calendar"]');
       if (panel) renderNotifications(panel);
     });
-    Win.bus.on('lock:request-close-all', function () { closeFlyouts(); });
+    Win.bus.on('lock:request-close-all', function () { recentApps = []; closeFlyouts(); });
     syncPanelButtons();
   }
 
