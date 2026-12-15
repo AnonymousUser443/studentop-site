@@ -62,7 +62,7 @@
     id: 'dongzhi', title: '冬至雅集 · 冬窗寄信', desktopLabel: '冬至雅集',
     icon: 'dongzhi', external: 'https://studentop.cn:14355/dongzhi/',
     shortcutHint: '理韵文化协会 · 打开冬至雅集请柬',
-    keywords: 'dongzhi 冬至 雅集 理韵 知野 剪纸 香囊 艾草锤'
+    keywords: 'dongzhi 冬至 雅集 理韵 知野 剪纸 香囊 冬至日历 作品投稿'
   });
   if (!defs.some(function (def) { return def.id === 'riyun-defense'; })) {
     defs.push({

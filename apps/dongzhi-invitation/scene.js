@@ -352,12 +352,16 @@ function draw(t,idle=0){
   if(sweep>0&&sweep<1)shine((wide?W*.26:W*.5)+U*(sweep-.5)*.8,H*(wide?.45:.723),U*.106,sin(PI*sweep))
  }
 }
-async function preload(){
- await Promise.all(['night','winter','zhiyan','figure','fish','scarf'].map(async id=>{
+async function preload(projector=false){
+ await Promise.all((projector?['zhiyan','figure','scarf']:['night','winter','zhiyan','figure','fish','scarf']).map(async id=>{
   const im=new Image()
   im.src='assets/'+id+'.webp';await im.decode();art[id==='zhiyan'?'dragon':id]=im
  }))
  const sil=document.createElement('canvas');sil.width=art.dragon.width;sil.height=art.dragon.height
  const pen=sil.getContext('2d');pen.drawImage(art.dragon,0,0);pen.globalCompositeOperation='source-in'
- pen.fillStyle='#1f4840';pen.fillRect(0,0,sil.width,sil.height);art.silhouette=sil;puppet.init()
+ pen.fillStyle='#1f4840';pen.fillRect(0,0,sil.width,sil.height);art.silhouette=sil
+ for(const [name,src] of [['runnerLids','assets/figure-rest.webp'],['petLids','assets/zhiyan-rest.webp']]){
+  const im=new Image();im.src=src;await im.decode();art[name]=im
+ }
+ if(!projector)puppet.init()
 }

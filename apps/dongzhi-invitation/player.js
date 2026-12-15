@@ -4,6 +4,13 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 let mode='loading', clock=0, last=-1, began=0, pausedAt=0, active=false, resume=false
 let muted=false, frozen=false, phase=0, raf=0
 const idleAt=performance.now()
+if(theatre.enabled){
+ theatre.boot()
+}else{
+ initInvitation()
+}
+function initInvitation(){
+ gallery.init()
 function layout(t){
  const start=t<0, end=t>=6.13, settled=t>=8.62
  stage.classList.toggle('end',end)
@@ -11,6 +18,7 @@ function layout(t){
  $('skip').hidden=start||t>=7.3
  $('again').hidden=!settled
  $('crafts').hidden=!settled
+ $('submitWork').hidden=!(start||settled)
  $('brand').style.opacity=start?1:max(1-smooth(0,.27,t),smooth(7.48,8.4,t))
  copy.style.opacity=start?1:max(1-smooth(0,.32,t),smooth(7.21,7.65,t))
  controls.style.opacity=start?1:max(1-smooth(0,.24,t),smooth(8.07,8.74,t))
@@ -18,7 +26,7 @@ function layout(t){
  const title=end?'展开请柬':reduced?'查看邀请':'点亮鱼灯'
  if(action.firstElementChild.textContent!==title){
   action.firstElementChild.textContent=title
-  $('hint').textContent=end?'文萃楼 J911　·　静候君来':reduced?'已减弱动态效果':'轻触开启　·　建议佩戴耳机'
+  $('hint').textContent=end?'文萃楼 J911　·　静候君来':'12 月 19 日　·　文萃楼 J911'
  }
  for(const [i,el] of [...document.querySelectorAll('h1 span')].entries()){
   const p=end?out(7.36+i*.19,7.98+i*.19,t):1
@@ -110,3 +118,4 @@ Promise.all([preload(),document.fonts.ready]).then(()=>{
  action.disabled=false;action.firstElementChild.textContent='展开请柬'
  action.onclick=()=>guide.invite()
 })
+}

@@ -47,12 +47,7 @@ const foley=(()=>{
   if(name==='shut')sound(1950,0,.31,.06,420,true)
   if(name==='paper'){for(let t of [0,.13])sound(4300,t,.112,.12,1900,true);chime(1174.66,.3)}
   if(name==='pouch'){swish();chime(659.26,.13);chime(880,.25)}
-  if(name==='mallet'){
-   for(let t of [.19,.52]){
-    sound([225,252,284][k],t,.26,.24,115)
-    sound(870,t,.102,.085,370,true)
-   }
-  }
+  if(name==='calendar'){swish();sound(240,.23,.19,.18,90);chime([880,987.77,1174.66][k],.32)}
   if(name==='stamp'){sound(270,0,.25,.26,83);chime(1174.66,.18)}
  }
  return {enable,hush,cue}

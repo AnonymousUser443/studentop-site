@@ -6,13 +6,14 @@ const guide=(()=>{
    about:'把红纸对折，再对折。沿着折边剪几个小月牙，等纸一展开，一扇窗就有了花。',prompt:'选个纹样，展开这张红纸。',choices:['团花','飞雪','星芒']},
   {name:'香囊',title:'系一缕冬香',image:'assets/pouch.webp',sound:'pouch',
    about:'把香料轻轻碾开，拢进小小的锦囊。留一截绳打个结，走动时，袖边就有了香气。',prompt:'选一味冬香试系。现场香料以实物为准。',choices:['橘皮','松针','桂花']},
-  {name:'艾草锤',title:'扎一柄艾锤',image:'assets/mallet.webp',sound:'mallet',
-   about:'捧一把干艾草，用花布裹成圆团。把布口贴紧木柄，棉绳一圈圈缠好，轻敲两下试试。',prompt:'挑一块花布，听听艾草锤的声音。',choices:['蓝印','朱梅','竹青']}
+  {name:'冬至日历',title:'画一页冬至',image:'assets/calendar.webp',sound:'calendar',
+   about:'给冬至那天留一扇窗。挑一朵窗花贴上去，来雅集时，再亲手添上几笔冬景。',prompt:'选一个花样，贴在年画的圆窗里。',choices:['团花','飞雪','星芒']}
  ]
- const key='liyun-dongzhi-2026-crafts-v3'
+ const key='liyun-dongzhi-2026-crafts-v4'
  let picks=[-1,-1,-1],index=0
  try{
-   const read=JSON.parse(localStorage.getItem(key))
+   const old=JSON.parse(localStorage.getItem('liyun-dongzhi-2026-crafts-v3'))
+   const read=JSON.parse(localStorage.getItem(key))??(Array.isArray(old)?[old[0],old[1],-1]:null)
    if(Array.isArray(read)&&read.length===3&&read.every(n=>Number.isInteger(n)&&n>=-1&&n<=2))picks=read
  }catch{}
  const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -22,7 +23,7 @@ const guide=(()=>{
   const icon=[
    '<path d="M32 31L44 15Q49 15 44 22L26 41M30 29L20 16Q16 17 20 23L38 41"/><circle cx="23" cy="44" r="5"/><circle cx="41" cy="44" r="5"/><circle cx="32" cy="32" r="1.5"/>',
    '<path d="M26 23Q22 17 25 17Q31 20 39 17L38 23Q54 44 32 46Q10 44 26 23ZM23 23H41M32 46V52M32 27L37 34L32 40L27 34Z"/>',
-   '<g transform="rotate(-39 32 32)"><circle cx="32" cy="24" r="10"/><path d="M29 34V50Q32 54 35 50V34M27 35H37M28 38H36M28 41H36M32 19V29M27 24H37"/></g>'
+   '<path d="M18 20H46V46H18ZM25 16V24M39 16V24M18 28H46M25 34H29V37H25V41H29M35 34H39V37H35V41H39"/>'
   ][id]
   return svg('<path d="M32 1L40 6Q56 8 58 24L63 32L58 40Q56 56 40 58L32 63L24 58Q8 56 6 40L1 32L6 24Q8 8 24 6Z" fill="'+(done?'#873027':'#103939')+'" stroke="#efd09a" stroke-width="1.3"/><circle cx="32" cy="32" r="25" fill="none" stroke="#b9995d" stroke-width=".8"/><g stroke="#ffe5a9" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+icon+'</g>','0 0 64 64')
  }
@@ -38,15 +39,13 @@ const guide=(()=>{
    const fabric=['#b94426','#1a554e','#996121'][k]
    return '<g class="pouch" stroke="#b9833e" stroke-width="2"><path d="M100 56C63 -6 136 -6 100 56M100 56C30 92 14 18 100 56C187 18 171 92 100 56M100 136V176" fill="none" stroke-width="4"/><path fill="'+fabric+'" d="M91 163H109L115 190H85Z"/><circle cx="100" cy="159" r="8" fill="#d69b40"/><path d="M61 34Q98 42 139 34L126 57 Q194 135 100 150Q6 135 74 57Z" fill="'+fabric+'"/><path stroke="#fbd480" stroke-width="6" d="M68 56H132"/><path fill="none" stroke="#fbd480" d="M77 65Q13 130 100 145Q187 130 123 65"/><g stroke="#ffd98d" fill="none">'+repeat(6,i=>rot(i,6,'<path d="M100 100Q81 83 100 72Q119 83 100 100"/>'))+'</g><circle cx="100" cy="100" r="6" fill="#ffdc8a"/></g>'
  }
- function mallet(k){
-   const cloth=['#23476a','#9d3129','#235745'][k]
-   const flower=(x,y,r)=>'<g transform="translate('+x+' '+y+') scale('+r+')">'+repeat(5,i=>'<ellipse transform="rotate('+i*72+')" cy="-6" rx="3.5" ry="5" fill="#fff0cb"/>')+'<circle r="2" fill="#f5ae55"/></g>'
-   return '<g class="tap"><g transform="rotate(-38 100 107)"><rect x="90" y="97" width="20" height="99" rx="9" fill="#b27442" stroke="#724327" stroke-width="2"/><path d="M95 109V187" stroke="#ffcf89" stroke-width="3"/><circle cx="100" cy="63" r="49" fill="'+cloth+'" stroke="#8d632e" stroke-width="2"/>'+
-   [[100,59,1.54],[76,39,1],[128,46,1],[72,73,.78],[121,85,1],[92,92,.68],[102,26,.6]].map(p=>flower(...p)).join('')+
-   '<path d="M66 37Q35 96 99 109Q71 96 66 37" fill="#150e322e"/><rect x="85" y="107" width="30" height="28" rx="4" fill="#b88941"/>'+repeat(7,i=>'<path d="M86 '+(108+i*4)+'l28 2" stroke="#ffdc94" stroke-width="2.5"/>')+
-   '<path d="M100 110C33 60 50 157 100 110C160 59 152 150 100 110Q69 124 77 162M100 110Q142 123 124 149" fill="none" stroke="#b93422" stroke-width="5"/><circle cx="100" cy="110" r="6" fill="#ea5631"/></g></g>'
+ function calendar(k){
+   return '<g class="leaf"><rect x="28" y="8" width="144" height="184" fill="#ffedcb" stroke="#a52314" stroke-width="5"/><path fill="#ae3021" d="M28 8h144v56H28Z"/><text x="100" y="50" font-size="39" font-weight="bold" fill="#fff1ce" text-anchor="middle">12.22</text><g transform="translate(40 66) scale(.6)">'+paper(k)+'</g></g>'
  }
- const sample=i=>svg([paper,pouch,mallet][i](Math.max(0,picks[i])))
+ const sample=i=>svg([paper,pouch,calendar][i](Math.max(0,picks[i])))
+ const print=document.createElement('div')
+ print.id='print'
+ $('story').after(print)
  const study=$('study'),letter=$('letter'),gift=$('keepsake')
  let busy=false,fromLetter=false
  // One transition at a time, including hardware Back and taps on the backdrop.
@@ -90,19 +89,21 @@ const guide=(()=>{
    const shapes=[
     repeat(9,j=>rot(j,9,'<path d="M99 12Q81 9 97 -9L108 1Z" fill="'+(j%3?'#c54826':'#e49f34')+'" class="scrap"/>')),
     repeat(3,j=>'<path class="aroma" style="animation-delay:'+j*.16+'s" d="M'+(67+j*31)+' 74q-18 -30 3 -43t-7 -45"/>'),
-    repeat(2,j=>'<circle class="echo" cx="71" cy="79" r="49" style="animation-delay:'+(j?.52:.19)+'s"/>')
+    repeat(6,j=>rot(j,6,'<path class="scrap" fill="#b83b28" d="M98 4q-8 -8 2 -12q10 6 -2 12"/>'))
    ][i]
    return '<svg class="reaction" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#c08032" stroke-width="3">'+shapes+'</g></svg>'
  }
  function display(){
    const s=craft[index],k=picks[index]
+   print.innerHTML=index===2?svg(paper(k>=0?k:Math.max(0,picks[0]))):''
+   print.classList.toggle('preview',k<0)
    $('demo').innerHTML=sample(index)
-   $('demo').setAttribute('aria-label',['展开窗花','系好香囊','轻敲艾草锤'][index])
+   $('demo').setAttribute('aria-label',['展开窗花','系好香囊','贴上窗花'][index])
    $('demo').insertAdjacentHTML('beforeend',effects(index))
    $('result').textContent=k<0?s.prompt:[
      s.choices[k]+'窗花，收进岁时卡了。',
      '系好一囊'+s.choices[k]+'香。现场香料以实物为准。',
-     '咚，咚。'+s.choices[k]+'艾草锤做好了。'
+     s.choices[k]+'贴好了。12 月 19 日，我们一起画冬至。'
    ][index]
    for(const [i,b] of [...$('choices').children].entries())b.setAttribute('aria-pressed',k===i)
  }
@@ -113,7 +114,7 @@ const guide=(()=>{
    tried=-Infinity
    study.dataset.scene=s.sound
    $('step').textContent=['壹','贰','叁'][i]
-   $('story').src=s.image;$('story').alt='知野和知言一起做'+s.name
+   $('story').src=s.image;$('story').alt=i===2?'理韵冬至日历，12 月 22 日，星期二':'知野和知言一起做'+s.name
    $('topic').textContent=s.title
    $('about').textContent=s.about
    $('choices').innerHTML=s.choices.map((v,k)=>'<button data-pick="'+k+'">'+v+'</button>').join('')
@@ -133,7 +134,7 @@ const guide=(()=>{
    const b=e.target.closest('button')
    if(b)pick(+b.dataset.pick)
  }
- $('demo').onclick=()=>pick(Math.max(picks[index],0))
+ $('demo').onclick=()=>pick(Math.max(index===2&&picks[2]<0?picks[0]:picks[index],0))
  $('onward').onclick=()=>leave(study,index===2||fromLetter?invite:()=>open(index+1))
  $('backTo').onclick=()=>leave(study)
  const back=()=>leave(gift,invite)
@@ -164,14 +165,14 @@ const guide=(()=>{
   line('剪 彩 佩 香　·　暖 冬 迎 至',451,42,'#845124')
   p.fillStyle='#fff2cf';p.beginPath();p.arc(540,675,181,0,Math.PI*2);p.fill()
   if(art.dragon) p.drawImage(art.dragon,312,471,430,389)
-  line('剪 纸　·　香 囊　·　艾 草 锤',942,36,'#915f30')
+  line('剪 纸　·　香 囊　·　冬 至 日 历',942,36,'#915f30')
   icons.forEach((im,i)=>{
     const x=220+320*i
     p.drawImage(im,x-103,997,206,206)
     p.fillStyle='#963429';p.font='38px Song,serif';p.fillText((craft[i].choices[picks[i]]||'')+craft[i].name,x,1268)
   })
-  line('2026 年 12 月 19 日（暂定）',1410,48)
-  line('文萃楼 J911　·　以正式活动通知为准',1493,34)
+  line('2026 年 12 月 19 日',1410,48)
+  line('文萃楼 J911　·　北京理工大学',1493,34)
   return canvas.toDataURL('image/png')
  }
  $('save').onclick=async()=>{
@@ -186,5 +187,5 @@ const guide=(()=>{
  // Defer secondary images until the opening assets have been requested.
  window.addEventListener('load',()=>craft.forEach(s=>{const im=new Image();im.src=s.image}))
  list()
- return {open,invite}
+ return {open,invite,cutout:k=>svg(paper(k))}
 })()
