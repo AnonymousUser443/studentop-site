@@ -88,12 +88,12 @@ function burst(t,at,strength=1){
 // for the projector. Literal URLs also work in the standalone HTML export.
 async function preload(projector=false){
  const sources={
-  host:'assets/host.webp',hostLids:'assets/host-rest.webp',carp:'assets/carp.webp',
+  host:'assets/keeper.webp',hostLids:'assets/host-rest.webp',carp:'assets/carp.webp',
   dragon:'assets/dragon.webp',dragonLids:'assets/dragon-rest.webp',jade:'assets/jade.webp',wheel:'assets/wheel.webp',
-  ridge:'assets/cloudbank.webp',lotus:'assets/lotus.webp'
+  peaks:'assets/peaks.webp',ridge:'assets/cloudbank.webp',lotus:'assets/lotus.webp'
  }
  if(projector)Object.assign(sources,{
-  scholar:'assets/scholar.webp',scholarLids:'assets/scholar-rest.webp',
+  scholar:'assets/reader.webp',scholarLids:'assets/reader-rest.webp',
   page:'assets/calendar.webp',pouch:'assets/pouch.webp',longnight:'assets/night.webp',
   plum:'assets/plum.webp',hearth:'assets/hearth.webp',deskplate:'assets/studio.webp',
   garden:'assets/garden.webp',sachet:'assets/sachet.webp'
@@ -112,41 +112,50 @@ function veil(horizontal,from,to,opacity=1){
  g.addColorStop(0,'#fff3da00');g.addColorStop(.77,'#fff3dae8');g.addColorStop(1,'#fff3da')
  fill(g,opacity)
 }
-function invitation(t,age,arrival){
- const landing=age>=6
- const tween=landing?1-out(6.18,8.61,age):0
+function invitation(t,age,flight){
+ const landing=age>=4.71
+ const tween=landing?1-smooth(6.73,8.52,age):0
+ const emerge=landing?smooth(4.71,6.48,age):1
  const {gaze,dial,lotus,fish,pet,skyLamps}=pageant
  const r=wide?min(W*.236,H*.455):min(W*.464,H*.244)
- const mx=wide?W*.723:W*(landing?.586:.5),my=H*(wide?.468:landing?.28:.345)
- const push=landing?tween*.51:.21*arrival
+ const mx=wide?W*(.723-.2*tween):W*(landing?.586-.055*tween:.5),my=H*(wide?.468:landing?.28+.092*tween:.345)
+ const push=landing?mix(-.64,(wide?.51:.23)*tween,emerge):0
  const tx=(sin(t*.41)+gaze[0]*1.36)*r*.033,ty=(cos(t*.58)+gaze[1])*r*.018
  const span=max(W*1.07,H*1.86),rise=span*9/16
+ const blend=flight?.blend??0
  c.drawImage(art.jade,(W-span)*.5+tx*.33,(H-rise)*.53,span,rise)
- stack(mx,my,1+push);c.translate(-mx,-my)
- dial(t,mx+tx*.56,my+ty*.4,r*(landing?1.27:1)/360,-.28*tween+.23*arrival)
+ stack(mx,my,1+push,0,emerge*(landing?1:1-blend));c.translate(-mx,-my)
+ dial(t,mx+tx*.56,my+ty*.4,r*(landing?1.27:1)/360,-.28*tween)
  skyLamps(t,W,H,tx)
  const tap=pageant.reaction(performance.now()/1000)
  if(!landing){
   const w=1.52*r
-  const dragon=pet(mx+tx*1.7+r*.196,my+ty*1.6+r*.131,w,-.14+.067*sin(t*1.22))
-  const carp=fish(mx-r*.457+tx*.88,my-r*.248+sin(t*1.76)*r*.067,.689*r,-.23+.15*sin(t*1.43))
-  puppet.project(t,[dragon,carp],arrival,gaze,W,H)
+  const dragon=[mx+tx*1.7+r*.196,my+ty*1.6+r*.131,w,-.14+.067*sin(t*1.22)]
+  const carp=[mx-r*.457+tx*.88,my-r*.248+sin(t*1.76)*r*.067,.689*r,-.23+.15*sin(t*1.43)]
+  if(flight){
+   flight.pet=flight.map(...dragon)
+   flight.fish=flight.map(...carp)
+  }else puppet.project(t,[pet(...dragon),fish(...carp)],0,gaze,W,H)
  }else{
   const w=wide?min(W*.869,H*1.29):min(W*1.62,H*.676)
   const h=w*art.host.height/art.host.width
   const x=mx-.446*w+tx,y=my-.39*h+ty+tween*.086*h
-  const fx=x+w*.186-.025*w*tap,fy=y+h*(.296-.079*tap)+.015*w*cos(t*1.6)
-  const layers=[[0,x,y,w,h],fish(fx,fy,w*(wide?.232:.253),.08+.119*sin(t*1.26)-tap*.31)]
+  const fx=x+w*(.224-.025*tap)+.006*w*cos(t*1.54),fy=y+h*(.325-.079*tap+.014*sin(t*1.54))
+  const layers=[[0,x,y,w,h]]
+  const size=w*(wide?.232:.22),angle=.08+.119*sin(t*1.26)-tap*.31
+  if(flight)flight.end=flight.map(mx+(fx-mx)*(1+push),my+(fy-my)*(1+push),size*(1+push),angle)
+  else layers.push(fish(fx,fy,size,angle))
   if(wide)layers.push(pet(mx+w*.209+1.7*tx,my+h*.276+ty*1.4,w*.324,.054*sin(t*1.3)))
   puppet.project(t,layers,tap,gaze,W,H)
-  shine(fx+.016*w,fy+.06*w,.017*w*(.71+.27*sin(2*t)+tap),.91)
+  if(!flight)shine(fx-.005*w,fy+.055*w,.017*w*(.71+.27*sin(2*t)+tap),.91)
   if(!wide)veil(false,y+h*.64,y+h*.98)
   else if(y+h<H)veil(false,y+h*.81,y+h)
  }
  c.restore()
  // A thin layer of paper-coloured mist joins the crop to the live title.
- if(wide)veil(true,W*.52,W*.28,.89)
- else veil(false,H*(landing?.434:.516),H*(landing?.577:.681))
+ stack(0,0,1,0,1-blend)
+ if(wide)veil(true,W*.52,W*.28,.89*(1-tween))
+ else veil(false,H*(landing?.434:.516),H*(landing?.577:.681),1-.78*tween)
  const width=max(W*1.3,H*.86)
  c.drawImage(art.ridge,(W-width)*.5+tx*2,H-width/3+width*(wide?.05:.02),width,width/3)
 
@@ -157,23 +166,38 @@ function invitation(t,age,arrival){
  }
  if(!wide)lotus(t,tx+.058*W,H*.453+sin(t*.67)*r*.11,r*.254)
  else lotus(t,W*.977+tx,H*.7+cos(t*.85)*r*.095,r*.365)
+ c.restore()
 }
 function draw(age,idle=0){
  const t=reduced?0:idle+max(0,age)
  pageant.update(performance.now()/1000)
- if(age<1.36)invitation(t,age,smooth(0,1.35,age))
- else if(age<6.26){
-  // Follow the fish during the vertical cut instead of stretching the vista.
-  const scale=max(W/1600,H/900),p=range(1.36,6.26,age)
-  const center=pageant.route(p)[0]-(wide?0:45)
-  const offset=min(0,max(W-1600*scale,W/2-center*scale))
-  stack(offset,(H-scale*900)/2,scale)
-  pageant.journey(t,p,!wide);c.restore()
- }else invitation(t,age,0)
+ // The phone follows the same flight in stage units. Enter the panorama
+ // behind the cover and let the last two peaks pass in front of the portrait.
+ if(age<=0||age>=6.35)invitation(t,age)
+ else{
+  const scale=max(W/1600,H/900)
+  const center=pageant.route(age,!wide)[0]-(wide?0:47)
+  const left=min(0,max(W-1600*scale,W/2-center*scale)),top=(H-scale*900)/2
+  const blend=smooth(0,1.12,age)*(1-smooth(4.71,5.45,age))
+  const flight={
+   blend,
+   map:(x,y,w,a)=>[(x-left)/scale,(y-top)/scale,w/scale,a],
+   project(layers,tap,gaze){
+    // Keep the GL buffer at viewport resolution when the portrait and the
+    // travelling cast overlap. Only transform the sprite rectangles.
+    const cast=layers.map(([part,x,y,w,h,...rest])=>[part,left+x*scale,top+y*scale,w*scale,h*scale,...rest])
+    stack(0,0,1/scale);c.translate(-left,-top)
+    puppet.project(t,cast,tap,gaze,W,H)
+    c.restore()
+   }
+  }
+  if(blend<1)invitation(t,age,flight)
+  stack(left,top,scale)
+  pageant.pass(t,age,flight,!wide)
+  c.restore()
+ }
  if(age>0&&age<7.09){
-  const flare=smooth(.84,1.36,age)*(1-smooth(1.36,1.98,age))+smooth(5.66,6.26,age)*(1-smooth(6.26,7.09,age))
-  fill('#fff5cd',flare)
-  burst(age,1.12,.69);burst(age,6.4,.62)
+  burst(age,1.12,.49);burst(age,6.4,.34)
  }
  snow(t,.51,.66)
 }

@@ -425,18 +425,23 @@ dt{color:var(--red);letter-spacing:.18em}dd{margin:0;color:#243a2f}
 #palm{position:absolute;left:41%;width:18%;top:25%;height:24%;border-radius:55%}
 [data-cue="1"] #advance{right:22%;bottom:10%}
 .hanging{position:absolute;left:52%;top:17%;width:42%;height:55%;display:flex;justify-content:space-between;align-items:center}
-.hanging button{position:relative;width:29.5%;height:92%;transform-origin:50% 0;transition:scale .33s,filter .35s;filter:drop-shadow(.2em .5em .45em #7b461931);color:#513416}
+.hanging button{position:relative;width:29.5%;height:92%;transform-origin:50% 0}
+.hanging .scroll{position:absolute;inset:0;pointer-events:none;transform-origin:50% 0;transition:scale .33s,filter .35s;filter:drop-shadow(.2em .5em .45em #7b461931);color:#513416}
 .hanging button:nth-child(2){top:-8%}
-.hanging button:before,.hanging button:after{content:'';position:absolute;background:#835029;border:1px solid #dfb064;height:1.5%;width:109%;left:-4.5%;top:-1.2%;border-radius:4px}
-.hanging button:after{top:99.7%}
-.hanging span{position:absolute;inset:0 0 13%;border:.13em solid #f6d59b;outline:1px solid #be9153;background:#1f645b url(assets/night.webp) 17% 50% / auto 100%}
-.hanging button:nth-child(2) span{background-image:url(assets/plum.webp);background-position:78% 50%}
-.hanging button:last-child span{background-image:url(assets/garden.webp);background-position:65% 50%}
+.hanging .scroll:before,.hanging .roller{content:'';position:absolute;background:#835029;border:1px solid #dfb064;height:1.5%;width:109%;left:-4.5%;top:-1.2%;border-radius:4px;z-index:1}
+.hanging .roller{top:99.7%;box-shadow:0 .12em .14em #4a210e45}
+.hanging .scroll:after{content:'';position:absolute;width:.44em;height:.44em;background:#ac4226;border:2px solid #f9d78d;top:-.35em;left:calc(50% - .22em);rotate:45deg;z-index:2}
+.hanging .painting:before{content:'';position:absolute;inset:.24em;border:1px solid #ffdb8299}
+.hanging b:before,.hanging b:after{content:'';position:absolute;top:46%;width:.23em;height:.23em;background:#bc7931;rotate:45deg}
+.hanging b:before{left:6%}.hanging b:after{right:6%}
+.hanging .painting{position:absolute;inset:0 0 13%;border:.13em solid #f6d59b;outline:1px solid #be9153;background:#1f645b url(assets/night.webp) 17% 50% / auto 100%}
+.hanging button:nth-child(2) .painting{background-image:url(assets/plum.webp);background-position:78% 50%}
+.hanging button:last-child .painting{background-image:url(assets/garden.webp);background-position:65% 50%}
 .hanging b{position:absolute;inset:auto 0 0;height:14%;display:grid;place-items:center;letter-spacing:.09em;background:#fff2ce;border:1px solid #c69052;font-weight:600}
 .hanging img{position:absolute;width:92%;left:4%;top:7%;transform-origin:50% 8%;filter:drop-shadow(.15em .4em .32em #4c1e184b)}
 .hanging button:nth-child(2) img{width:113%;left:-6%;top:-3%;animation-delay:-2.5s}
 .hanging button:last-child img{width:164%;left:-30%;top:30%;rotate:-19deg;animation-delay:-4.5s}
-.hanging button:is(:hover,:focus-visible){scale:1.075;filter:brightness(1.07) drop-shadow(.18em .45em .56em #bc7b32a3)}
+.hanging button:is(:hover,:focus-visible) .scroll{scale:1.075;filter:brightness(1.07) drop-shadow(.18em .45em .56em #bc7b32a3)}
 @media(prefers-reduced-motion:no-preference){
  .hanging img{animation:pendant 6.3s ease-in-out infinite alternate}
  .hanging button:last-child img{animation-name:lanternSwim}
@@ -530,8 +535,8 @@ body:not(.theatre) #stage{background:#fff1d3;color:#184e47}
 @media(prefers-reduced-motion:no-preference){
  :is(#study:not([data-scene=calendar]),#letter) .picture img{animation:printDrift 12s ease-in-out infinite alternate}
  @keyframes printDrift{from{scale:1.012}to{scale:1.057;transform:translateX(-.66%)}}
- .hanging button{animation:scrollSwing 7.4s ease-in-out infinite alternate}
- .hanging button:nth-child(2){animation-delay:-3s}
- .hanging button:nth-child(3){animation-delay:-5.6s}
+ .hanging .scroll{animation:scrollSwing 7.4s ease-in-out infinite alternate}
+ .hanging button:nth-child(2) .scroll{animation-delay:-3s}
+ .hanging button:nth-child(3) .scroll{animation-delay:-5.6s}
  @keyframes scrollSwing{from{rotate:-.82deg}to{rotate:.9deg}}
 }

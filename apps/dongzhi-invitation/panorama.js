@@ -277,8 +277,19 @@ const panorama=(()=>{
   }
   if(i===9){finale(t,age,i,delay,items,entry);return}
   c.save();c.scale(W/750,H/422)
-  if(i===2||i===3)night(t,i===3,age)
-  if(i===4||i===5)plum(t,i===5,age)
+  // Hold the text plane steady. Ease the illustration out behind the
+  // players, preserving the anchors for the moon, blossoms and lanterns.
+  if(i>=2&&i<=5){
+   const near=i<=3
+   const dz=i%2?0:1-out(.08,1.88,age)
+   const ax=near?182:544,ay=near?178:206
+   const s=1.026+.117*dz+.013*sin(.36*t)
+   stack(ax,ay,s)
+   c.translate(-ax+1.8*sin(t*.41),-ay+1.5*cos(t*.33))
+   if(near)night(t,i===3,age)
+   else plum(t,i===5,age)
+   c.restore()
+  }
   if(i>=2&&i<=5){
    c.save();c.scale(750/1600,422/900)
    pageant.answers(t,i,age)
@@ -297,8 +308,28 @@ const panorama=(()=>{
   scene(t,prev.i,prev.age+age,prev.delay,prev.items,prev.age+age)
   const p=smooth(0,1.04,age)
   const edge=new Path2D()
-  if(i===2||i===6||i===9){
-   // Match the pearl at the centre of the scroll, the bowl and the seal.
+  if(prev.i===1&&[2,7,9].includes(i)){
+   // Unroll the selected scene at the position of its hanging picture.
+   // The top and bottom rods trace the leading edges as the paper widens.
+   const cx=W*({2:.582,7:.73,9:.878}[i]),cy=H*(i===7?.36:.41)
+   const span=smooth(.19,1.03,age),drop=out(.13,.83,age)
+   if(drop===0)return
+   const w=mix(W*.062,max(cx,W-cx)+H*.066,span)
+   const h=mix(H*.21,H*.75,drop)
+   const bend=H*.065*sin(span*PI)
+   for(const sign of [1,-1]){
+    const x=cx+sign*w
+    if(sign>0)edge.moveTo(x,cy-h)
+    else edge.lineTo(x,cy+h)
+    edge.bezierCurveTo(x+sign*bend,cy-sign*h*.23,x-sign*bend,cy+sign*h*.47,x,cy+sign*h)
+   }
+   edge.closePath()
+   for(const sign of [-1,1]){
+    const x=cx+sign*w
+    shine(x,cy+sign*h*.58,H*.025,sin(span*PI))
+   }
+  }else if(i===2||i===6||i===9){
+   // Lift the circle from the illustration.
    const x=W*(i===2?.22:i===6?.267:.5),y=H*(i===6?.73:.46)
    edge.arc(x,y,p*Math.hypot(max(W-x,x),max(H-y,y)),0,tau)
   }else{

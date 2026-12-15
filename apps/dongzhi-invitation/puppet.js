@@ -24,26 +24,27 @@ const puppet=(()=>{
    float neck=smoothstep(.22,.32,uv.x)*(1.-smoothstep(.55,.71,uv.x))*(1.-smoothstep(.44,.56,uv.y));
    q+=neck*(rot(.021*sin(1.43*t)+.049*look.x+.046*tap)*(uv-base)+base-uv);
    q+=(1.-smoothstep(.44,.96,uv.y))*vec2(.004*sin(1.21*t)+.007*look.x,-.005*breath+.007*look.y);
-   q.x+=.014*sin(2.35*t+.3)*(1.-smoothstep(.024,.16,uv.y));
+   q.x+=.01*sin(2.35*t+.3)*(1.-smoothstep(.024,.16,uv.y));
    q.x+=local(uv-vec2(.325,.427),vec2(.032,.065))*.009*sin(2.87*t);
-   q.y+=local(uv-vec2(.603,.28),vec2(.067,.14))*.011*sin(t*2.7-uv.x*12.);
+   q.y+=local(uv-vec2(.609,.265),vec2(.067,.14))*.011*sin(t*2.7-uv.x*12.);
    float arm=(1.-smoothstep(.23,.37,uv.x))*(1.-smoothstep(.6,.97,uv.y));
    q+=arm*vec2(.006*cos(t*1.54),.014*sin(t*1.54)-.049*tap);
    // Travelling waves start beyond the scarf knot. Offset the two tails.
-   float end=smoothstep(.575,.99,uv.x);
-   float a=t*2.17-uv.x*10.5-1.34*smoothstep(.38,.57,uv.y);
-   q+=end*vec2(.012*cos(a),.052*sin(a)+.019*sin(a*1.63)-.054*tap);
+   float end=smoothstep(.605,.99,uv.x)*smoothstep(.16,.32,uv.y);
+   float seam=.647-.25*uv.x;
+   float a=t*2.05-uv.x*9.8-.64*smoothstep(seam-.046,seam+.075,uv.y);
+   q+=end*vec2(.012*cos(a),.039*sin(a)+.014*sin(a*1.63)-.045*tap);
   }else if(part==1){
-   vec2 base=vec2(.542,.317);
-   float head=1.-smoothstep(.26,.37,uv.y);
+   vec2 base=vec2(.505,.382);
+   float head=1.-smoothstep(.32,.427,uv.y);
    q+=head*(rot(.027*sin(t*1.53)+look.x*.057+.061*tap)*(uv-base)+base-uv);
    q+=(1.-smoothstep(.34,.93,uv.y))*vec2(.005*sin(1.49*t)+.008*look.x,-.005*breath+.005*look.y);
-   q.x+=.014*sin(2.62*t+.32)*(1.-smoothstep(.03,.12,uv.y));
-   q.x+=local(uv-vec2(.37,.25),vec2(.035,.052))*.009*cos(3.11*t);
-   q.y+=local(uv-vec2(.69,.16),vec2(.067,.12))*.008*sin(t*2.7-uv.x*12.);
-   q.y+=(1.-smoothstep(.08,.433,uv.x))*.03*sin(2.25*t+uv.x*7.);
+   q.x+=.009*sin(2.62*t+.32)*(1.-smoothstep(.03,.12,uv.y));
+   q.x+=local(uv-vec2(.351,.32),vec2(.039,.052))*.009*cos(3.11*t);
+   q.y+=local(uv-vec2(.716,.181),vec2(.067,.12))*.008*sin(t*2.7-uv.x*12.);
+   q.y+=(1.-smoothstep(.025,.255,uv.x))*.024*sin(2.25*t+uv.x*7.+smoothstep(.49,.67,uv.y))*smoothstep(.38,.49,uv.y)*(1.-smoothstep(.69,.79,uv.y));
    // Both hands and the entire scroll share a rigid displacement.
-   q.y-=smoothstep(.31,.425,uv.y)*(1.-smoothstep(.71,.91,uv.y))*smoothstep(.24,.51,uv.x)*(.007*sin(t*1.88-.32)+.026*tap);
+   q.y-=smoothstep(.375,.493,uv.y)*(1.-smoothstep(.836,.976,uv.y))*smoothstep(.155,.273,uv.x)*(.007*sin(t*1.88-.32)+.026*tap);
   }else if(part==2){
    float tail=smoothstep(.41,.91,uv.x);
    q.y+=tail*(.086*sin(t*2.4-uv.x*6.)-.042*tap);
@@ -81,8 +82,8 @@ const puppet=(()=>{
    if(mask<=0.) return original;
    // Track each painted lash. Move the leading edge only, leaving the
    // brow and hair fixed. Finish on the closed drawing with no open iris.
-   float slope=part==0?-.29:.27;
-   float lash=(part==0?.25:.12)+slope*d.x+(part==0?-.049:.109)*d.x*d.x;
+   float slope=part==0?-.29:(eye.x<600.?.22:.32);
+   float lash=(part==0?.25:.29)+slope*d.x+(part==0?-.049:.077)*d.x*d.x;
    if(part==2)lash=.018+.12*d.x+.42*d.x*d.x;
    float travel=(1.-blink)*.87*(1.-.46*d.x*d.x);
    float below=d.y+travel-lash;
@@ -98,7 +99,7 @@ const puppet=(()=>{
    pixel=eyelid(pixel,eyeB);
   }
   if(part==1 && reveal>0.){
-   vec2 at=(tex*atlas-vec2(560.,690.))/vec2(345.,273.);
+   vec2 at=(tex*atlas-vec2(433.,802.))/vec2(524.,316.);
    if(at.x>=0. && at.x<=1. && at.y>=0. && at.y<=1.){
     vec4 mark=texture2D(writing,at);
     float show=smoothstep(at.x,at.x+.08,reveal*1.08);
@@ -111,18 +112,18 @@ const puppet=(()=>{
  // inscription uses the same UVs as the paper and follows every small gesture.
  function inscription(line){
   const sheet=document.createElement('canvas')
-  sheet.width=345;sheet.height=273
+  sheet.width=524;sheet.height=316
   const g=sheet.getContext('2d')
   g.textBaseline='middle';g.textAlign='center'
-  g.font=(line.length===2?94:63)+'px Brush,Song,serif'
+  g.font=(line.length===2?148:100)+'px Brush,Song,serif'
   g.fillStyle='#264d44'
-  const pos=line.length===2?[[120,160,-.24],[217,128,-.42]]:
-    [[64,175,-.07],[129,160,-.22],[192,138,-.35],[254,107,-.45]]
+  const pos=line.length===2?[[175,181,-.193],[329,141,-.31]]:
+    [[84,200,-.115],[187,183,-.18],[294,155,-.27],[397,119,-.37]]
   for(const [i,ch] of [...line].entries()){
     const [x,y,angle]=pos[i]
     g.save();g.translate(x,y);g.rotate(angle);g.fillText(ch,0,0);g.restore()
   }
-  g.translate(269,151);g.rotate(-.34);g.fillStyle='#ac3e24';g.fillRect(-10,-11,20,22)
+  g.translate(425,184);g.rotate(-.32);g.scale(1.45,1.45);g.fillStyle='#ac3e24';g.fillRect(-10,-11,20,22)
   g.font='17px Brush,serif';g.fillStyle='#fff4cc';g.fillText('冬',0,0)
   return sheet
  }
@@ -146,12 +147,12 @@ const puppet=(()=>{
  // [source width, height, crop left, top, width, height] in original pixels.
  const patches=[
   [1474,1067,500,280,247,166],
-  [1086,1448,452,244,270,166],
+  [1086,1448,467,324,292,164],
   [1536,1024,195,240,320,180]
  ]
  const eyes=[
   [563,397,32,32,662,349,58,40],
-  [525,305,51,36,649,342,48,36],
+  [550,383,58,40,688,422,47,38],
   [262,319,40,43,410,337,68,54]
  ]
  function compile(type,s){
@@ -230,7 +231,7 @@ const puppet=(()=>{
     stack(x+px*w,y+py*h,1,a);c.drawImage(images[part],-px*w,-py*h,w,h)
     if(mark){
      c.globalAlpha*=progress
-     c.drawImage(marks[mark],w*(560/1086-px),h*(690/1448-py),w*345/1086,h*273/1448)
+     c.drawImage(marks[mark],w*(433/1086-px),h*(802/1448-py),w*524/1086,h*316/1448)
     }
     c.restore()
    }

@@ -23,8 +23,13 @@ const theatre=(()=>{
  let delay=0,previous=null,pattern=0,cutAt=-1000,unlocked=0,torch=0,workToken=0
  function appear(el,duration,wait){
   el.getAnimations().forEach(a=>a.cancel())
-  if(!reduced)el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
-    {duration,delay:wait*1000,easing:'ease-out',fill:'backwards'})
+  if(reduced)return
+  const headingIn=el===heading
+  const fromLeft=i===0||i===4||i===5||i===7
+  const start=headingIn?{opacity:0,transform:'translateX('+(fromLeft?'-':'')+'5%)',clipPath:'inset(-20% 100% -20% -10%)'}:
+   {opacity:0,transform:'translateY(.68em)'}
+  const end=headingIn?{opacity:1,transform:'none',clipPath:'inset(-20% -10% -20% -10%)'}:{opacity:1,transform:'none'}
+  el.animate([start,end],{duration:headingIn?duration*1.24:duration,delay:wait*1000,easing:'cubic-bezier(.19,.61,.29,1)',fill:'backwards'})
  }
  function choices(){
   const tray=$('answers')
@@ -54,11 +59,16 @@ const theatre=(()=>{
      seal.getAnimations().forEach(a=>a.cancel())
      seal.hidden=false
      seal.textContent=i===2?'冬至':'九九'
-     const dx=box.x+box.width*.5,dy=box.y+box.height*.5
-     seal.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.4)',opacity:0},
-      {transform:'translate(45vw,26vh) scale(1)',opacity:1,offset:.54},
-      {transform:'translate('+(i===2?22:70)+'vw,46vh) scale(1.7)',opacity:0}],
-      {duration:860,fill:'forwards',easing:'ease-in-out'})
+     const bounds=stage.getBoundingClientRect()
+     const dx=box.x-bounds.left+box.width*.5,dy=box.y-bounds.top+box.height*.5
+     const pose=(x,y,angle,k)=>'translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+k+')'
+     const [x,y]=i===2?[.365*W,.81*H]:[.598*W,.416*H]
+     const angle=i===2?-18:8
+     seal.animate([{transform:pose(dx,dy,0,.4),opacity:0},
+      {transform:pose(i===2?.49*W:.47*W,i===2?.65*H:.49*H,-5,1.08),opacity:1,offset:.53},
+      {transform:pose(x,y,angle,.74),opacity:1,offset:.79},
+      {transform:pose(x,y,angle,.43),opacity:0}],
+      {duration:965,fill:'forwards',easing:'cubic-bezier(.38,0,.25,1)'})
     }
     setTimeout(()=>{if(seq===workToken)cue(i+1)},530)
    }
@@ -129,12 +139,18 @@ const theatre=(()=>{
   if(n!==0&&n!==9&&now<unlocked)return
   const opening=n===1&&i===0
   const landing=n===1&&!opening
-  if(i===1&&n!==1&&n!==0&&!reduced&&!$('chapters').hidden){
+  if(i===1&&n!==1&&n!==0&&!reduced&&$('skipScene').hidden){
    const sleeves=$('chapters').cloneNode(true)
    sleeves.removeAttribute('id');sleeves.inert=true
    sleeves.setAttribute('aria-hidden','true');stage.append(sleeves)
-   sleeves.animate([{opacity:1},{opacity:0,transform:'translateX(17%) scale(1.12)'}],
-    {duration:420,easing:'ease-in',fill:'forwards'}).onfinish=()=>sleeves.remove()
+   const actions=[...sleeves.children].map((item,j)=>{
+    const selected=Number(item.dataset.jump)===n
+    return item.animate(selected?
+      [{transform:'none'},{transform:'translateY(-3%) scale(1.09)',offset:.43},{transform:'translateY(-26%) scale(1.82)',opacity:0}]:
+      [{clipPath:'inset(-20% -70% -10%)'},{clipPath:'inset(-8% -70% 99%)',transform:'translateY(-19%)',opacity:0}],
+     {duration:selected?545:365,delay:selected?0:52*j,easing:'cubic-bezier(.42,0,.58,1)',fill:'forwards'})
+   })
+   Promise.allSettled(actions.map(a=>a.finished)).then(()=>sleeves.remove())
   }
   const samePlace=(i===2&&n===3)||(i===4&&n===5)
   previous=opening||!n||samePlace||reduced||n===i?null:
@@ -146,8 +162,8 @@ const theatre=(()=>{
   }
   workToken++;torch=0
   i=n;at=now;elapsed=0;updated=0
-  delay=reduced?0:opening?7.02:i===0?0:samePlace?.24:.65
-  unlocked=now+Math.max(420,delay*1000+410)
+  delay=reduced?0:opening?7.68:i===0?0:samePlace?.24:.65
+  unlocked=now+Math.max(420,opening&&!reduced?8740:delay*1000+410)
   foley.enable()
   if(opening){
    score.currentTime=0;score.volume=.48
@@ -184,9 +200,20 @@ const theatre=(()=>{
   if(i===1){
    for(const [j,r] of [...chapters.children].entries()){
     r.disabled=true
-    r.getAnimations().forEach(a=>a.cancel())
-    if(!reduced)r.animate([{opacity:0,transform:'translateY(-13%) scaleY(.62)'},{opacity:1,transform:'translateY(2%) scaleY(1.02)',offset:.73},{opacity:1,transform:'none'}],
-      {duration:740,delay:1000*(delay+.13*j),fill:'backwards',easing:'cubic-bezier(.2,.73,.31,1)'})
+    r.getAnimations({subtree:true}).forEach(a=>{if(a.effect.getTiming().iterations===1)a.cancel()})
+    if(!reduced){
+     const drop=1000*(delay+.19*j)
+     r.animate([
+      {opacity:0,transform:'translate(13%,-17%) rotate(4deg)',clipPath:'inset(-4% -65% 99% -65%)'},
+      {opacity:1,offset:.24},
+      {transform:'translate(-1%,2%) rotate(-1.4deg)',clipPath:'inset(-20% -65% -5% -65%)',offset:.73},
+      {transform:'none',clipPath:'inset(-20% -65% -5% -65%)'}
+     ],{duration:910,delay:drop,fill:'backwards',easing:'cubic-bezier(.24,.63,.35,1)'})
+     r.querySelector('.roller').animate([{top:'-1.2%'},{top:'99.7%',offset:.73},{top:'99.7%'}],
+      {duration:910,delay:drop,fill:'backwards',easing:'cubic-bezier(.24,.63,.35,1)'})
+     r.querySelector('img').animate([{opacity:0,scale:'.48',translate:'0 -22%'},{opacity:1,scale:'1.07',offset:.7},{opacity:1,scale:'1',translate:'0'}],
+       {duration:700,delay:drop+220,fill:'backwards',easing:'ease-out'})
+    }
    }
    if(landing||reduced)for(const r of chapters.children)r.disabled=false
   }
@@ -224,14 +251,14 @@ const theatre=(()=>{
   const direct=i===1&&delay<1
   panorama.paint(t,age,i,delay,previous,works.length,age-updated)
   if(i===1&&!direct){
-   if(age>4.3&&torch===0){foley.cue('fish');torch=1}
-   if(age>6.83&&torch===1){foley.cue('letter');torch=2}
-   if(age>7.2&&torch===2){$('skipScene').hidden=true;torch=3;for(const r of $('chapters').children)r.disabled=false}
+   if(age>3.91&&torch===0){foley.cue('fish');torch=1}
+   if(age>7.42&&torch===1){foley.cue('letter');torch=2}
+   if(age>8.74&&torch===2){$('skipScene').hidden=true;torch=3;for(const r of $('chapters').children)r.disabled=false}
   }
  }
  function tick(now){
   if(document.hidden)return
-  if(now-last>=(i<2?15:30)){
+  if(now-last>=(i<2||elapsed<1.8?15:30)){
    elapsed=max(0,(now-at)/1000)
    if(wall()&&elapsed-updated>10)nextPhoto()
    if(!reduced||last<0)paint(reduced?12:now/1000,reduced?99:elapsed)
@@ -249,9 +276,9 @@ const theatre=(()=>{
   document.body.className='theatre'
   stage.insertAdjacentHTML('beforeend',`<article id="lines" aria-live="polite"><div id="chapter"></div><h2 id="verse"></h2><p id="speech"></p><div id="answers"></div><div id="aside"></div></article>
    <nav id="chapters" class="hanging" aria-label="雅集篇章" hidden>
-    <button data-jump="2"><span><img alt="" src="assets/lotus.webp"></span><b>长夜问答</b></button>
-    <button data-jump="7"><span><img alt="" src="assets/sachet.webp"></span><b>剪彩佩香</b></button>
-    <button data-jump="9"><span><img alt="" src="assets/carp.webp"></span><b>满窗生花</b></button>
+    <button data-jump="2"><span class="scroll"><span class="painting"><img alt="" src="assets/lotus.webp"></span><b>长夜问答</b><i class="roller" aria-hidden="true"></i></span></button>
+    <button data-jump="7"><span class="scroll"><span class="painting"><img alt="" src="assets/sachet.webp"></span><b>剪彩佩香</b><i class="roller" aria-hidden="true"></i></span></button>
+    <button data-jump="9"><span class="scroll"><span class="painting"><img alt="" src="assets/carp.webp"></span><b>满窗生花</b><i class="roller" aria-hidden="true"></i></span></button>
    </nav>
    <button id="knot" aria-label="轻拨香囊" hidden></button>
    <button id="leaf" hidden><img alt="冬至历"><span id="motif"></span></button>
@@ -301,11 +328,21 @@ const theatre=(()=>{
   window.addEventListener('keydown',e=>{if(e.key==='Tab'||!i)wake();else nav.classList.add('away')})
   nav.classList.add('away')
   window.addEventListener('resize',()=>{resize();last=-100})
+  let suspended=[]
   document.addEventListener('visibilitychange',()=>{
    foley.hush()
-   if(document.hidden){hiddenAt=performance.now();resume=!score.paused;score.pause();cancelAnimationFrame(frame)}
+   if(document.hidden){
+    hiddenAt=performance.now();resume=!score.paused;score.pause();cancelAnimationFrame(frame)
+    suspended=stage.getAnimations({subtree:true}).filter(a=>a.playState==='running'&&a.effect.getTiming().iterations===1)
+    for(const a of suspended)a.pause()
+   }
    else if(ready){
-    if(hiddenAt)at+=performance.now()-hiddenAt
+    if(hiddenAt){
+     const paused=performance.now()-hiddenAt
+     at+=paused;unlocked+=paused;hiddenAt=0
+     for(const a of suspended)if(a.playState==='paused')a.play()
+     suspended=[]
+    }
     if(resume)score.play().catch(()=>{})
     cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);refresh()
    }
