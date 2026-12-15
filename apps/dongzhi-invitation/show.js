@@ -129,7 +129,7 @@ const theatre=(()=>{
   if(n!==0&&n!==9&&now<unlocked)return
   const opening=n===1&&i===0
   const landing=n===1&&!opening
-  if(i===1&&n!==1&&!reduced&&!$('chapters').hidden){
+  if(i===1&&n!==1&&n!==0&&!reduced&&!$('chapters').hidden){
    const sleeves=$('chapters').cloneNode(true)
    sleeves.removeAttribute('id');sleeves.inert=true
    sleeves.setAttribute('aria-hidden','true');stage.append(sleeves)
@@ -251,7 +251,7 @@ const theatre=(()=>{
    <nav id="chapters" class="hanging" aria-label="雅集篇章" hidden>
     <button data-jump="2"><span><img alt="" src="assets/lotus.webp"></span><b>长夜问答</b></button>
     <button data-jump="7"><span><img alt="" src="assets/sachet.webp"></span><b>剪彩佩香</b></button>
-    <button data-jump="9"><span><img alt="" src="assets/fish.webp"></span><b>满窗生花</b></button>
+    <button data-jump="9"><span><img alt="" src="assets/carp.webp"></span><b>满窗生花</b></button>
    </nav>
    <button id="knot" aria-label="轻拨香囊" hidden></button>
    <button id="leaf" hidden><img alt="冬至历"><span id="motif"></span></button>
@@ -270,7 +270,7 @@ const theatre=(()=>{
   world.addEventListener('pointerdown',e=>{
    if(performance.now()<unlocked||!e.isPrimary)return
    const x=e.offsetX/W,y=e.offsetY/H
-   if((i===0&&x>.59)||(i===1&&x<.48)||(i===2&&x<.49)||(i===4&&x>.68&&y>.5)){
+   if((i===0&&x>.54)||(i===1&&x<.48)||([2,3,6].includes(i)&&x<.49)||([4,5].includes(i)&&x>.68&&y>.5)){
     pageant.point(e);pageant.respond()
    }
   })
@@ -310,16 +310,10 @@ const theatre=(()=>{
     cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);refresh()
    }
   })
-  const load=async src=>{const im=new Image();im.src=src;await im.decode();return im}
+
   resize()
   try{
-   ;[art.dawn,art.scroll,art.page,art.pouch,art.river,art.longnight,art.plum,art.hearth,art.deskplate,art.sachet]=await Promise.all([load('assets/dawn.webp'),load('assets/scroll.webp'),load('assets/calendar.webp'),load('assets/pouch.webp'),
-    load('assets/river.webp'),load('assets/longnight.webp'),load('assets/plum.webp'),load('assets/hearth.webp'),load('assets/deskplate.webp'),load('assets/sachet.webp'),
-    preload(true),document.fonts.ready,
-    ...Object.entries({host:'assets/host.webp',hostLids:'assets/host-rest.webp',ridge:'assets/ridge.webp',
-     soar:'assets/soar.webp',lotus:'assets/lotus.webp',hearthLids:'assets/hearth-rest.webp'})
-     .map(async ([name,src])=>{art[name]=await load(src)})])
-   puppet.init()
+   await Promise.all([preload(true),document.fonts.ready])
    ready=true;$('advance').disabled=false;cue(0);unlocked=0;tick(performance.now())
    setInterval(refresh,4000)
   }catch(error){console.error(error);heading.textContent='画面载入失败，请刷新重试'}

@@ -20,14 +20,14 @@ const panorama=(()=>{
   c.restore()
  }
  function valley(t,pan,depth=1){
-  const w=max(W,H*art.scroll.width/art.scroll.height)*depth,h=w*art.scroll.height/art.scroll.width
-  c.drawImage(art.scroll,(W-w)*pan,(H-h)*.63,w,h)
+  const w=max(W,H*art.jade.width/art.jade.height)*depth,h=w*art.jade.height/art.jade.width
+  c.drawImage(art.jade,(W-w)*pan,(H-h)*.63,w,h)
   for(const [a,b,k] of [[.2,.32,.43],[.73,.56,.52],[.51,.84,.93],[-.06,.96,1.08]]){
    cloud(a+(.46-pan)*k*1.18+.019*sin(t*.26+3*k),b,k,'#fff1cf',b*.85)
   }
   mote(t,-pan)
  }
- function wake(t,route,p,len,scale,angle,flip=false){
+ function wake(t,route,p,len,scale,angle){
   const [x,y]=route(p)
   c.save()
   for(let l=0;l<3;l++){
@@ -43,7 +43,7 @@ const panorama=(()=>{
   }
   c.restore()
   glow(x,y,U*.22,'#ffb03f',.37)
-  koi(x,y,min(U/450,W/1450)*scale,angle,t,false,flip)
+  puppet.project(t,[pageant.fish(x,y,W*.161*scale,angle)],0,[0,0],W,H)
  }
  // The cloud itself becomes the cut edge of the paper, traced twice in gold.
  function paper(t,p){
@@ -59,7 +59,7 @@ const panorama=(()=>{
   c.clip(edge);c.save();c.translate(11,0);ink(d,null,'#d0a46080',1.2);c.restore()
   // Soft contour wash below the writing.
   c.globalAlpha=.075
-  c.drawImage(art.scroll,0,646,940,380)
+  c.drawImage(art.jade,0,646,940,380)
   c.globalAlpha=1
   const veil=c.createLinearGradient(0,610,0,875)
   veil.addColorStop(0,'#f8ebcd');veil.addColorStop(1,'#f8ebcd00')
@@ -98,7 +98,7 @@ const panorama=(()=>{
   c.drawImage(art.longnight,0,0,750,422)
   riverLights(t)
   const dawn=answer?smooth(.06,1.65,a):0,travel=answer?smooth(.84,5.2,a):0
-  const mx=193+5*sin(t*.14),my=137+3*cos(t*.39)+71*dawn
+  const mx=236+5*sin(t*.14),my=90+3*cos(t*.39)+104*dawn
   for(const f of flakes.slice(0,70)){
    const x=75+f.x*662,y=12+f.y*247
    if(x<130&&y>147)continue
@@ -143,8 +143,8 @@ const panorama=(()=>{
    disc(0,6,3,'#fff2af');c.restore()
   }
  }
- const flowerSites=[[344,96,18],[419,48,16],[473,99,19],[561,44,16],[603,127,18],
-  [350,193,20],[464,171,21],[517,210,22],[438,283,21]]
+ const flowerSites=[[347,98,18],[416,61,16],[477,91,19],[566,49,16],[616,126,18],
+  [347,192,20],[447,176,21],[519,204,22],[439,279,21]]
  const petal=new Path2D('M0 -2C-3 -6 -10 -20 0 -20C10 -20 3 -6 0 -2Z')
  function plum(t,answer,a){
   c.drawImage(art.plum,0,0,750,422)
@@ -184,25 +184,25 @@ const panorama=(()=>{
    c.restore()
   }
  }
- function hearth(t){
-  c.save();c.scale(750/1600,422/900)
-  puppet.project(t,[[6,0,0,1600,900]])
-  c.restore()
-  steam(t,178,216,44,0);steam(t,186,298,58,1.21);steam(t,229,303,47,2.5)
-  glow(121,303,166,'#ff9638',.17+.07*sin(t*1.9)+.026*sin(t*3.7))
-  glow(340,117,87,'#ffce71',.11+.08*cos(t*2.7))
+ function hearth(t,age){
+  c.drawImage(art.hearth,0,0,750,422)
   c.save()
-  c.clip(new Path2D('M224 0H350V88L298 90L271 110H252V96H224Z'))
-  for(const f of flakes.slice(0,54)){
-   disc(219+f.x*139+sin(t+f.p)*8,(f.y+t*.21*(.44+f.d))%1*116,f.d*1.58,'#fffcdeba')
+  c.beginPath();c.arc(167,151,125,0,tau);c.clip()
+  for(const f of flakes.slice(0,92)){
+   disc(32+f.x*268+sin(t+f.p)*8,19+(f.y+t*.122*(.44+f.d))%1*264,.3+f.d*1.28,'#fffcdebb')
   }
   c.restore()
-  for(const f of flakes.slice(0,35)){
+  const hop=pageant.reaction(t),inset=1-out(.13,1.98,age)
+  const x=199+sin(t*.91)*12+235*inset
+  const y=177+cos(t*1.39)*16-31*hop-47*inset
+  puppet.project(t,[pageant.pet(x,y,243,-.244+.096*sin(t*1.43))],hop,pageant.gaze,750,422)
+  steam(t,104,308,53,0);steam(t,126,303,74,1.21);steam(t,217,318,48,2.5)
+  glow(121,303,117,'#ff9638',.14+.07*sin(t*1.9)+.026*sin(t*3.7))
+  for(const f of flakes.slice(0,38)){
    const u=(t*.073+f.x)%1
-   shine(368+f.y*380+sin(t*.45+f.p)*18,422-u*369,1+f.d*2.4,.35*sin(PI*u))
+   shine(283+f.y*467+sin(t*.45+f.p)*18,422-u*369,1+f.d*2.4,.35*sin(PI*u))
   }
  }
-
  function desk(t){
   c.drawImage(art.deskplate,0,0,750,422)
   glow(210+76*cos(t*.35),-21,190,'#ffd774',.28+.095*cos(t*.46))
@@ -227,7 +227,7 @@ const panorama=(()=>{
   return true
  }
  function pouch(t,a){
-  stack(750,0);c.scale(-1,1);c.drawImage(art.river,0,0,750,422);c.restore()
+  c.drawImage(art.garden,0,0,750,422)
   glow(94,252,85,'#ffc050',.22+.13*sin(t*2))
   const touch=max(0,t-ringAt),pull=side*.21*exp(-.87*touch)
   const land=out(0,1.29,a),swing=pull*sin(4.4*touch)+.044*sin(t*1.63)+.027*cos(t*.85)+.27*exp(-1.15*a)*sin(4.2*a)
@@ -254,12 +254,11 @@ const panorama=(()=>{
   if(!items){
    const h=max(0,age-delay),s=min(W/1590,H/900),enter=out(0,1.12,h)
    stack(.22*W,H*(.673-.212*enter)+H*.008*sin(t*.96),s*(.21+.79*enter),.05*(1-enter),enter)
-   glow(0,0,322,'#ffdc8b',.37)
-   ink(windowPath(237,.93,.02),shade(-30,-90,330,'#fffada','#ffe7a3','#df9c42'),'#fff5c4',4)
-   c.save();c.clip(windowPath(237,.93,.02));c.scale(1.28,1.28)
-   branch(t);roost(t);spirit(24,103,176,.08,false,t)
+   pageant.dial(t,0,0,.814)
    c.restore()
-   koi(-142+20*sin(t*.71),-21+14*cos(t*.8),.85,-.28+.11*sin(t),t)
+   stack(0,0,1,0,enter)
+   puppet.project(t,[pageant.pet(.228*W,.443*H+13*s*sin(t*1.25),W*.291,-.119+.072*sin(t*1.43)),
+    pageant.fish(.124*W,.344*H+9*s*cos(t*1.14),W*.146,-.28+.084*sin(t))],0,pageant.gaze,W,H)
    c.restore()
   }
   if(i===9&&items&&entry<1.25&&!reduced){
@@ -285,7 +284,7 @@ const panorama=(()=>{
    pageant.answers(t,i,age)
    c.restore()
   }
-  if(i===6)hearth(t)
+  if(i===6)hearth(t,age)
   if(i===7)desk(t)
   if(i===8)pouch(t,age)
   c.restore()

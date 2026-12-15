@@ -164,7 +164,10 @@ const guide=(()=>{
   line('冬至雅集',355,171,'#912517','Brush')
   line('剪 彩 佩 香　·　暖 冬 迎 至',451,42,'#845124')
   p.fillStyle='#fff2cf';p.beginPath();p.arc(540,675,181,0,Math.PI*2);p.fill()
-  if(art.dragon) p.drawImage(art.dragon,312,471,430,389)
+  if(art.dragon){
+    const h=532*art.dragon.height/art.dragon.width
+    p.drawImage(art.dragon,274,670-h/2,532,h)
+  }
   line('剪 纸　·　香 囊　·　冬 至 日 历',942,36,'#915f30')
   icons.forEach((im,i)=>{
     const x=220+320*i
