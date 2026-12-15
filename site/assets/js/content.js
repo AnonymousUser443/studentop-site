@@ -209,12 +209,12 @@ window.SITE = {
   ],
 
   /* ---------- 桌面图标（按列排列） ---------- */
-  desktop: ['thispc', 'recycle', 'projects', 'tingchao', 'notepad', 'pdf', 'terminal', 'settings', 'theme-manager', 'about', 'skills', 'contact', 'cv', 'zhuiguang-memory', 'frost-atlas', 'liyun-explorer', 'riyun-defense', 'genshin-start', 'genshin-original', 'voxel-campus', 'liyun-moyuan', 'rpi-task-manager'],
+  desktop: ['thispc', 'dongzhi', 'recycle', 'projects', 'tingchao', 'notepad', 'pdf', 'terminal', 'settings', 'theme-manager', 'about', 'skills', 'contact', 'cv', 'zhuiguang-memory', 'frost-atlas', 'liyun-explorer', 'riyun-defense', 'genshin-start', 'genshin-original', 'voxel-campus', 'liyun-moyuan', 'rpi-task-manager'],
 
   /* 知野开始菜单；“所有应用”和搜索始终使用完整的注册表。 */
   startGroups: {
     daily: ['thispc', 'projects', 'tingchao', 'notepad', 'pdf', 'terminal', 'about', 'skills', 'contact', 'photos', 'theme-manager', 'settings'],
-    works: ['projects', 'frost-atlas', 'liyun-explorer', 'liyun-moyuan', 'voxel-campus', 'genshin-start', 'genshin-original', 'riyun-defense', 'zhuiguang-memory', 'rpi-task-manager']
+    works: ['projects', 'dongzhi', 'frost-atlas', 'liyun-explorer', 'liyun-moyuan', 'voxel-campus', 'genshin-start', 'genshin-original', 'riyun-defense', 'zhuiguang-memory', 'rpi-task-manager']
   },
 
   /* ---------- 任务栏固定项 ---------- */
