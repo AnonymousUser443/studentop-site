@@ -70,6 +70,7 @@ window.AIDEN_THEME_PACKS = [
       'voxel-campus': 'assets/img/system/voxel-campus.svg',
       'liyun-moyuan': 'assets/img/system/liyun-moyuan.svg',
       'zhuiguang-memory': 'assets/img/system/zhuiguang-memory.svg',
+      'dongzhi': 'assets/img/system/dongzhi.svg',
       'riyun-defense': 'assets/img/system/riyun-defense.svg',
       'rpi-task-manager': 'assets/img/system/rpi-task-manager.svg',
       'theme-manager': 'assets/img/system/theme-manager.svg',
