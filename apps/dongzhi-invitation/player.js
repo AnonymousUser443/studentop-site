@@ -2,8 +2,22 @@ const $=id=>document.getElementById(id)
 const stage=$('stage'),score=$('score'),action=$('action'),copy=$('copy'),controls=$('controls')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 let mode='loading', clock=0, last=-1, began=0, pausedAt=0, active=false, resume=false
-let muted=false, frozen=false, phase=0, raf=0
+let muted=false, phase=0, raf=0
 const idleAt=performance.now()
+if(theatre.enabled){
+ theatre.boot()
+}else{
+ initInvitation()
+}
+function initInvitation(){
+ world.addEventListener('pointermove',pageant.point)
+ world.addEventListener('pointerdown',e=>{
+  if(mode==='play'&&clock>=8.62&&e.isPrimary!==false){
+   pageant.point(e)
+   if(pageant.respond())foley.cue('fish')
+  }
+ })
+ gallery.init()
 function layout(t){
  const start=t<0, end=t>=6.13, settled=t>=8.62
  stage.classList.toggle('end',end)
@@ -11,6 +25,7 @@ function layout(t){
  $('skip').hidden=start||t>=7.3
  $('again').hidden=!settled
  $('crafts').hidden=!settled
+ $('submitWork').hidden=!(start||settled)
  $('brand').style.opacity=start?1:max(1-smooth(0,.27,t),smooth(7.48,8.4,t))
  copy.style.opacity=start?1:max(1-smooth(0,.32,t),smooth(7.21,7.65,t))
  controls.style.opacity=start?1:max(1-smooth(0,.24,t),smooth(8.07,8.74,t))
@@ -18,7 +33,7 @@ function layout(t){
  const title=end?'展开请柬':reduced?'查看邀请':'点亮鱼灯'
  if(action.firstElementChild.textContent!==title){
   action.firstElementChild.textContent=title
-  $('hint').textContent=end?'文萃楼 J911　·　静候君来':reduced?'已减弱动态效果':'轻触开启　·　建议佩戴耳机'
+  $('hint').textContent=end?'文萃楼 J911　·　静候君来':'12 月 19 日　·　文萃楼 J911'
  }
  for(const [i,el] of [...document.querySelectorAll('h1 span')].entries()){
   const p=end?out(7.36+i*.19,7.98+i*.19,t):1
@@ -29,7 +44,7 @@ function layout(t){
 function present(t,idle=phase){draw(t,idle);layout(t)}
 function queueFrame(){cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 function tick(now){
- if(frozen||document.hidden)return
+ if(document.hidden)return
  if(mode==='idle'){
    if(!reduced&&now-last>=32){draw(-1,(now-idleAt)/1000);last=now}
  }else if(mode==='play'){
@@ -43,7 +58,7 @@ function tick(now){
 }
 function play(){
  if(mode==='loading')return
- foley.enable();puppet.reset()
+ foley.enable();pageant.reset()
  phase=mode==='idle'&&!reduced?(performance.now()-idleAt)/1000:0
  clock=reduced?9:0;mode='play';active=false
  score.currentTime=clock;score.muted=muted
@@ -103,10 +118,11 @@ window.addEventListener('resize',()=>{
 resize()
 Promise.all([preload(),document.fonts.ready]).then(()=>{
  // Prime both texture sets before the first beat. Present the cover in this same frame.
- if(!reduced)hero(7)
+ if(!reduced)draw(9)
  mode='idle';present(-1);queueFrame()
 }).catch(()=>{
  $('hint').textContent='画面载入失败，轻触查看活动信息'
  action.disabled=false;action.firstElementChild.textContent='展开请柬'
  action.onclick=()=>guide.invite()
 })
+}

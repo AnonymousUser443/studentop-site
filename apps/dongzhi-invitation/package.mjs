@@ -17,15 +17,13 @@ for (const f of [...files,...resources.map(name=>'assets/'+name)]) {
 let standalone=read('index.html')
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style>')
   .replace(/<script src="([a-z]+).js"><\/script>/g,(_,name)=>'<script>'+read(name+'.js')+'</script>')
-const images={}
 for (const f of resources){
   const ext=path.extname(f)
   if(ext==='.txt'){standalone+='\n<!-- '+read('assets/'+f)+' -->';continue}
-  const mime={'.woff2':'font/woff2','.mp3':'audio/mpeg','.webp':'image/webp'}[ext]
+  const mime={'.woff2':'font/woff2','.mp3':'audio/mpeg','.webp':'image/webp','.png':'image/png'}[ext]
   const data='data:'+mime+';base64,'+fs.readFileSync(path.join(root,'assets',f)).toString('base64')
-  if(ext==='.webp'&&!['paper','pouch','mallet','message'].includes(path.basename(f,ext)))images[path.basename(f,ext)]=data
   standalone=standalone.replaceAll('assets/'+f,()=>data)
 }
-standalone=standalone.replace("'assets/'+id+'.webp'",()=>JSON.stringify(images)+'[id]')
 if(standalone.includes('assets/')||standalone.includes('<script src='))throw Error('Unresolved local dependencies')
-fs.writeFileSync(path.join(destination,'冬至雅集-V3-冬窗寄信.html'),standalone)
+fs.writeFileSync(path.join(destination,'冬至雅集-欢迎页.html'),standalone)
+fs.writeFileSync(path.join(destination,'冬至雅集-现场大屏.html'),standalone.replace('<body>','<body data-show>'))

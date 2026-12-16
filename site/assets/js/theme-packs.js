@@ -71,6 +71,7 @@ window.AIDEN_THEME_PACKS = [
       'liyun-moyuan': 'assets/img/system/liyun-moyuan.svg',
       'zhuiguang-memory': 'assets/img/system/zhuiguang-memory.svg',
       'dongzhi': 'assets/img/system/dongzhi.svg',
+      'dongzhi-show': 'assets/img/system/dongzhi-show.svg',
       'riyun-defense': 'assets/img/system/riyun-defense.svg',
       'rpi-task-manager': 'assets/img/system/rpi-task-manager.svg',
       'theme-manager': 'assets/img/system/theme-manager.svg',

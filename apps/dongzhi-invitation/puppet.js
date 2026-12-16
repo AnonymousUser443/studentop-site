@@ -17,58 +17,49 @@ const puppet=(()=>{
   float t=motion.x;
   float tap=motion.w;
   vec2 q=uv, look=motion.yz;
-  float wind=sin(2.1*t);
   float breath=sin(t*1.88);
+  // 0 host, 1 scholar, 2 dragon, 3 fish. Each has independent attachment points.
   if(part==0){
-   // Collar pinned at left, flexing in two waves with different phases.
-   float u=uv.x;
-   float s=sin(3.2*t-7.5*u+uv.y);
-   q.y+=pow(u,1.1)*(.115*s+.062*sin(5.2*t-10.*u)-.116*tap);
-   q.x+=u*.022*cos(t*2.7-u*6.);
+   vec2 base=vec2(.46,.49);
+   float neck=smoothstep(.22,.32,uv.x)*(1.-smoothstep(.55,.71,uv.x))*(1.-smoothstep(.44,.56,uv.y));
+   q+=neck*(rot(.021*sin(1.43*t)+.049*look.x+.046*tap)*(uv-base)+base-uv);
+   q+=(1.-smoothstep(.44,.96,uv.y))*vec2(.004*sin(1.21*t)+.007*look.x,-.005*breath+.007*look.y);
+   q.x+=.01*sin(2.35*t+.3)*(1.-smoothstep(.024,.16,uv.y));
+   q.x+=local(uv-vec2(.325,.427),vec2(.032,.065))*.009*sin(2.87*t);
+   q.y+=local(uv-vec2(.609,.265),vec2(.067,.14))*.011*sin(t*2.7-uv.x*12.);
+   float arm=(1.-smoothstep(.23,.37,uv.x))*(1.-smoothstep(.6,.97,uv.y));
+   q+=arm*vec2(.006*cos(t*1.54),.014*sin(t*1.54)-.049*tap);
+   // Travelling waves start beyond the scarf knot. Offset the two tails.
+   float end=smoothstep(.605,.99,uv.x)*smoothstep(.16,.32,uv.y);
+   float seam=.647-.25*uv.x;
+   float a=t*2.05-uv.x*9.8-.64*smoothstep(seam-.046,seam+.075,uv.y);
+   q+=end*vec2(.012*cos(a),.039*sin(a)+.014*sin(a*1.63)-.045*tap);
+  }else if(part==1){
+   vec2 base=vec2(.505,.382);
+   float head=1.-smoothstep(.32,.427,uv.y);
+   q+=head*(rot(.027*sin(t*1.53)+look.x*.057+.061*tap)*(uv-base)+base-uv);
+   q+=(1.-smoothstep(.34,.93,uv.y))*vec2(.005*sin(1.49*t)+.008*look.x,-.005*breath+.005*look.y);
+   q.x+=.009*sin(2.62*t+.32)*(1.-smoothstep(.03,.12,uv.y));
+   q.x+=local(uv-vec2(.351,.32),vec2(.039,.052))*.009*cos(3.11*t);
+   q.y+=local(uv-vec2(.716,.181),vec2(.067,.12))*.008*sin(t*2.7-uv.x*12.);
+   q.y+=(1.-smoothstep(.025,.255,uv.x))*.024*sin(2.25*t+uv.x*7.+smoothstep(.49,.67,uv.y))*smoothstep(.38,.49,uv.y)*(1.-smoothstep(.69,.79,uv.y));
+   // Both hands and the entire scroll share a rigid displacement.
+   q.y-=smoothstep(.375,.493,uv.y)*(1.-smoothstep(.836,.976,uv.y))*smoothstep(.155,.273,uv.x)*(.007*sin(t*1.88-.32)+.026*tap);
+  }else if(part==2){
+   float tail=smoothstep(.41,.91,uv.x);
+   q.y+=tail*(.086*sin(t*2.4-uv.x*6.)-.042*tap);
+   q.x+=tail*.026*sin(t*2.4-uv.x*6.+1.45);
+   vec2 base=vec2(.295,.478);
+   q+=(1.-smoothstep(.27,.47,uv.x))*(rot(.042*sin(t*1.87)+.062*tap-.045*look.y)*(q-base)+base-q);
+   q.y+=local(uv-vec2(.23,.62),vec2(.116,.083))*.02*sin(t*2.35);
+   q.y+=local(uv-vec2(.47,.26),vec2(.095,.16))*.025*cos(t*3.);
+  }else{
+   float tail=1.-smoothstep(.02,.65,uv.x);
+   q.y+=tail*(.098*sin(3.4*t+uv.x*8.+uv.y*2.)+.039*sin(5.2*t+uv.x*14.));
+   q.x+=tail*.024*cos(3.48*t+uv.x*9.);
+   q.x+=smoothstep(.63,.9,uv.y)*.031*sin(t*3.1);
   }
-  if(part==1){
-   vec2 p=q*vec2(1024.,1536.);
-   float shoulder=1.-smoothstep(395.,938.,p.y);
-   p.y-=breath*6.5*shoulder;
-   p.x+=4.*sin(1.6*t+.3)*shoulder;
-   float head=(1.-smoothstep(375.,455.,p.y))*smoothstep(338.,445.,p.x);
-   vec2 center=vec2(630.,415.);
-   float nod=.036*sin(t*1.7)+look.x*.068+.055*tap;
-   vec2 tilted=rot(nod)*(p-center)+center;
-   p+=head*(tilted-p+vec2(look.x*8.,look.y*11.+2.5*breath+tap*12.));
-   float curl=1.-smoothstep(55.,175.,p.y);
-   p.x+=curl*(11.*sin(t*2.7+.5)+7.*cos(t*3.4)+tap*11.);
-   p.y+=curl*5.*sin(t*2.6);
-   float tassel=local(p-vec2(458.,365.),vec2(52.,52.));
-   p.x+=tassel*9.*sin(3.55*t+.8);
-   float hair=local(p-vec2(825.,232.),vec2(90.,123.));
-   p.y+=hair*(7.*sin(4.1*t-p.x*.025)+5.*wind);
-   float arm=(1.-smoothstep(184.,490.,p.x))*(1.-smoothstep(655.,800.,p.y));
-   vec2 elbow=vec2(430.,520.);
-   vec2 wrist=vec2(296.,520.);
-   vec2 moved=rot(.038*wind+tap*.078-look.y*.057)*(p-elbow)+elbow;
-   moved+= (1.-smoothstep(190.,309.,p.x))*(rot(.035*sin(2.1*t-.6)+tap*.066)*(p-wrist)+wrist-p);
-   p+=arm*(moved-p);
-   p.y+=local(p-vec2(894.,845.),vec2(142.,220.))*12.*sin(3.*t-.02*p.x);
-   q=p/vec2(1024.,1536.);
-  }
-  if(part==2){
-   float k=1.-smoothstep(.12,.92,uv.y);
-   q.x+=k*(.033*sin(t*2.8-uv.y*6.)+.021*cos(3.9*t+uv.x*7.));
-   q.y+=k*(.045*sin(2.5*t-uv.x*8.)+.021*sin(t*4.6-uv.x*12.));
-   q.y+=.013*sin(3.6*t+uv.x*12.)*smoothstep(.3,.58,abs(uv.x-.5));
-  }
-  if(part==3){
-   vec2 p=q*vec2(1296.,1184.);
-   float head=1.-smoothstep(514.,795.,p.y);
-   vec2 base=vec2(676.,640.);
-   p+=head*(rot(.042*sin(t*1.95)+.078*look.x)*(p-base)+base-p);
-   p.y-=head*(9.*sin(t*2.2)-8.*look.y);
-   float tail=smoothstep(814.,1080.,p.x)*smoothstep(540.,654.,p.y);
-   p.x+=tail*25.*cos(t*2.9-p.y*.005);
-   p.y+=tail*24.*sin(t*3.5+p.x*.003);
-   q=p/vec2(1296.,1184.);
-  }
+
   vec2 pos=rot(turn)*((q-pivot)*rect.zw)+pivot*rect.zw+rect.xy;
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
  }`
@@ -79,42 +70,91 @@ const puppet=(()=>{
  uniform float blink;
  uniform mediump int part;
  varying vec2 tex;
- vec4 lid(vec4 col,vec2 dim,vec4 eye,float angle){
-   vec2 p=tex*dim-eye.xy;
-   float x=p.x/eye.z;
-   float y=(p.y-angle*p.x)/eye.w;
-   if(abs(x)>1.13||abs(y)>1.32)return col;
-   float arc=.51*x*x;
-   float boundary=mix(-1.19+arc,.56-arc,blink);
-   float mask=(1.-smoothstep(.91,1.09,abs(x)))*(1.-smoothstep(1.,1.25,abs(y)));
-   vec2 uv=tex-vec2(2.5*motion.y,1.75*motion.z)/dim;
-   vec4 iris=texture2D(sprite,uv);
-   vec4 skin=texture2D(sprite,vec2((eye.x+p.x*.48)/dim.x,(eye.y+angle*p.x+eye.w*1.28)/dim.y));
-   if(part==1)skin=mix(vec4(1.,.832,.688,1.),vec4(.94,.639,.44,1.),.37+.31*y+.17*x);
-   vec4 lid=mix(skin,iris,smoothstep(boundary-.04,boundary+.04,y));
-   float stroke=(1.-smoothstep(.065,.18,abs(y-boundary)))*(1.-smoothstep(.84,1.05,abs(x)));
-   lid=mix(lid,vec4(.25,.12,.06,1.),stroke);
-   return mix(col,mix(iris,lid,smoothstep(.02,.32,blink)),mask);
+ uniform sampler2D closed;
+ uniform vec4 eyeA,eyeB;
+ uniform vec2 atlas;
+ uniform vec4 patch;
+ uniform sampler2D writing;
+ uniform float reveal;
+ vec4 eyelid(vec4 original,vec4 eye){
+   vec2 d=(tex*atlas-eye.xy)/eye.zw;
+   float mask=1.-smoothstep(.73,1.,length(d));
+   if(mask<=0.) return original;
+   // Track each painted lash. Move the leading edge only, leaving the
+   // brow and hair fixed. Finish on the closed drawing with no open iris.
+   float slope=part==0?-.29:(eye.x<600.?.22:.32);
+   float lash=(part==0?.25:.29)+slope*d.x+(part==0?-.049:.077)*d.x*d.x;
+   if(part==2)lash=.018+.12*d.x+.42*d.x*d.x;
+   float travel=(1.-blink)*.87*(1.-.46*d.x*d.x);
+   float below=d.y+travel-lash;
+   vec2 source=tex;
+   source.y+=travel*eye.w/atlas.y*(1.-smoothstep(.22,.65,abs(below)))*(1.-smoothstep(.61,.95,abs(d.x)));
+   float cut=max(1.-smoothstep(.115,.245,below),smoothstep(.52,.9,blink));
+   return mix(original,texture2D(closed,(source-patch.xy)/patch.zw),mask*cut*smoothstep(.01,.18,blink));
  }
  void main(){
   vec4 pixel=texture2D(sprite,tex);
-  if(part==1 && tex.y<.24){
-   pixel=lid(pixel,vec2(1024.,1536.),vec4(554.,310.,19.,16.),-.24);
-   pixel=lid(pixel,vec2(1024.,1536.),vec4(643.,294.,29.,15.),-.035);
+  if(blink>.001){
+   pixel=eyelid(pixel,eyeA);
+   pixel=eyelid(pixel,eyeB);
   }
-  if(part==3 && tex.y<.5){
-   pixel=lid(pixel,vec2(1296.,1184.),vec4(460.,390.,32.,46.),-.32);
-   pixel=lid(pixel,vec2(1296.,1184.),vec4(634.,426.,50.,43.),.22);
+  if(part==1 && reveal>0.){
+   vec2 at=(tex*atlas-vec2(433.,802.))/vec2(524.,316.);
+   if(at.x>=0. && at.x<=1. && at.y>=0. && at.y<=1.){
+    vec4 mark=texture2D(writing,at);
+    float show=smoothstep(at.x,at.x+.08,reveal*1.08);
+    pixel=pixel*(1.-mark.a*show)+mark*show;
+   }
   }
   gl_FragColor=pixel;
  }`
- let gl,mesh,loc,program,textures=[],ready=false
- let aim=[0,0],look=[0,0],touched=-12,spark=-12
- let surface=document.createElement('canvas')
- const blinkAt=(t,period)=>{
-  const b=t%period
-  return smooth(0,.085,b)*(1-smooth(.113,.24,b))
+ // Print once in the source coordinates of the curved sheet. In WebGL the
+ // inscription uses the same UVs as the paper and follows every small gesture.
+ function inscription(line){
+  const sheet=document.createElement('canvas')
+  sheet.width=524;sheet.height=316
+  const g=sheet.getContext('2d')
+  g.textBaseline='middle';g.textAlign='center'
+  g.font=(line.length===2?148:100)+'px Brush,Song,serif'
+  g.fillStyle='#264d44'
+  const pos=line.length===2?[[175,181,-.193],[329,141,-.31]]:
+    [[84,200,-.115],[187,183,-.18],[294,155,-.27],[397,119,-.37]]
+  for(const [i,ch] of [...line].entries()){
+    const [x,y,angle]=pos[i]
+    g.save();g.translate(x,y);g.rotate(angle);g.fillText(ch,0,0);g.restore()
+  }
+  g.translate(425,184);g.rotate(-.32);g.scale(1.45,1.45);g.fillStyle='#ac3e24';g.fillRect(-10,-11,20,22)
+  g.font='17px Brush,serif';g.fillStyle='#fff4cc';g.fillText('冬',0,0)
+  return sheet
  }
+ const marks=[]
+ function printScroll(){
+  marks[1]=inscription('一灯赴约');marks[2]=inscription('冬至')
+ }
+ let gl,mesh,loc,program,textures=[],rests=[],letters=[],ready=false
+ const sources=()=>[art.host,art.scholar,art.dragon,art.carp]
+ let surface=document.createElement('canvas')
+ // Unequal intervals and a short hold. No two independent blink loops can collide.
+ function blinkAt(t){
+  const b=(t+19)%19
+  for(const when of [2.35,6.96,12.65,16.19]){
+   const v=b-when
+   if(v>=0&&v<.236)return smooth(0,.081,v)*(1-smooth(.111,.236,v))
+  }
+  return 0
+ }
+ // Each rest texture contains only the eye strip of a matching painted pose.
+ // [source width, height, crop left, top, width, height] in original pixels.
+ const patches=[
+  [1474,1067,500,280,247,166],
+  [1086,1448,467,324,292,164],
+  [1536,1024,195,240,320,180]
+ ]
+ const eyes=[
+  [563,397,32,32,662,349,58,40],
+  [550,383,58,40,688,422,47,38],
+  [262,319,40,43,410,337,68,54]
+ ]
  function compile(type,s){
    const shader=gl.createShader(type)
    gl.shaderSource(shader,s);gl.compileShader(shader)
@@ -132,8 +172,9 @@ const puppet=(()=>{
    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
    gl.useProgram(program)
    const u=n=>gl.getUniformLocation(program,n)
-   loc={rect:u('rect'),size:u('size'),pivot:u('pivot'),turn:u('turn'),motion:u('motion'),part:u('part'),blink:u('blink')}
-   const cols=46,rows=66,vertices=[],indices=[]
+   loc={rect:u('rect'),size:u('size'),pivot:u('pivot'),turn:u('turn'),motion:u('motion'),part:u('part'),blink:u('blink'),eyeA:u('eyeA'),eyeB:u('eyeB'),atlas:u('atlas'),patch:u('patch'),reveal:u('reveal')}
+   gl.uniform1i(u("closed"),1);gl.uniform1i(u("writing"),2)
+   const cols=76,rows=86,vertices=[],indices=[]
    for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++){
     vertices.push(x/cols,y/rows)
     const i=y*(cols+1)+x,j=i+cols+1
@@ -147,87 +188,66 @@ const puppet=(()=>{
    const at=gl.getAttribLocation(program,'uv')
    gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0)
    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
-   textures=[art.scarf,art.figure,art.fish,art.dragon].map(image=>{
+   const upload=image=>{
+     if(!image)return null
      const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx)
      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
      for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)
      for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR)
      return tx
-   })
+   }
+   letters=marks.map(upload)
+   textures=sources().map(upload)
+   rests=[art.hostLids,art.scholarLids,art.dragonLids].map(upload)
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
    ready=true
   }catch(e){ready=false;console.warn('Using the layered Canvas renderer.',e.message)}
  }
  surface.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false})
  surface.addEventListener('webglcontextrestored',init)
- function frame(t,dragon=false){
-   // Keep the drawing buffer allocated across the moon-to-hero transition.
-   const res=Math.min(1120,Math.max(650,Math.round(world.width*(wide?.78:1.37))))
-   if(surface.width!==res){surface.width=res;surface.height=Math.round(res*1.34)}
-   if(dragon)gl.viewport(0,surface.height-416,416,416)
-   else gl.viewport(0,0,surface.width,surface.height)
-   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
-   gl.uniform2f(loc.size,1024,dragon?1024:1372)
-   gl.uniform4f(loc.motion,t,look[0],look[1],pulse(t))
-   gl.uniform1f(loc.blink,reduced?0:max(blinkAt(t+(dragon?2.03:.52),3.86),blinkAt(t+3.47,8.66)))
- }
- function paint(part,x,y,w,h,turn=0,px=.5,py=.5){
+ let currentTime=0
+ function paint(part,x,y,w,h,turn=0,px=.5,py=.5,mark=0,progress=0){
    gl.uniform1i(loc.part,part);gl.uniform4f(loc.rect,x,y,w,h)
    gl.uniform1f(loc.turn,turn);gl.uniform2f(loc.pivot,px,py)
-   gl.bindTexture(gl.TEXTURE_2D,textures[part]);gl.drawElements(gl.TRIANGLES,mesh,gl.UNSIGNED_SHORT,0)
- }
- function pulse(t){
-   const dt=t-spark
-   return smooth(0,.36,dt)*(1-smooth(.36,.84,dt))-.14*smooth(.6,.86,dt)*(1-smooth(.86,1.23,dt))
- }
- function reset(){aim=[0,0];look=[0,0];touched=spark=-12}
- function update(t){
-   const fall=1-smooth(1.3,3.1,t-touched)
-   for(let i=0;i<2;i++)look[i]+=(aim[i]*fall-look[i])*.15
- }
- function companion(t,x,y,w,h){
-   if(!ready||reduced){c.drawImage(art.dragon,x,y,w,h);return}
-   update(t);frame(t,true);paint(3,0,24,1024,976)
-   c.drawImage(surface,0,0,416,416,x,y-h*24/976,w,h*1024/976)
- }
- function cast(t,w){
-   update(t)
-   const tap=pulse(t),a=1-out(6.38,7.9,t)
-   const dx=look[0]*14,dy=look[1]*9
-   const pose=[61+dx-118*a,148+dy+100*a,938,1407,-.011*sin(1.72*t),.62,.6]
-   const scarf=[671+dx,351+dy+102*a-6*sin(1.88*t),623,208,-.64+.118*sin(2.3*t)+a*.43,.03,.68]
-   const fish=[-180+sin(1.47*t)*24+dx*2-129*a-25*tap,-48+sin(2*t)*23+dy*1.8-115*a-72*tap,813,542,.068*sin(2.21*t)-tap*.18,.62,.82]
-   if(ready){
-     frame(t)
-     paint(0,...scarf);paint(1,...pose);paint(2,...fish)
-     c.drawImage(surface,0,0,1024,1372)
-   }else{
-     // GPU unavailable: retain all separate layers, articulation at collar and fish, and tap response.
-     const layer=(img,[x,y,w,h,angle,px,py])=>{
-       stack(x+px*w,y+py*h,1,angle);c.drawImage(img,-px*w,-py*h,w,h);c.restore()
-     }
-     layer(art.scarf,scarf);layer(art.figure,pose);layer(art.fish,fish)
+   const blink=reduced||!rests[part]?0:blinkAt(currentTime+(part===2?1.49:0))
+   gl.uniform1f(loc.blink,blink)
+   if(blink||mark){
+    const pair=eyes[part]
+    const [pw,ph,x,y,cw,ch]=patches[part]
+    gl.uniform4f(loc.patch,x/pw,y/ph,cw/pw,ch/ph)
+    gl.uniform2f(loc.atlas,pw,ph)
+    gl.uniform4fv(loc.eyeA,pair.slice(0,4));gl.uniform4fv(loc.eyeB,pair.slice(4))
    }
-   glow(fish[0]+490,fish[1]+427,155,'#ff8226',.24+.11*sin(t*2.1))
-   if(t-spark<1.2&&t>=spark){
-    const u=range(spark,spark+1.2,t)
-    for(let i=0;i<22;i++){
-      const n=i*tau/22,k=(55+i%5*39)*out(0,1,u)
-      shine(299+k*cos(n),511+k*sin(n)-u*125,(9+i%4*3)*(1-u),1-u)
+   gl.uniform1f(loc.reveal,progress)
+   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,letters[mark]||textures[part])
+   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,rests[part]||textures[part])
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[part]);gl.drawElements(gl.TRIANGLES,mesh,gl.UNSIGNED_SHORT,0)
+ }
+ // Coordinates use either the projection stage or the mobile viewport.
+ function project(t,layers,response=0,gaze=[0,0],width=1600,height=900){
+  if(!ready||reduced){
+   const images=sources()
+   for(const [part,x,y,w,h,a=0,px=.5,py=.5,mark=0,progress=0] of layers){
+    stack(x+px*w,y+py*h,1,a);c.drawImage(images[part],-px*w,-py*h,w,h)
+    if(mark){
+     c.globalAlpha*=progress
+     c.drawImage(marks[mark],w*(433/1086-px),h*(802/1448-py),w*524/1086,h*316/1448)
     }
+    c.restore()
    }
- }
- function point(e){
-  if(reduced||mode!=='play'||clock<8.62)return
-  const box=posterBox(clock)
-  aim=[max(-1,min(1,(e.clientX-box.x-box.w*.6)/box.w*2.8)),max(-1,min(1,(e.clientY-box.y-box.w*.45)/box.w*2))]
-  touched=clock
-  // Never interrupt the follow-through or re-seed the current particle burst.
-  if(e.type==='pointerdown'&&e.isPrimary!==false&&clock-spark>=1.32){
-   spark=clock;foley.cue('fish')
+   return
   }
+  // Match the actual projected scale, including the cropped mobile tracking shot.
+  // Keep the buffer allocation stable throughout camera zooms.
+  const density=min(max(world.width/width,world.height/height),2048/max(width,height))
+  const res=Math.round(width*density),heightPx=Math.round(height*density)
+  if(surface.width!==res||surface.height!==heightPx){surface.width=res;surface.height=heightPx}
+  gl.viewport(0,0,res,surface.height)
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
+  gl.uniform2f(loc.size,width,height)
+  currentTime=t;gl.uniform4f(loc.motion,t,gaze[0],gaze[1],response)
+  for(const layer of layers)paint(...layer)
+  c.drawImage(surface,0,0,width,height)
  }
- world.addEventListener('pointermove',point)
- world.addEventListener('pointerdown',point)
- return {reset,init,cast,companion,get ready(){return ready}}
+ return {init,project,printScroll,get ready(){return ready}}
 })()

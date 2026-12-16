@@ -1,5 +1,7 @@
 # 统一换行：仓库内一律 LF，Windows 检出时按需转换
 * text=auto
+apps/dongzhi-mobile-v3/index.html text eol=lf
+apps/dongzhi-mobile-v3/assets/*-OFL.txt text eol=lf -whitespace
 *.sh        text eol=lf
 *.conf      text eol=lf
 *.md        text eol=lf
@@ -44,6 +46,11 @@ apps/aidenos-music/licenses/*.txt text eol=lf -whitespace
 apps/aidenos-music/src/vendor/folia/** text eol=lf -whitespace
 site/assets/js/music/chunks/*.js text eol=lf -whitespace
 # Asset manifests hash license bytes too; make Windows/Linux checkouts identical.
+apps/dongzhi-invitation/index.html text eol=lf
+apps/dongzhi-invitation/assets/*-OFL.txt text eol=lf -whitespace
+# Preserve the exact line endings of the two already-published mobile files.
+apps/dongzhi-mobile-v3/scene.js -text whitespace=cr-at-eol
+apps/dongzhi-mobile-v3/style.css -text whitespace=cr-at-eol
 apps/liyun-explorer/public/assets/fonts/*-OFL.txt text eol=lf -whitespace
 apps/liyun-explorer/public/assets/fonts/DejaVu-LICENSE.txt text eol=lf -whitespace
 apps/liyun-moyuan/public/fonts/OFL-*.txt text eol=lf -whitespace

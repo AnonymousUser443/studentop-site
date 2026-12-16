@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#062322">
+<meta name="theme-color" content="#fff1cc">
 <title>剪彩佩香 · 暖冬迎至｜理韵文化协会冬至雅集</title>
-<meta name="description" content="知野和知言捎来一封冬日请柬。点亮鱼灯，赴一场剪纸、香囊与艾草锤之约。">
-<link rel="icon" href="assets/zhiyan.webp" type="image/webp">
+<meta name="description" content="12 月 19 日，知野和知言邀你来文萃楼 J911，剪窗花、系香囊、画冬至日历。">
+<link rel="icon" href="assets/dragon.webp" type="image/webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +18,7 @@
 <div id="copy">
 <div id="orn"><i></i><span>剪彩佩香　暖冬迎至</span><i></i></div>
 <h1 aria-label="冬至雅集"><span>冬</span><span>至</span><span>雅</span><span>集</span><em>丙午</em></h1>
-<div id="date">12 月 19 日　周六（暂定）</div>
+<div id="date">12 月 19 日　周六</div>
 </div>
 <nav id="crafts" hidden aria-label="提前试玩冬至手作"></nav>
 <div id="controls">
@@ -26,6 +26,7 @@
 <div id="hint" aria-live="polite">正在备好这一盏灯</div>
 </div>
 <button id="again" hidden aria-label="重看序章">↺　重看</button>
+<button id="submitWork" hidden>作品投稿</button>
 </main>
 <dialog id="study" aria-labelledby="topic">
 <section class="sheet">
@@ -43,25 +44,45 @@
 <dialog id="letter" aria-labelledby="heading">
 <section class="sheet">
 <button class="dismiss" id="close" aria-label="合上请柬">×</button>
-<div class="picture"><img src="assets/message.webp" alt="知言衔来一封朱红请柬"><div class="flecks"></div></div>
+<div class="picture"><img src="assets/message.webp" alt="知言捧来一封朱红请柬"><div class="flecks"></div></div>
 <div class="page">
 <div class="kicker">北 京 理 工 大 学 理 韵 文 化 协 会　敬 邀</div>
 <header><h2 id="heading">冬至雅集</h2><span>请柬</span></header>
 <p class="note">“言言说，它给你留了个靠窗的位置。”<small>—— 知野</small></p>
 <div id="souvenir"></div>
-<dl><dt>相约</dt><dd>12 月 19 日　周六（暂定）</dd>
+<dl><dt>相约</dt><dd>12 月 19 日　周六</dd>
 <dt>赴会</dt><dd>文萃楼 J911</dd><dt>席位</dt><dd>计划招募 60 人</dd></dl>
-<p class="foot">报名请留意「第二课堂」及活动推送<br>具体时间、地点以正式通知为准</p>
+<p class="foot">剪纸与日历手绘区　·　香囊区<br>时段与报名请留意「第二课堂」及活动推送</p>
 <div class="route"><button id="return">合上请柬</button><button id="save">生成纪念卡</button></div>
 </div>
 <div class="fold left"></div><div class="fold right"></div><div class="seal" aria-hidden="true">冬至</div>
 </section></dialog>
 <dialog id="keepsake" aria-label="我的冬至岁时卡"><button class="dismiss" aria-label="返回请柬">×</button><img id="card" alt="我的冬至雅集纪念卡"><div class="route"><button id="backLetter">返回请柬</button><a id="download" download="冬至雅集-岁时卡.png">保存图片</a></div><small>也可长按上方图片保存</small></dialog>
+<dialog id="post" aria-labelledby="postTitle">
+<form class="sheet" id="upload">
+<button type="button" class="dismiss" aria-label="返回雅集">×</button>
+<button type="button" id="viewWorks" hidden>看作品展</button>
+<header><h2 id="postTitle">鱼灯寄画</h2></header>
+<p id="postHint">12 月 19 日，在这里投递你的手作照片。</p>
+<label id="choosePhoto"><input type="file" accept="image/*" id="photo" required>
+<img alt="作品预览" id="thumb" hidden><span>拍摄或选择一张作品照片</span></label>
+<label class="line">题名<input id="caption" maxlength="24" placeholder="给作品取个名字（选填）"></label>
+<label class="line">署名<input id="author" maxlength="12" placeholder="留空即匿名"></label>
+<label class="permission"><input id="consent" type="checkbox" required> 这是我的作品，同意审核后在活动网页和大屏公开展示。请避开人脸和个人信息。</label>
+<div role="status" id="receipt"></div>
+<div class="route"><button id="cancelPost" type="button">返回雅集</button><button id="send" disabled>投给鱼灯</button></div>
+</form></dialog>
+<dialog id="album" aria-label="冬至作品展"><button class="dismiss" aria-label="关闭作品展">×</button>
+<h2>满窗生花</h2><div id="photos"></div></dialog>
 <audio id="score" preload="auto" playsinline src="assets/letter.mp3"></audio>
 <script src="scene.js"></script>
 <script src="puppet.js"></script>
 <script src="sound.js"></script>
 <script src="guide.js"></script>
+<script src="gallery.js"></script>
+<script src="pageant.js"></script>
+<script src="panorama.js"></script>
+<script src="show.js"></script>
 <script src="player.js"></script>
 </body>
 </html>

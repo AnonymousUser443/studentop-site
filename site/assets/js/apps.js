@@ -64,6 +64,12 @@
     shortcutHint: '理韵文化协会 · 打开冬至雅集请柬',
     keywords: 'dongzhi 冬至 雅集 理韵 知野 剪纸 香囊 艾草锤'
   });
+  defs.push({
+    id: 'dongzhi-show', title: '冬至雅集 · 现场大屏', desktopLabel: '冬至大屏',
+    icon: 'dongzhi-show', external: 'https://studentop.cn:14355/dongzhi/show/',
+    shortcutHint: '打开冬至雅集现场演出，按 F 全屏，方向键切幕',
+    keywords: 'dongzhi 冬至 雅集 理韵 知野 现场 大屏 演出 迎宾 问答 投影'
+  });
   if (!defs.some(function (def) { return def.id === 'riyun-defense'; })) {
     defs.push({
       id: 'riyun-defense',
