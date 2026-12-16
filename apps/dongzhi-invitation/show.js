@@ -17,7 +17,7 @@ const theatre=(()=>{
  let nav,photo,qr,sub,note,heading,tag,refreshing=false
  let works=[],cursor=0,showing='',updated=0
  const wall=()=>i===cues.length-1
- const local=location.protocol==='file:'
+ const local=location.protocol==='file:'||document.body.dataset.gallery==='samples'
  const quiz=()=>i===2||i===4
  const label=()=>['点亮鱼灯','启程问冬','揭晓答案','再问一题','揭晓答案','围炉夜话','去剪窗花','去系香囊','看作品展','下一幅'][i]
  let delay=0,previous=null,pattern=0,cutAt=-1000,unlocked=0,torch=0,workToken=0
@@ -352,7 +352,7 @@ const theatre=(()=>{
   try{
    await Promise.all([preload(true),document.fonts.ready])
    ready=true;$('advance').disabled=false;cue(0);unlocked=0;tick(performance.now())
-   setInterval(refresh,4000)
+   if(!local)setInterval(refresh,4000)
   }catch(error){console.error(error);heading.textContent='画面载入失败，请刷新重试'}
  }
  return {enabled,boot}

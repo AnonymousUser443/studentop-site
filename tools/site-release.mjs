@@ -3,11 +3,12 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, realpathSync, lstatSync, readdirSync, readFileSync, mkdirSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {files as invitationFiles, resources} from '../apps/dongzhi-invitation/public.mjs';
+import * as mobile from '../apps/dongzhi-mobile-v3/public.mjs';
+import * as projection from '../apps/dongzhi-invitation/public.mjs';
 const FORMAT = 1;
 const SCHEMA = 'aiden-public-site-release-v2';
 const ID = /^[a-f0-9]{24}$/;
-const HTML = ['index.html', 'projects/index.html', 'projects/music-workstation/index.html', 'task-manager/index.html', 'dongzhi/index.html'];
+const HTML = ['index.html', 'projects/index.html', 'projects/music-workstation/index.html', 'task-manager/index.html', 'dongzhi/index.html', 'dongzhi/show/index.html'];
 const ASSET_DIRS = 'css|js|img|fonts|audio|media';
 const ASSET = new RegExp('^assets/(?:' + ASSET_DIRS + ')/');
 const ROOT_WORKER_ASSET = /^assets\/beat-this\.worker-[A-Za-z0-9_-]+\.js$/;
@@ -31,6 +32,29 @@ function canonicalPath(value) {
   let parent=path.resolve(value); const rest=[];
   while(!existsSync(parent)) {rest.unshift(path.basename(parent));const next=path.dirname(parent);if(next===parent)throw new Error('No accessible output ancestor.');parent=next;}
   return path.resolve(realpathSync(parent),...rest);
+}
+function addDongzhi(files, folder, manifest, entry, namespace, show=false) {
+  const app=realpathSync(fileURLToPath(new URL('../apps/'+folder,import.meta.url)));
+  const prefix='assets/media/'+namespace+'/';
+  let html=readFileSync(safeFile(app,'index.html'),'utf8')
+    .replace('<head>', '<head><base href="/'+prefix+'">');
+  if(show) {
+    if(!html.includes('<body>')) throw new Error('Missing projection entry marker');
+    html=html.replace('<body>', '<body data-show data-gallery="samples">')
+      .replace(/<title>.*?<\/title>/, '<title>冬至雅集 · 现场大屏｜理韵文化协会</title>');
+  }
+  for(const file of [...manifest.files,...manifest.resources.map(r=>'assets/'+r)]) {
+    if(file==='index.html') continue;
+    const data=readFileSync(safeFile(app,file));
+    if(file.endsWith('-OFL.txt')) {
+      html+='\n<!-- '+data.toString('utf8')+' -->';
+      continue;
+    }
+    const name=prefix+file;
+    if(!assetName(name)) throw new Error('Invalid Dongzhi asset: '+file);
+    files.push({name,data});
+  }
+  files.push({name:entry,data:Buffer.from(html)});
 }
 function sourceSnapshot(siteRoot) {
   const root=realpathSync(path.resolve(siteRoot));
@@ -56,21 +80,9 @@ function sourceSnapshot(siteRoot) {
   visit('assets');
   // Only include the invitation in the repository site, never in custom source trees.
   if (root === realpathSync(fileURLToPath(new URL('../site', import.meta.url)))) {
-    const app = realpathSync(fileURLToPath(new URL('../apps/dongzhi-invitation', import.meta.url)));
-    let html = readFileSync(safeFile(app,'index.html'),'utf8')
-      .replace('<head>', '<head><base href="/assets/media/dongzhi/">');
-    for (const file of [...invitationFiles, ...resources.map(r=>'assets/'+r)]) {
-      if (file === 'index.html') continue;
-      const data = readFileSync(safeFile(app,file));
-      if (file.endsWith('-OFL.txt')) {
-        html += '\n<!-- '+data.toString('utf8')+' -->';
-        continue;
-      }
-      const name = 'assets/media/dongzhi/'+file;
-      if (!assetName(name)) throw new Error('Invalid invitation asset: '+file);
-      files.push({name,data});
-    }
-    files.push({name:'dongzhi/index.html',data:Buffer.from(html)});
+    // The printed QR must continue to open V3 until the mobile release is approved.
+    addDongzhi(files,'dongzhi-mobile-v3',mobile,'dongzhi/index.html','dongzhi');
+    addDongzhi(files,'dongzhi-invitation',projection,'dongzhi/show/index.html','dongzhi-show',true);
   }
   files.sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
   const hash=createHash('sha256').update(SCHEMA+'\0');
