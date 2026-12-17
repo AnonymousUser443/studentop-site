@@ -11,7 +11,7 @@ const gallery=(()=>{
  function init(){
   const form=$('upload'),panel=$('post'),photo=$('photo'),thumb=$('thumb'),send=$('send')
   const hint=$('postHint'),receipt=$('receipt'),entry=$('submitWork')
-  let blob,sending=false,open=false,seq=0
+  let blob,sending=false,open=false,live=false,seq=0,delivered=null
   const album=$('album'),photos=$('photos'),view=$('viewWorks')
   function display(works){
    view.hidden=!works.length
@@ -37,10 +37,16 @@ const gallery=(()=>{
    if(location.protocol==='file:')return
    try{
     const data=await read()
-    open=data.open;display(data.works)
+    if(live!==data.live)$('consent').checked=false
+    open=data.open;live=data.live;display(data.works)
     entry.classList.toggle('accepting',open)
-    entry.textContent=open?'作品投稿':'投稿预告'
-    hint.textContent=open?'请拍下你的剪纸、香囊或冬至日历。':'12 月 19 日，现场开放手作照片投稿。'
+    entry.textContent=open?'作品投稿':'作品展'
+    hint.textContent=open?(live?'拍下剪纸、鱼灯或香囊，投给现场大屏。':'作品经现场工作人员确认后展出。'):'本场投稿已关闭。'
+    $('visibility').textContent=live?'同意照片、题名与署名立即在活动网页和大屏公开。':'同意审核后在活动网页和大屏公开展示。'
+    if(delivered&&data.works.some(w=>w.id===delivered)){
+     receipt.textContent='已送达作品展 · '+delivered.slice(0,6)+'　可点「看作品展」查看。'
+     delivered=null
+    }
    }catch{
     open=false;entry.classList.remove('accepting');entry.textContent='作品投稿'
     if(album.open){photos.textContent='暂时无法连接作品展';delete photos.dataset.list}
@@ -62,7 +68,7 @@ const gallery=(()=>{
    thumb.removeAttribute('src');thumb.hidden=true
   }
   photo.onchange=async()=>{
-   const id=++seq,file=photo.files[0]
+   delivered=null;const id=++seq,file=photo.files[0]
    send.disabled=true;blob=null;thumb.hidden=true;receipt.textContent=''
    if(thumb.src)URL.revokeObjectURL(thumb.src)
    if(!file)return
@@ -92,10 +98,12 @@ const gallery=(()=>{
    try{
     const r=await fetch(url,{method:'POST',body:blob,signal:AbortSignal.timeout?.(25000),
      headers:{'Content-Type':'image/jpeg','X-Title':encodeURIComponent($('caption').value.trim()),
-      'X-Author':encodeURIComponent($('author').value.trim()),'X-Consent':'yes'}})
+      'X-Author':encodeURIComponent($('author').value.trim()),'X-Consent':'yes','X-Live':live?'yes':'no'}})
     const data=await r.json()
     if(!r.ok||!data.id){receipt.textContent=data.message||'未投递成功，请重试。';return}
-    clear();receipt.textContent='已收到，编号 '+data.id.slice(0,6)+'。审核通过后将在作品展轮播。'
+    clear();delivered=data.id
+    receipt.textContent=(data.duplicate?'这幅作品已收录':'已收到')+' · '+data.id.slice(0,6)+(data.visible?'　正在上墙。':'　请等待现场确认。')
+    status()
     foley.cue('stamp')
    }catch{receipt.textContent='未收到回执，请检查网络后重试。'}
    finally{
@@ -103,12 +111,14 @@ const gallery=(()=>{
     for(const el of form.querySelectorAll('input'))el.disabled=false
    }
   }
-  panel.onclose=()=>{clear();receipt.textContent=''}
+  panel.onclose=()=>{delivered=null;clear();receipt.textContent=''}
   if(location.protocol==='file:'){
    entry.textContent='投稿预告';hint.textContent='离线预览仅供试选。12 月 19 日请从活动网页投稿。'
   }else{
-   status();setInterval(()=>{if(!document.hidden&&!sending)status()},30000)
-   setInterval(()=>{if(!document.hidden&&album.open)status()},5000)
+   if(new URLSearchParams(location.search).has('post'))panel.showModal()
+   status()
+   setInterval(()=>{if(!document.hidden&&!sending&&(panel.open||album.open))status()},3000)
+   setInterval(()=>{if(!document.hidden&&!sending&&!panel.open)status()},30000)
   }
  }
  return {init,url,read}

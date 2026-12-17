@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff1cc">
 <title>剪彩佩香 · 暖冬迎至｜理韵文化协会冬至雅集</title>
-<meta name="description" content="12 月 19 日，知野和知言邀你来文萃楼 J911，剪窗花、系香囊、画冬至日历。">
+<meta name="description" content="12 月 19 日，知野和知言邀你来文萃楼 J911，剪窗花、点鱼灯、系香囊。">
 <link rel="icon" href="assets/dragon.webp" type="image/webp">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -52,7 +52,7 @@
 <div id="souvenir"></div>
 <dl><dt>相约</dt><dd>12 月 19 日　周六</dd>
 <dt>赴会</dt><dd>文萃楼 J911</dd><dt>席位</dt><dd>计划招募 60 人</dd></dl>
-<p class="foot">剪纸与日历手绘区　·　香囊区<br>时段与报名请留意「第二课堂」及活动推送</p>
+<p class="foot">剪纸　·　鱼灯　·　香囊<br>时段与报名请留意「第二课堂」及活动推送</p>
 <div class="route"><button id="return">合上请柬</button><button id="save">生成纪念卡</button></div>
 </div>
 <div class="fold left"></div><div class="fold right"></div><div class="seal" aria-hidden="true">冬至</div>
@@ -63,12 +63,12 @@
 <button type="button" class="dismiss" aria-label="返回雅集">×</button>
 <button type="button" id="viewWorks" hidden>看作品展</button>
 <header><h2 id="postTitle">鱼灯寄画</h2></header>
-<p id="postHint">12 月 19 日，在这里投递你的手作照片。</p>
+<p id="postHint">在这里投递你的手作照片。</p>
 <label id="choosePhoto"><input type="file" accept="image/*" id="photo" required>
 <img alt="作品预览" id="thumb" hidden><span>拍摄或选择一张作品照片</span></label>
 <label class="line">题名<input id="caption" maxlength="24" placeholder="给作品取个名字（选填）"></label>
 <label class="line">署名<input id="author" maxlength="12" placeholder="留空即匿名"></label>
-<label class="permission"><input id="consent" type="checkbox" required> 这是我的作品，同意审核后在活动网页和大屏公开展示。请避开人脸和个人信息。</label>
+<label class="permission"><input id="consent" type="checkbox" required> 这是我的作品，<span id="visibility">同意在活动网页和大屏公开展示。</span>请避开人脸和个人信息。</label>
 <div role="status" id="receipt"></div>
 <div class="route"><button id="cancelPost" type="button">返回雅集</button><button id="send" disabled>投给鱼灯</button></div>
 </form></dialog>

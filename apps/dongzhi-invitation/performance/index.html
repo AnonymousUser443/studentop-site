@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>一阳来复 · 冬至雅集</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<main id="stage">
+ <canvas id="world" aria-hidden="true"></canvas>
+ <div id="scene" aria-live="polite"><h2 class="loading">正在点灯…</h2></div>
+ <nav id="nav" aria-label="现场控制" hidden>
+  <button id="prev" title="上一幕 ←">‹</button>
+  <button id="menu" title="目录 G">目录</button>
+  <button id="notes" title="讲者窗 P">讲者窗</button>
+  <button id="volume" title="开关声音 M">有声</button>
+  <button id="full" title="全屏 F">全屏</button>
+  <button id="next" title="下一幕 →">›</button>
+ </nav>
+ <div id="index" hidden></div>
+ <div id="flash" hidden role="status"></div>
+</main>
+<audio id="score" preload="auto" src="assets/letter.mp3"></audio>
+<script>/*SOURCE*/</script>
+</body></html>

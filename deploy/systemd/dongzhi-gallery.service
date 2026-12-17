@@ -1,0 +1,22 @@
+[Unit]
+Description=Dongzhi live craft exhibition
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=dongzhi-gallery
+StateDirectoryMode=0700
+WorkingDirectory=/opt/projects/dongzhi-gallery/current
+ExecStart=/usr/bin/python3 -B gallery_server.py --db /var/lib/dongzhi-gallery/gallery.sqlite
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+MemoryMax=380M
+TasksMax=84
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

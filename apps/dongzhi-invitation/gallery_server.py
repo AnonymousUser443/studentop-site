@@ -26,9 +26,16 @@ requests = deque()
 decode = threading.BoundedSemaphore(2)
 
 
+def gate_mode(db):
+    mode = db.execute('SELECT policy FROM gate').fetchone()[0]
+    if mode != 'auto':
+        return mode
+    date = datetime.now(CST).date().isoformat()
+    return 'live' if '2026-12-17' <= date <= '2026-12-19' else 'closed'
+
+
 def accepting(db):
-    policy = db.execute('SELECT policy FROM gate').fetchone()[0]
-    return policy == 'open' or (policy == 'auto' and datetime.now(CST).date().isoformat() == '2026-12-19')
+    return gate_mode(db) != 'closed'
 
 
 def metadata(raw, size, default):
@@ -102,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
             condition = '' if admin else ' WHERE visible=1'
             if path == API:
                 rows = db.execute('SELECT id,title,author,visible FROM works' + condition + ' ORDER BY visible ASC, stamp DESC')
-                result = {'open': accepting(db), 'works': [dict(r) for r in rows]}
+                result = {'open': accepting(db), 'live': gate_mode(db) == 'live', 'works': [dict(r) for r in rows]}
                 if admin:
                     result['mode'] = db.execute('SELECT policy FROM gate').fetchone()[0]
                 return self.reply(result)
@@ -144,22 +151,24 @@ class Handler(BaseHTTPRequestHandler):
             db.execute('BEGIN IMMEDIATE')
             if not accepting(db):
                 return self.fail(403, '投稿已关闭。')
-            previous = db.execute('SELECT id FROM works WHERE digest=?', (digest,)).fetchone()
+            previous = db.execute('SELECT id,visible FROM works WHERE digest=?', (digest,)).fetchone()
             if previous:
-                return self.reply({'id': previous[0]})
+                return self.reply({'id': previous[0], 'visible': bool(previous[1]), 'duplicate': True})
             if db.execute('SELECT count(*) FROM works').fetchone()[0] >= 300:
                 return self.fail(429, '作品展已满，请联系现场工作人员。')
+            # Consent to public display is required in both live and moderated modes.
+            visible = int(gate_mode(db) == 'live' and self.headers.get('X-Live') == 'yes')
             ident = secrets.token_hex(12)
             db.execute('INSERT INTO works VALUES(?,?,?,?,?,?,?)',
-                       (ident, title, author, 0, time.time(), digest, data))
+                       (ident, title, author, visible, time.time(), digest, data))
             db.commit()
-            return self.reply({'id': ident}, 201)
+            return self.reply({'id': ident, 'visible': bool(visible)}, 201)
 
     def review(self, db):
         if self.headers.get('X-Review') != 'yes':
             return self.fail(403)
         match = re.fullmatch('/(approve|hide|discard)/([a-f0-9]{24})', self.path)
-        gate = re.fullmatch('/gate/(auto|open|closed)', self.path)
+        gate = re.fullmatch('/gate/(auto|open|live|closed)', self.path)
         if gate:
             db.execute('UPDATE gate SET policy=?', (gate[1],))
         elif match:
@@ -176,11 +185,13 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--db', type=Path, default=Path.home() / '.dongzhi2026' / 'gallery.sqlite')
+    parser.add_argument('--db', type=Path)
     parser.add_argument('--port', type=int, default=8919)
     parser.add_argument('--admin-port', type=int, default=8920)
     parser.add_argument('--preview', action='store_true')
     args = parser.parse_args()
+    if args.db is None:
+        args.db = Path.home() / '.dongzhi2026' / 'gallery.sqlite'
     args.db.parent.mkdir(exist_ok=True, parents=True, mode=0o700)
     with sqlite3.connect(args.db) as db:
         db.execute('CREATE TABLE IF NOT EXISTS gate(policy TEXT)')

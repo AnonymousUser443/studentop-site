@@ -9,24 +9,24 @@ article{background:#113533;padding:14px}img{width:100%;height:260px;object-fit:c
 p{overflow-wrap:anywhere}small{color:#e8cb8e}
 </style>
 <h1>冬至雅集　·　审稿台</h1>
-<nav><button data-mode="auto">按活动日期</button><button data-mode="open">立即开放</button><button data-mode="closed">暂停投稿</button></nav>
+<nav><button data-mode="auto">按日期自动</button><button data-mode="live">即时上墙</button><button data-mode="open">先审后展</button><button data-mode="closed">暂停投稿</button></nav>
 <p id="state" role="status">正在连接…</p>
-<p>通过后，照片、题名和署名将在网页与投影公开。请先检查人脸、个人信息与作品内容。点击照片查看大图。</p>
+<p>自动模式于北京时间 12 月 17 日至 19 日即时上墙，之后关闭投稿。即时模式的照片和文字会直接公开。请先检查人脸、个人信息与作品内容。点击照片查看大图。</p>
 <main></main>
 <script>
 const api='/api/dongzhi/',state=document.querySelector('#state'),main=document.querySelector('main')
 let last='',pending=false
 async function update(action){
- if(pending)return
+ if(pending){if(action)setTimeout(()=>update(action),300);return}
  pending=true
  try{
   if(action){
    const res=await fetch('/'+action,{method:'POST',headers:{'X-Review':'yes'}})
    if(!res.ok)throw Error()
   }
-  const {open,mode,works}=await (await fetch(api)).json()
+  const {open,live,mode,works}=await (await fetch(api)).json()
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode))
-  state.textContent=(open?'投稿已开放':'投稿未开放')+'　·　待审 '+works.filter(w=>!w.visible).length+'　·　已展示 '+works.filter(w=>w.visible).length
+  state.textContent=(open?live?'即时上墙':'先审后展':'投稿未开放')+'　·　待审 '+works.filter(w=>!w.visible).length+'　·　已展示 '+works.filter(w=>w.visible).length
   const key=JSON.stringify(works)
   if(key===last)return
   last=key
@@ -34,6 +34,7 @@ async function update(action){
    const node=document.createElement('article')
    node.innerHTML='<a target="_blank" rel="noopener"><img alt="作品照片"></a><p></p><small></small><br><button></button><button>删除</button>'
    node.querySelector('a').href=node.querySelector('img').src=api+w.id
+   node.querySelector('img').loading='lazy'
    node.querySelector('p').textContent=w.title+' · '+w.author
    node.querySelector('small').textContent=w.id.slice(0,6)+(w.visible?'　已展示':'　待审核')
    const [approve,remove]=node.querySelectorAll('button')
@@ -46,5 +47,5 @@ async function update(action){
  finally{pending=false}
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>update('gate/'+b.dataset.mode))
-update();setInterval(()=>update(),4000)
+update();setInterval(()=>update(),2000)
 </script></html>
