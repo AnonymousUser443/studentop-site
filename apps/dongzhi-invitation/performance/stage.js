@@ -14,40 +14,35 @@ function wash(light,side,weight=1){
  g.addColorStop(0,col+'f5');g.addColorStop(.54,col+'ce');g.addColorStop(1,col+'00')
  c.save();c.globalAlpha=weight;c.fillStyle=g;c.fillRect(0,0,1600,900);c.restore()
 }
-// Isolate only the two lids. The edited plate differs elsewhere, even in the background.
-let lids
-function prepareLids(){
- lids=document.createElement('canvas');lids.width=240;lids.height=142
- const g=lids.getContext('2d')
- for(const [x,y] of [[60,91],[175,49]]){
-  g.save();g.translate(x,y);g.rotate(-.32);g.scale(1.32,1)
-  const a=g.createRadialGradient(0,0,19,0,0,36)
-  a.addColorStop(0,'#000');a.addColorStop(.49,'#000');a.addColorStop(1,'#0000')
-  g.fillStyle=a;g.fillRect(-37,-37,74,74);g.restore()
- }
- g.globalCompositeOperation='source-in'
- g.drawImage(art['gift-rest'],-1074,-249)
-}
-function photograph(t,a,key,s,cam,settled){
- const im=art[key]||art.jade,entry=settled||s==='workshop'?0:1-out(.08,3.6,a),g=pageant.gaze
+function photograph(t,a,key,s,cam,settled,part,hit){
+ const im=key==='gift'?art['winter-window']:key==='workshop'?leaves.table:winterScenes.back(key)||art[key]||art.jade
+ const entry=settled||s==='workshop'?0:1-out(.08,3.6,a),g=pageant.gaze
  const [shift,push]=cam
  const scale=1.044+entry*.094+push+.014*sin(t*.32)
  const dx=shift+12*cos(t*.21)+g[0]*9
  stack(800+dx,450+7*sin(.38*t)+g[1]*6,scale)
- c.translate(-800,-450);c.drawImage(im,0,0,1600,900)
+ c.translate(-800,-450)
+ const answer=s==='quiz'&&(viewKey(current())===key?shown:previous?.shown)
+ if(key==='plum'&&s==='quiz'){
+  c.save();c.scale(1600/750,900/422)
+  panorama.plum(t,answer,hit*2.45);c.restore()
+ }else c.drawImage(im,0,0,1600,900)
  if(key==='gift'){
-  const ph=a%6.71,k=smooth(3.5,3.59,ph)*(1-smooth(3.72,3.88,ph))
-  if(k>0&&lids){
-   c.save();c.globalAlpha=k;c.scale(1600/1672,900/941);c.drawImage(lids,1074,249);c.restore()
-  }
-  glow(940,572,246,'#ffab43',.15+.065*sin(t*1.64)+.18*pageant.reaction(t))
-  shine(717,574,12,.45+.43*cos(t*1.8))
+  glow(1459,64,186,'#ffb339',.12+.068*sin(1.83*t))
+  atelier.present(t,a,entry)
  }
  if(key==='altar')glow(1372,353,260,'#ffbd5a',.24+.15*cos(t*.93))
- if(key==='reunion')for(const x of [911,1365])glow(x,411,144,'#ff9c40',.33+.13*cos(t*2.5+x))
- if(key==='deer'){
-  glow(369,708,270,'#ffad41',.25+.1*cos(t*.92))
-  shine(948,677,16,.45+.42*sin(t*1.32))
+ if(key==='deer')glow(369,687,270,'#ffad41',.25+.1*cos(t*.92))
+ winterScenes.layers(key,t,a,entry,shift,s,part,hit,answer)
+ if(answer&&(key==='solstice'||key==='jade')){
+  const sun=key==='solstice'
+  const x=sun?1145:1310,y=sun?168:267,p=out(.14,1.82,hit)
+  glow(x,y,268,'#ffb136',p*(.36+.13*sin(1.74*t)))
+  shine(x,y,(sun?78:139)*p,.64+.28*cos(1.51*t))
+  if(hit<2.6)for(let i=0;i<23;i++){
+   const f=flakes[i],u=range(.19+f.d*.61,1.77+f.x*.68,hit)
+   shine(x+254*cos(f.p)*u,y+158*sin(f.p)*u,7+14*f.d,sin(PI*u))
+  }
  }
  if(key==='spring'){
   for(let i=0;i<4;i++){
@@ -57,16 +52,17 @@ function photograph(t,a,key,s,cam,settled){
   }
   for(let j=0;j<14;j++)shine(894+594*flakes[j].x,498+288*flakes[j].y,3+8*flakes[j].d,max(0,sin(1.5*t+j*3))**5)
  }
- if(key==='feast'||key==='workshop'||key==='shoes'){
+ if(key==='workshop'||key==='shoes'){
   glow(key==='workshop'?980:1460,120,257,'#ffbc47',.22+.1*cos(t*1.9))
-  if(key==='feast')for(let j=0;j<7;j++){
-   const v=(t*.18+j/7)%1
-   stack((j%2?818:1246)+46*sin(t*.62+j*3),472-300*v,1,0,.29*sin(v*PI))
-   ink('M0 0C-42 -52 66 -95 18 -165Q65 -109 19 -65Q-16 -27 0 0','#fff6d7')
-   c.restore()
-  }
  }
  if(key==='city'){
+  // The bridge stays still. Displace only the painted reflections on the river.
+  const shore=751,band=5,ratio=im.height/900
+  for(let j=0;j<30;j++){
+   const y=shore+j*band
+   const dx=(.34+j*.097)*(sin(2.1*t+y*.14)+.58*cos(t*1.76-y*.38))
+   c.drawImage(im,0,y*ratio,im.width,(band+.48)*ratio,dx,y,1600,band+.48)
+  }
   for(let j=0;j<13;j++){
    const f=flakes[j],x=45+1510*f.x,y=726+143*f.y
    stack(x,y,1,0,.31+.28*sin(t*2+j));c.scale(1,.074)
@@ -126,27 +122,32 @@ function instrument(s,a,t){
 
 function floatLights(t,a,s,hit,part){
  const finish=s==='finale',lit=s==='lantern'&&part>0
- const amount=finish?12+min(20,wall.count()):lit?12:5
+ if(finish)festivalLight.fireworks(t,a)
+ const amount=finish?17+min(15,wall.count()):lit?15:5
  for(let j=0;j<amount;j++){
   const f=flakes[j%flakes.length],distance=.33+.67*f.d
   const x=48+1500*((f.x+Math.floor(j/flakes.length)*.475)%1)+38*sin(t*.34+j)
   const v=(t*(.026+.015*distance)+f.y)%1
-  const from=(finish?a:lit?hit:a)-min(4,j*.13)
+  const from=lit&&j>=5?hit-(j-5)*.12:a-min(4,j*.13)
   const y=710-790*v+610*(1-out(0,4,from))
-  const alpha=out(0,2,from)*sin(v*PI)*(x>382&&x<1218?.46:1)
+  const clearance=(s==='gallery'||s==='lantern')?mix(.21,1,smooth(500,892,x)):1
+  const alpha=out(0,2,from)*sin(v*PI)*(x>382&&x<1218?.46:1)*clearance
   if(y<910&&alpha>0)pageant.lotus(t,x,y,32+distance**3*68,alpha)
  }
 
  if(s==='lantern'){
-  const x=1150+25*sin(t*.76),y=435+22*cos(t*.83)-55*(lit?out(0,.86,hit):0)
-  const k=lit?out(0,.55,hit):0
-  pageant.dial(t,x-45,y,.79)
-  stack(x,y,1,0,.8-.63*k);disc(-45,0,298,'#082937');c.restore()
-  glow(x,y,347,'#ffb129',.85*k)
-  if(lit&&hit<2)for(let j=0;j<36;j++){
-   const u=out(0,2,hit),q=j*tau/36
-   shine(x+(114+360*u)*cos(q),y+(65+339*u)*sin(q),12,1-u)
-  }
+  const k=lit?festivalLight.lanternLevel(hit):0
+  const x=1150+25*sin(t*.76),y=435+22*cos(t*.83)-55*k
+  const pulse=lit?bell(hit,.61,.38):0
+  const scale=.79+.047*pulse
+  pageant.dial(t,x-45,y,scale,.32*k+.145*pulse)
+  stack(x-45,y,1,0,.81-.56*k);disc(0,0,377*scale,'#082937');c.restore()
+  // Keep the centre a shade cooler so that the lit silk and individual ribs read.
+  stack(x-45,y,1,0,.74*k)
+  disc(0,0,210,shade(0,0,210,'#0a3942','#104345bc','#083c4200'))
+  c.restore()
+  glow(x,y,347,'#ffb129',.19*k)
+  if(lit)festivalLight.lightFish(t,x,y,hit)
  }
 }
 function projectFrame(now){
@@ -154,12 +155,11 @@ function projectFrame(now){
 }
 function paintScene(p,t,a,hit,part,cam,settled){
  const s=p.scene,v=oldScenes[s],key=viewKey(p)
- if(v!=null)panorama.paint(t,s==='plum'?hit:a,v,9,null,null,a)
+ if(v!=null)panorama.paint(t,s==='plum'?hit:a,v,9,null,s==='sachet'?{lent:craftFlight.carries(38)}:null,a)
  c.save();c.scale(W/1600,H/900)
  if(v==null){
   pageant.update(t)
-  photograph(t,a,key,s,cam,settled)
-  if(['gallery','finale','lantern','choice'].includes(s))floatLights(t,a,s,hit,part)
+  photograph(t,a,key,s,cam,settled,part,hit)
   if(s==='finale'){
    const g=c.createLinearGradient(0,0,0,540)
    g.addColorStop(0,'#022530ad');g.addColorStop(1,'#01253500')
@@ -167,10 +167,12 @@ function paintScene(p,t,a,hit,part,cam,settled){
   }else if(['cards','objects','triptych','choice','writing','review','song'].includes(s)){
    c.fillStyle=s==='cards'||s==='objects'?'#052832da':'#032431b9';c.fillRect(0,0,1600,900)
   }else wash(dayScenes.includes(s),0,s==='quiz'?.95:s==='lantern'?.95:.78)
+  if(['gallery','finale','lantern','choice'].includes(s))floatLights(t,a,s,hit,part)
   instrument(s,a,t)
  }else if(s==='reader'||s==='hearth'||s==='sachet'||s==='pass'){
   if(s!=='pass'||a>7)wash(dayScenes.includes(s),1,s==='pass'?.76*smooth(7,8.8,a):.75)
  }else wash(dayScenes.includes(s),0,s==='greet'?.33:.64)
+ if(s==='paper'||s==='sachet')festivalLight.workbench(s,t,a,hit,part)
  c.restore()
  if(v==null){
   const cold=['deer','solstice','spring','reunion','procession','city','altar'].includes(key)

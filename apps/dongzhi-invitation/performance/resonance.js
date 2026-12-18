@@ -70,21 +70,16 @@ function musicLight(t,s){
    c.restore()
   }
   if(s==='finale'&&strength>.74){
-   const fx=f.x<.5?91+f.x*630:1200+(f.x-.5)*590,fy=124+237*f.y
-   stack(fx,fy,1,0,.92*a)
-   for(let i=0;i<18;i++){
-    const q=tau*i/18,r=(i%2?128:93)*p
-    const dx=r*cos(q),dy=r*sin(q)+u*u*120
-    const d=new Path2D();d.moveTo(dx,dy);d.lineTo(dx-23*(1-p)*cos(q),dy-23*(1-p)*sin(q))
-    ink(d,null,'#ffd596',2.3);disc(dx,dy,2.5,'#ffedbe')
-   }
-   c.restore()
+   // Musical accents light the river under the larger aerial shells.
+   const fx=f.x<.5?91+f.x*630:1200+(f.x-.5)*590
+   stack(fx,757+84*f.d,1,0,.77*a);c.scale(1,.18)
+   glow(0,0,209+85*p,'#ffbe56');c.restore()
   }
   for(let i=0;i<4;i++){
    const b=flakes[(j+i*21)%flakes.length]
    const dx=(b.x-.5)*(140+443*p),dy=(b.y-.5)*125-(72+166*b.d)*p
    const px=x+dx+14*sin(t*1.5+i),py=y+dy
-   if(high)disc(px,py,2+b.d,'#cb632d66')
+   if(high){stack(px,py,1,0,a);disc(0,0,2+b.d,'#cb632d99');c.restore()}
    shine(px,py,(7+13*b.d)*(1-u),a*(.7+.56*air))
   }
  }

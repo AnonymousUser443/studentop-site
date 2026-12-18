@@ -119,7 +119,7 @@ h1 em{color:#ffedca;font: .215em/1 Brush;writing-mode:vertical-rl;background:#a5
  @keyframes enter{from{opacity:0;translate:0 10px}}
  #demo .slice{transform-origin:100px 100px;animation:fan .64s ease-out both}
  @keyframes fan{from{rotate:var(--fold);opacity:.32}}
- #demo .pouch{transform-origin:100px 10px;animation:swing 1.1s ease-out both}
+ #demo .pouch{transform-origin:100px 10px}
  @keyframes swing{0%{rotate:-16deg}44%{rotate:7deg}75%{rotate:-3deg}}
 }
 
@@ -152,7 +152,10 @@ dialog::backdrop{background:#021b1acf;backdrop-filter:blur(6px)}
 .dismiss{position:absolute;right:14px;top:14px;width:35px;height:35px;border-radius:50%;border:1px solid #eacc8a;font:24px/30px Georgia,serif;color:#ffe7a9;background:#13392cd6;z-index:5}
 .picture{position:relative;overflow:hidden;aspect-ratio:2/1;isolation:isolate;background:#1c402e}
 .picture img{display:block;width:100%;height:100%;object-fit:cover}
-.picture:after{content:'';position:absolute;inset:auto 0 0;height:19%;background:linear-gradient(transparent,#f9eacb)}
+.picture .bound-print{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.picture .bound-print:focus-visible{outline:2px solid #a14420;outline-offset:-7px}
+.picture:has(.bound-print) img,.picture:has(.bound-print) .flecks{visibility:hidden}
+.picture:after{content:'';position:absolute;inset:auto 0 0;height:19%;background:linear-gradient(transparent,#f9eacb);pointer-events:none}
 .flecks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .flecks i{position:absolute;top:0;background:#ffe6a2;box-shadow:0 0 6px #ffdf8e;width:3px;height:3px;opacity:0;border-radius:100% 0}
 .flecks i:nth-child(3n){width:6px;height:6px;background:#efb24a}
@@ -256,25 +259,38 @@ dt{color:var(--red);letter-spacing:.18em}dd{margin:0;color:#243a2f}
  #about,.note,dl,#result,.foot,.route{animation:rise .48s .3s both}
  .route,.foot{animation-delay:.48s}
  @keyframes rise{from{opacity:0;translate:0 7px}}
- #demo svg{animation:place .37s ease-out both}
- @keyframes place{from{opacity:.2;scale:.81}}
+ #demo svg{animation:place .48s ease-out both}
+ @keyframes place{from{opacity:.77;translate:0 3px}}
  #demo .pouch{animation:swing 1.1s ease-out both,breathe 4s 1.1s ease-in-out infinite}
  @keyframes breathe{25%{rotate:-3deg}75%{rotate:3deg}}
  #choices button{transition:background-color .24s, color .24s}
  #choices button[aria-pressed=true]{animation:select .42s}
  @keyframes select{45%{translate:0 -3px}}
- #letter[open]{animation:receive .48s cubic-bezier(.18,.75,.19,1) both}
+ #letter[open]{animation:receive .54s cubic-bezier(.18,.75,.19,1) both}
  @keyframes receive{from{opacity:0;transform:perspective(950px) rotateX(-16deg) translateY(12%) scale(.7)}}
- #letter .fold,#letter .seal{display:block;position:absolute;z-index:6;pointer-events:none}
- .fold{inset:0 50% 0 0;background:repeating-radial-gradient(circle at 100% 50%,transparent 0 32px,#ffd3932e 33px,transparent 34px 36px),linear-gradient(90deg,#842417,#ad3824 83%,#772419);border:2px solid #ecbc69;outline:1px solid #e2b676;outline-offset:-9px;animation:unseal .57s .31s cubic-bezier(.5,0,.2,1) both}
- .fold.right{inset:0 0 0 50%;transform:scaleX(-1);--to:101%}
- .seal{top:50%;left:50%;translate:-50% -50%;font:1.7em Brush;padding:1em .5em;color:#8e2c18;background:#e9bf77;outline-color:#edc880;border-radius:50%;border:4px double #94331d;animation:release .32s .23s both}
- @keyframes unseal{to{translate:var(--to,-101%) 0}}
- @keyframes release{to{opacity:0;scale:1.4;rotate:12deg}}
+ #letter .fold,#letter .seal,.courtesy-cover :is(.fold,.seal){display:block;position:absolute;z-index:6;pointer-events:none}
+ dialog.handing::backdrop,dialog.joined:not(.leaving)::backdrop{animation:none}
+ #study.leaving:has(.courtesy-cover){animation:shutCover .486s both}
+ .courtesy-cover{position:absolute;left:0;right:0;z-index:10;overflow:hidden;pointer-events:none}
+ .courtesy-cover .fold{animation:refold .368s cubic-bezier(.32,.15,.26,1) both}
+ .courtesy-cover .seal{animation:press .18s .304s both}
+ #letter[open].sealed:not(.leaving){animation:none}
+ @keyframes shutCover{from,to{opacity:1;clip-path:inset(0)}}
+ .fold{inset:0 50% 0 0;transform-origin:0% 50%;--to:-98deg;overflow:hidden;
+  background:radial-gradient(circle at 50% 100%,transparent 36%,#ffca7b27 38% 39%,transparent 41% 53%,#ffca7b22 54% 56%,transparent 57%) center/2em 1em,#a43123;
+  box-shadow:inset 0 0 2.7em #621c0c77,0 0 1.6em #6b271668;border:2px solid #ecbc69;outline:1px solid #e2b676;outline-offset:-9px;
+  animation:unseal .82s .4s cubic-bezier(.5,.04,.14,1) both}
+ .fold:before{content:'';position:absolute;left:26%;width:148%;aspect-ratio:1;top:50%;translate:0 -50%;border:4px double #ffc983;border-radius:50%;box-sizing:border-box;outline:1px solid #e5a254;outline-offset:7px;background:repeating-conic-gradient(from 15deg,#ffcb6126 0deg .5deg,transparent 1deg 10deg)}
+ .fold:after{content:'';position:absolute;inset:4% 10%;border-block:1px solid #eeb879}
+ .fold.right{inset:0 0 0 50%;transform-origin:100% 50%;--to:98deg}
+ .fold.right:before{left:auto;right:26%}
+ .seal{top:50%;left:50%;translate:-50% -50%;font:1.54em Brush;padding:.8em .52em;color:#8e2c18;background:#f5cf84;outline-color:#edc880;border-radius:50%;border:4px double #94331d;box-shadow:0 0 20px #f8ad5c9e;animation:release .55s .31s both}
+ @keyframes unseal{from{transform:perspective(950px) rotateY(0)}to{transform:perspective(950px) rotateY(var(--to));filter:brightness(.76)}}
+ @keyframes release{0%{scale:1;opacity:1}32%{scale:1.05;filter:brightness(1.36)}to{opacity:0;scale:1.57;rotate:18deg}}
  #letter.leaving{animation:shutLetter .5s both}
  #letter.leaving .fold{animation:refold .31s both}
  #letter.leaving .seal{animation:press .2s .23s both}
- @keyframes refold{from{translate:var(--to,-101%) 0}}
+ @keyframes refold{from{transform:perspective(950px) rotateY(var(--to))}to{transform:perspective(950px) rotateY(0)}}
  @keyframes shutLetter{66%{opacity:1;scale:1}100%{opacity:0;scale:.83}}
 }
 
@@ -306,6 +322,7 @@ dt{color:var(--red);letter-spacing:.18em}dd{margin:0;color:#243a2f}
 }
 @media(min-aspect-ratio:13/10) and (min-width:650px){
  .picture img{width:111%;left:-5.5%;mask-image:linear-gradient(transparent,#000 13%,#000 84%,transparent)}
+ .picture .bound-print{top:50%;left:-5.5%;width:111%;height:auto;translate:0 -50%;object-fit:contain;mask-image:linear-gradient(transparent,#000 13%,#000 84%,transparent)}
  .picture{background:#f9eacb}
  .picture:before{content:'剪彩佩香　·　暖冬迎至';top:auto;bottom:7%;left:50%;translate:-50%;aspect-ratio:auto;width:100%;font-size:.92em;letter-spacing:.2em;color:#77572b;background:none;text-align:center;mix-blend-mode:normal;animation:none}
  .picture:after{background:linear-gradient(#f9eacb 0%,transparent 26%,transparent 74%,#f9eacb 100%)}
@@ -350,13 +367,16 @@ dt{color:var(--red);letter-spacing:.18em}dd{margin:0;color:#243a2f}
  [data-scene=calendar] .picture{transform-origin:center top;animation:leafIn .81s both}
  @keyframes leafIn{from{transform:perspective(750px) rotateX(-82deg)}70%{transform:perspective(750px) rotateX(7deg)}}
 }
-#submitWork{position:absolute;z-index:3;left:4%;bottom:calc(var(--bt) + 1%);padding:9px 4px;font-size:13px;letter-spacing:.11em;text-shadow:0 2px 4px #031812}
-#submitWork:before{content:'✧';color:#efbf71;margin-right:.24em}
-#submitWork.accepting{background:#902e21;border:1px solid #dfa961;padding:.45em .72em}
+#submitWork{position:absolute;z-index:3;left:4%;bottom:calc(var(--bt) + 1%);font-size:13px;letter-spacing:.11em;text-shadow:0 2px 4px #031812}
+#submitWork span{position:relative;display:block;padding:.52em 1em;transform-origin:50% -14%;pointer-events:none}
+#submitWork span:before{content:'✧';color:#efbf71;margin-right:.24em}
+#submitWork.accepting span{background:#963121;border:1px solid #dfa961;outline:1px solid #eabe76a1;outline-offset:-4px}
 @media(max-aspect-ratio:4/5){
- #submitWork{top:calc(var(--top) + 46px);bottom:auto;left:50%;translate:-50% 0;padding:4px 10px}
- .end #submitWork{top:auto;left:2.4%;bottom:calc(var(--pad) + 1%);translate:none;font-size:12px;padding:7px 2px}
- .end #submitWork.accepting{bottom:auto;top:calc(var(--top) + 42px);left:50%;translate:-50% 0;padding:5px 10px}
+ #stage #submitWork{top:calc(var(--top) + 43px);bottom:auto;left:4.4%;min-width:44px;writing-mode:vertical-rl;letter-spacing:.17em;font-size:clamp(12px,1.65vh,15px);line-height:1.35;filter:drop-shadow(0 3px 3px #63311942)}
+ #submitWork span{padding:.82em .58em;margin:auto}
+ #submitWork span:before{margin-right:0;margin-bottom:.28em}
+ #submitWork.accepting span:after{content:'';height:1.64em;width:1px;position:absolute;left:50%;bottom:100%;background:#b46d27;box-shadow:0 .28em 0 .016em #bc7c38}
+ #stage #submitWork:not(.accepting) span{background:#fff2ccdf;border:1px solid #e0b76a}
 }
 #upload{display:block;padding:26px 8%;text-align:center}
 #upload .dismiss{left:auto;right:12px;top:12px}
@@ -528,7 +548,7 @@ body:not(.theatre) #stage{background:#fff1d3;color:#184e47}
  #stage:not(.end) #controls{bottom:19%}
 }
 @media(max-aspect-ratio:4/5){
- #stage:not(.end) #submitWork{left:4%;top:auto;bottom:calc(var(--bt) + .22%);translate:none}
+ #stage:not(.end) #submitWork{top:calc(var(--top) + 46px)}
  #stage #brand span{padding:0}
  #stage #brand{font-size:clamp(10px,3vw,18px)}
 }
@@ -539,4 +559,101 @@ body:not(.theatre) #stage{background:#fff1d3;color:#184e47}
  .hanging button:nth-child(2) .scroll{animation-delay:-3s}
  .hanging button:nth-child(3) .scroll{animation-delay:-5.6s}
  @keyframes scrollSwing{from{rotate:-.82deg}to{rotate:.9deg}}
+}
+
+/* Move the parts of each craft around their own attachment points. */
+#study.turn{background:#833429;overflow:hidden;box-shadow:inset 0 0 0 5px #962e21,inset 0 0 0 6px #dca658,0 20px 80px #001814a8}
+#study.turn:before{content:'冬至雅集';position:absolute;top:50%;left:50%;translate:-50% -50%;color:#ffe5a4;writing-mode:vertical-rl;font:2.35em Brush;letter-spacing:.35em}
+#demo .silk-fish{transform-origin:113px 98px}
+#demo .silk-tail{transform-origin:76px 96px}
+#demo .lantern-tag{transform-origin:149px 124px}
+#demo .fringe{transform-origin:100px 147px}
+#demo .cord{transform-origin:100px 55px}
+[data-scene=fish]{--moon:61%;--height:45%}
+#demo .lumen{transform-origin:124px 94px;mix-blend-mode:screen;filter:blur(3px)}
+#demo .glint{transform-origin:100px 100px}
+#choices button,.route button{transition:scale .22s,box-shadow .28s,background-color .28s,color .28s}
+@media(prefers-reduced-motion:no-preference){
+ #stage #submitWork{animation:postEnter .74s cubic-bezier(.18,.7,.17,1) both}
+ @keyframes postEnter{from{opacity:0;translate:0 -18%}}
+ #study.turn .picture img{animation:none}
+ #study[data-scene=fish][open]:not(.leaving){animation-name:lampOpen}
+ @keyframes lampOpen{from{opacity:.44;clip-path:ellipse(2% 4% at 50% 50%);transform:scale(.91)}to{clip-path:ellipse(94% 83% at 50% 50%);transform:none}}
+ #demo .silk-fish{animation:fishBow 4.2s ease-in-out infinite}
+ #demo .silk-tail{animation:finWave 2.37s ease-in-out infinite}
+ #demo .lantern-tag{animation:tagInWind 2.68s ease-in-out infinite}
+ #demo .fringe{animation:fringeSwing 1.56s ease-out both,tasselRest 4s 1.56s ease-in-out infinite}
+ #demo .cord{animation:tieKnot .61s ease-in-out both}
+ #demo .lumen{animation:lampCore 1.21s both}
+ #demo .glint{animation:rays .96s ease-out both}
+ #demo .aroma{stroke-width:2;stroke:#bc7625}
+ @keyframes fishBow{0%,100%{transform:translateY(1%) rotate(3deg)}48%{transform:translateY(-4%) rotate(-4deg)}}
+ @keyframes finWave{0%,100%{transform:rotate(0deg)}28%{transform:rotate(11deg)}73%{transform:rotate(-8deg)}}
+ @keyframes tagInWind{0%,100%{transform:rotate(-4deg)}46%{transform:rotate(12deg)}}
+ @keyframes lampCore{0%{opacity:0;scale:.3}21%{opacity:.89;scale:1.27}to{opacity:0;scale:2.82}}
+ @keyframes rays{from{opacity:0;transform:scale(.38) rotate(-13deg)}26%{opacity:1}to{opacity:0;transform:scale(1.34) rotate(14deg)}}
+ @keyframes tieKnot{0%{transform:scale(.62,.7)}76%{transform:scale(1.08,1.12)}}
+ @keyframes fringeSwing{0%{rotate:13deg}32%{rotate:-22deg}60%{rotate:10deg}83%{rotate:-4deg}100%{rotate:0deg}}
+ @keyframes tasselRest{30%{rotate:6deg}80%{rotate:-6deg}}
+ #letter[open] header span{animation-delay:1.04s}
+ #letter[open] :is(dl,.note,.foot,.route){animation-delay:.72s}
+ #letter[open] #souvenir button{animation:rise .56s .67s both}
+ #letter[open] #souvenir button:nth-child(2){animation-delay:.78s}
+ #letter[open] #souvenir button:nth-child(3){animation-delay:.89s}
+}
+@media(prefers-reduced-motion:no-preference) and (max-aspect-ratio:4/5){
+ #stage #submitWork span{animation:markerSway 6.4s .72s ease-in-out infinite}
+ @keyframes markerSway{0%,100%{rotate:0deg}21%{rotate:3.1deg}73%{rotate:-2.6deg}}
+}
+/* The same paper carp in the invitation carries a sealed print across water. */
+#upload{padding:2.35em 7.8% 1.46em}
+#upload header{margin:.33em 0}
+#postHint{min-height:1.6em}
+#viewWorks{position:absolute;left:1.55em;top:1.15em;font-size:.82em;line-height:1.41;color:#91321e;letter-spacing:.1em}
+#choosePhoto{
+ border:1px solid #be9455;outline:1px solid #d7b47b;outline-offset:-4px;
+ display:flex;flex-direction:column;justify-content:center;isolation:isolate;
+ height:clamp(105px,19.5svh,180px);overflow:hidden;margin:1em 0
+}
+#choosePhoto span{font-size:.93em;letter-spacing:.065em;padding:.47em .2em .65em}
+#photo{z-index:4}
+#thumb{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;z-index:1;padding:6px;background:#fff6dc}
+#upload[data-delivery="chosen"] #choosePhoto span{position:absolute;bottom:8px;right:8px;background:#113b36d9;color:#fff1c9;font-size:.81em;padding:.16em .6em;z-index:2}
+.river-post{height:62%;width:100%;position:relative;pointer-events:none}
+.river-post:before{content:'';width:56%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#ffd56191,#ffcb5761 36%,transparent 86%);position:absolute;left:50%;top:50%;translate:-50% -50%}
+.river-post svg{position:absolute;inset:15% 0 auto;width:100%;height:100%;stroke:#b98849;stroke-width:1;opacity:.58}
+.courier{position:absolute;inset:0;transform-origin:60% 50%}
+.courier img{position:absolute;left:50%;height:100%;translate:-49% 3%;filter:drop-shadow(0 3px 4px #d8873961)}
+.courier i{position:absolute;background:#b93522;border:1px solid #ecbd6d;left:51%;top:61%;width:2.25em;height:1.5em;rotate:-9deg;opacity:0;box-shadow:0 3px 7px #5a180a3d}
+.courier i:before{position:absolute;content:'';inset:0;background:#efb76c;clip-path:polygon(0 0,50% 53%,100% 0,100% 9%,50% 61%,0 9%)}
+.river-post b{font:1.38em/1.15 Brush;position:absolute;right:6%;top:12%;writing-mode:vertical-rl;background:#a83520;color:#fff0c3;outline:1px solid #9e3722;outline-offset:2px;border:1px solid #ffd187;padding:.12em;rotate:8deg;opacity:0}
+[data-delivery="sent"] .river-post b,[data-delivery="sent"] .courier i{opacity:1}
+[data-delivery="sending"] .river-post{z-index:2}
+[data-delivery="sending"] #thumb{opacity:.5}
+#upload .line input{transition:box-shadow .27s,border-color .27s}
+#upload .line input:focus{outline:none;border-color:#ac6528;box-shadow:0 0 0 2px #dda24947}
+#upload .permission{line-height:1.65}
+#receipt{min-height:1.65em;font-size:.91em;line-height:1.65;letter-spacing:.045em}
+#album figure{padding:.6em .6em .3em;background:#fffae8;outline:1px solid #bd9358;outline-offset:3px;box-shadow:0 .4em 1em #762f131f}
+#album figure img{display:block;min-height:6em;margin:auto;object-fit:contain}
+#album figcaption{padding:.53em .23em .24em;letter-spacing:.06em;color:#762d1e;font-size:.94em}
+@media(max-height:710px){
+ #upload{padding:1.86em 7% 1em}
+ #upload .line{margin:5px 0}
+ #upload .line input{padding:5px}
+ #choosePhoto{margin:.63em 0}
+ #upload .permission{margin:.7em auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ #upload:not([data-delivery="chosen"]) .courier img{animation:swimMail 4.6s ease-in-out infinite}
+ #upload:not([data-delivery="chosen"]) .river-post svg{animation:waveMail 5s ease-in-out infinite alternate}
+ #upload[data-delivery="chosen"] #thumb{animation:mountPhoto .52s cubic-bezier(.25,.76,.17,1) both}
+ #upload[data-delivery="sending"] .courier{animation:postJourney 1.91s infinite both}
+ #upload[data-delivery="sent"] .courier{animation:postJourney 1.39s cubic-bezier(.31,.02,.13,1) both}
+ #upload[data-delivery="sent"] .river-post b{animation:press .56s .72s both}
+ #upload[data-delivery="sent"] #receipt{animation:rise .54s .13s both}
+ @keyframes swimMail{0%,100%{transform:translate(-3%,5%) rotate(5deg)}48%{transform:translate(4%,-2%) rotate(-6deg)}}
+ @keyframes waveMail{from{transform:translateX(-3%) scaleX(1.14)}to{transform:translateX(4%) scaleX(1.12)}}
+ @keyframes mountPhoto{from{clip-path:inset(0 100% 0 0);opacity:.38}to{clip-path:inset(0);opacity:1}}
+ @keyframes postJourney{0%{transform:translate(-72%,23%) rotate(-15deg);opacity:0}36%{opacity:1}70%{transform:translate(5%,-3%) rotate(6deg)}to{transform:none;opacity:1}}
 }

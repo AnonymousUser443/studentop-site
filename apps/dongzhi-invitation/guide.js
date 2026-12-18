@@ -37,11 +37,31 @@ const guide=(()=>{
  }
  function pouch(k){
    const fabric=['#b94426','#1a554e','#996121'][k]
-   return '<g class="pouch" stroke="#b9833e" stroke-width="2"><path d="M100 56C63 -6 136 -6 100 56M100 56C30 92 14 18 100 56C187 18 171 92 100 56M100 136V176" fill="none" stroke-width="4"/><path fill="'+fabric+'" d="M91 163H109L115 190H85Z"/><circle cx="100" cy="159" r="8" fill="#d69b40"/><path d="M61 34Q98 42 139 34L126 57 Q194 135 100 150Q6 135 74 57Z" fill="'+fabric+'"/><path stroke="#fbd480" stroke-width="6" d="M68 56H132"/><path fill="none" stroke="#fbd480" d="M77 65Q13 130 100 145Q187 130 123 65"/><g stroke="#ffd98d" fill="none">'+repeat(6,i=>rot(i,6,'<path d="M100 100Q81 83 100 72Q119 83 100 100"/>'))+'</g><circle cx="100" cy="100" r="6" fill="#ffdc8a"/></g>'
+   const knot='<g class="cord" fill="none" stroke="#b17029" stroke-width="3.6"><path d="M100 53C63 -6 136 -6 100 53M100 54C30 87 14 20 100 54C187 20 171 87 100 54"/><path stroke="#ffe2a1" stroke-width="1.4" d="M100 52C63 -7 136 -7 100 52M100 53C30 86 14 19 100 53C187 19 171 86 100 53"/></g>'
+   const fringe='<g class="fringe"><path d="M100 136V174" stroke="#b57832" stroke-width="4"/><path fill="'+fabric+'" d="M96 161Q86 172 86 189Q97 195 116 189Q113 167 104 161Z"/><circle cx="100" cy="157" r="7" fill="#dda03c"/><path fill="none" stroke="#ffcf7a" d="M99 165L94 189M101 165V191M103 165L110 189M95 165H106"/></g>'
+   return '<g class="pouch" stroke="#b9833e" stroke-width="1.8">'+fringe+
+    '<path d="M59 32Q98 42 141 32L126 57Q207 131 100 150Q-7 131 74 57Z" fill="'+fabric+'"/>'+
+    '<path fill="none" stroke="#fbd480" d="M77 65Q5 126 100 145Q195 126 123 65M77 39L84 55M123 39L116 55"/>'+
+    '<g stroke="#ffd98d" fill="none">'+repeat(6,i=>rot(i,6,'<path d="M100 100Q81 83 100 72Q119 83 100 100M100 90L100 81"/><circle cx="114" cy="75" r="2.25"/>'))+
+    '</g><circle cx="100" cy="100" r="6" fill="#ffdc8a"/>'+knot+
+    '<path stroke="#fbd480" stroke-width="5" d="M71 56H129"/><circle cx="100" cy="55" r="6" fill="#edbd59"/></g>'
  }
  function fishLamp(k){
-   const color=['#cb4225','#df8d17','#27756d'][k]
-   return '<g fill="'+color+'" stroke="#9a4d25" stroke-width="2.4"><path d="M129 98Q152 56 186 65Q173 84 151 100Q178 113 181 136Q149 137 129 104"/><path d="M57 65Q65 30 110 46L98 66M79 132Q88 155 112 148L98 128"/><path d="M12 98Q65 20 145 99Q71 183 12 98Z"/><path d="M57 65Q78 99 57 135M42 132V158M37 158H47L49 178H35Z" fill="none" stroke="#bd7728" stroke-width="4"/><circle cx="39" cy="91" r="8" fill="#fff4c7"/><circle cx="37" cy="92" r="4" fill="#194343"/><g stroke="#ffe7a0" fill="none" stroke-width="3">'+repeat(5,i=>'<path d="M'+(68+12*i)+' '+(69+i*4)+'q15 '+(31-i*4)+' 0 '+(61-i*8)+'"/>')+'</g></g>'
+   const color=['#c94724','#da821b','#187069'][k],rim=['#fc9f44','#ffd368','#76c9a9'][k]
+   const fins='<g class="silk-tail" stroke="#e9ac59" stroke-width="1.9">'+
+    '<path d="M77 100C45 95 47 43 4 53C21 34 48 44 61 68Q69 86 84 87Z"/>'+
+    '<path d="M83 96C56 108 58 165 5 154C27 141 15 95 74 92Z"/>'+
+    '<path d="M76 95Q31 78 6 112Q28 105 46 117Q64 115 76 95Z" fill="'+rim+'"/>'+
+    '<path d="M79 97C42 81 57 52 12 50M75 96C35 102 48 138 13 152M77 95Q39 92 16 108" stroke="#ffe5a6" fill="none"/></g>'
+   const blossom=repeat(5,i=>'<path transform="rotate('+i*72+' 125 94)" d="M125 94C111 82 119 75 125 79C131 75 139 82 125 94" fill="#fff0ad" stroke="none"/>')
+   return '<g class="silk-fish" fill="'+color+'" stroke="#ae6424" stroke-width="1.75" stroke-linejoin="round">'+fins+
+    '<path d="M135 65Q102 30 71 52Q94 45 96 75M138 119Q114 156 86 142Q99 141 102 122" fill="'+rim+'"/>'+
+    '<g class="lantern-tag"><path fill="none" d="M149 123V148"/><path d="M142 143H156V170L149 166L142 170Z" fill="#ffe8a6"/><path d="M149 149L153 154L149 159L145 154Z"/></g>'+
+    '<path d="M65 95Q111 30 171 72Q198 94 181 108Q122 161 65 95Z"/>'+
+    '<path d="M70 99Q128 140 186 102Q137 163 70 99" fill="'+rim+'" stroke="none"/>'+
+    '<g stroke="#ffdf86" fill="none">'+repeat(4,i=>'<path d="M'+(80+i*9)+' '+(78-4*i)+'q-13 '+(16+4*i)+' 0 '+(33+8*i)+'"/>')+
+    '<path d="M154 64Q132 97 160 121M158 68Q137 97 164 118"/>'+
+    '</g>'+blossom+'<circle cx="125" cy="94" r="3.1" fill="#ffc550"/><circle cx="168" cy="90" r="10" fill="#fff4c7"/><circle cx="170" cy="91" r="6" fill="#233834"/><circle cx="172" cy="88" r="2.8" stroke="none" fill="white"/><path d="M178 103Q184 105 188 100" fill="none"/></g>'
  }
  const sample=i=>svg([paper,fishLamp,pouch][i](Math.max(0,picks[i])))
  const print=document.createElement('div')
@@ -49,25 +69,51 @@ const guide=(()=>{
  $('story').after(print)
  const study=$('study'),letter=$('letter'),gift=$('keepsake')
  let busy=false,fromLetter=false
+ let passing=false
  // One transition at a time, including hardware Back and taps on the backdrop.
  async function leave(panel,next){
    if(busy||!panel.open)return
    busy=true
    if(!next)foley.cue('shut')
+   const seal=!reduced&&panel===study&&next===invite
+   let cover
+   if(next)panel.classList.add('handing')
+   if(seal){
+    // The very same folded doors close on the last print, then open on
+    // the invitation. Keep them aligned with a scrolled short viewport.
+    cover=document.createElement('div')
+    cover.className='courtesy-cover';cover.setAttribute('aria-hidden','true')
+    cover.style.top=panel.scrollTop+'px';cover.style.height=panel.clientHeight+'px'
+    for(const el of letter.querySelectorAll('.fold,.seal'))cover.append(el.cloneNode(true))
+    panel.append(cover)
+   }
    panel.classList.add('leaving')
    if(!reduced&&panel.getAnimations){
     const anim=panel.getAnimations().find(a=>a.animationName?.startsWith('shut'))
     if(anim)await anim.finished.catch(()=>{})
    }
-   panel.close();panel.classList.remove('leaving');busy=false
-   if(next)next()
+   leaves.close(panel.querySelector('.picture img'))
+   const bounds=seal&&panel.getBoundingClientRect()
+   panel.close();cover?.remove();panel.classList.remove('leaving','handing','joined','sealed');busy=false
+   if(next){
+    passing=true
+    try{next()}finally{passing=false}
+    if(seal&&letter.open){
+     letter.classList.add('sealed')
+     const b=letter.getBoundingClientRect()
+     letter.animate([{transform:'scale('+bounds.width/b.width+','+bounds.height/b.height+')'},{transform:'none'}],
+       {duration:365,easing:'cubic-bezier(.28,.72,.24,1)'})
+    }
+   }
  }
  function show(panel){
+   panel.classList.toggle('joined',passing)
    panel.showModal();panel.scrollTop=0
  }
  function invite(){
    if(busy||letter.open)return
    show(letter);foley.cue('letter')
+   leaves.display(letter.querySelector('.picture img'),3)
  }
  function list(){
   for(const name of ['crafts','souvenir']){
@@ -88,19 +134,24 @@ const guide=(()=>{
  // Moving print layers stay independent of the ink illustration.
  function effects(i){
    const shapes=[
-    repeat(9,j=>rot(j,9,'<path d="M99 12Q81 9 97 -9L108 1Z" fill="'+(j%3?'#c54826':'#e49f34')+'" class="scrap"/>')),
-    repeat(3,j=>'<path class="aroma" style="animation-delay:'+j*.16+'s" d="M'+(67+j*31)+' 74q-18 -30 3 -43t-7 -45"/>'),
-    repeat(6,j=>rot(j,6,'<path class="scrap" fill="#b83b28" d="M98 4q-8 -8 2 -12q10 6 -2 12"/>'))
+    repeat(14,j=>rot(j,14,'<path style="animation-delay:'+j*.017+'s" d="M99 12Q81 9 97 -9L108 1Z" fill="'+(j%3?'#c54826':'#e49f34')+'" class="scrap"/>')),
+    '<circle class="lumen" cx="124" cy="96" r="19" fill="#fff6a7" stroke="none"/>'+
+    repeat(12,j=>rot(j,12,'<path class="glint" style="animation-delay:'+j*.022+'s" stroke="none" fill="'+(j%2?'#d38628':'#ffbd52')+'" d="M100-3Q101 7 108 8Q101 9 100 19Q99 9 92 8Q99 7 100-3"/>')),
+    repeat(3,j=>'<path class="aroma" style="animation-delay:'+j*.16+'s" d="M'+(67+j*31)+' 74q-18 -30 3 -43t-7 -45"/>')
    ][i]
    return '<svg class="reaction" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#c08032" stroke-width="3">'+shapes+'</g></svg>'
  }
- function display(){
+ function display(react=false){
    const s=craft[index],k=picks[index]
    print.innerHTML=''
    print.classList.toggle('preview',k<0)
-   $('demo').innerHTML=sample(index)
+   const demo=$('demo')
+   demo.innerHTML=sample(index)
    $('demo').setAttribute('aria-label',['展开窗花','点亮鱼灯','系好香囊'][index])
-   $('demo').insertAdjacentHTML('beforeend',effects(index))
+   if(react&&!reduced){
+    demo.insertAdjacentHTML('beforeend',effects(index))
+    $('result').animate([{opacity:.14,translate:'0 4px'},{opacity:1,translate:'none'}],{duration:380,easing:'ease-out'})
+   }
    $('result').textContent=k<0?s.prompt:[
      s.choices[k]+'窗花，收进岁时卡了。',
      s.choices[k]+'灯色，年年有余。',
@@ -108,8 +159,8 @@ const guide=(()=>{
    ][index]
    for(const [i,b] of [...$('choices').children].entries())b.setAttribute('aria-pressed',k===i)
  }
- function open(i,viaLetter=false){
-   if(busy||study.open)return
+ function open(i,viaLetter=false,turn=false){
+   if(busy||study.open&&!turn)return
    index=i;fromLetter=viaLetter
    const s=craft[i]
    tried=-Infinity
@@ -120,7 +171,11 @@ const guide=(()=>{
    $('about').textContent=s.about
    $('choices').innerHTML=s.choices.map((v,k)=>'<button data-pick="'+k+'">'+v+'</button>').join('')
    $('onward').textContent=i===2||fromLetter?'展开请柬':'下一幕 · '+craft[i+1].name
-   display();show(study);foley.cue('open',i)
+   display()
+   if(turn)study.scrollTop=0
+   else show(study)
+   leaves.display($('story'),i,picks[i])
+   foley.cue('open',i)
  }
  let tried=-Infinity
  function pick(i){
@@ -128,15 +183,36 @@ const guide=(()=>{
    if(i===picks[index]&&performance.now()-tried<840)return
    tried=performance.now()
    picks[index]=i
+   leaves.respond($('story'),i)
    try{localStorage.setItem(key,JSON.stringify(picks))}catch{}
-   list();display();foley.cue(craft[index].sound,i)
+   list();display(true);foley.cue(craft[index].sound,i)
  }
  $('choices').onclick=e=>{
    const b=e.target.closest('button')
    if(b)pick(+b.dataset.pick)
  }
  $('demo').onclick=()=>pick(Math.max(picks[index],0))
- $('onward').onclick=()=>leave(study,index===2||fromLetter?invite:()=>open(index+1))
+ // Turn the leaf around its spine. The backdrop and album remain mounted.
+ $('onward').onclick=async()=>{
+  if(busy||study.classList.contains('turn'))return
+  if(index===2||fromLetter)return leave(study,invite)
+  const sheet=study.firstElementChild
+  busy=true
+  study.classList.add('turn')
+  if(!reduced){
+   const close=sheet.animate([{transform:'none'},{transform:'perspective(1040px) rotateY(-81deg)',filter:'brightness(.72)'}],
+    {duration:273,easing:'cubic-bezier(.46,0,.74,.49)',fill:'forwards'})
+   await close.finished.catch(()=>{});close.cancel()
+  }
+  busy=false
+  open(index+1,false,true)
+  if(!reduced){
+   const reveal=sheet.animate([{transform:'perspective(1040px) rotateY(82deg)',filter:'brightness(.8)'},{transform:'none',filter:'brightness(1)'}],
+    {duration:516,easing:'cubic-bezier(.18,.75,.16,1)'})
+   await reveal.finished.catch(()=>{})
+  }
+  study.classList.remove('turn')
+ }
  $('backTo').onclick=()=>leave(study)
  const back=()=>leave(gift,invite)
  $('backLetter').onclick=back
@@ -191,5 +267,5 @@ const guide=(()=>{
  // Defer secondary images until the opening assets have been requested.
  window.addEventListener('load',()=>craft.forEach(s=>{const im=new Image();im.src=s.image}))
  list()
- return {open,invite,cutout:k=>svg(paper(k))}
+ return {open,invite,leave,cutout:k=>svg(paper(k))}
 })()

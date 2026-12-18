@@ -26,7 +26,7 @@
 <div id="hint" aria-live="polite">正在备好这一盏灯</div>
 </div>
 <button id="again" hidden aria-label="重看序章">↺　重看</button>
-<button id="submitWork" hidden>作品投稿</button>
+<button id="submitWork" hidden><span>作品投稿</span></button>
 </main>
 <dialog id="study" aria-labelledby="topic">
 <section class="sheet">
@@ -65,6 +65,10 @@
 <header><h2 id="postTitle">鱼灯寄画</h2></header>
 <p id="postHint">在这里投递你的手作照片。</p>
 <label id="choosePhoto"><input type="file" accept="image/*" id="photo" required>
+<div class="river-post" aria-hidden="true">
+<svg viewBox="0 0 320 100" preserveAspectRatio="none" fill="none"><path d="M-12 66Q72 43 149 68T337 50M-9 70Q64 53 141 73T329 55M-19 63Q26 38 90 62T242 55T337 59"/><path d="M-4 78Q54 48 158 80T333 68"/></svg>
+<div class="courier"><img alt="" src="assets/carp.webp"><i></i></div><b>已寄</b>
+</div>
 <img alt="作品预览" id="thumb" hidden><span>拍摄或选择一张作品照片</span></label>
 <label class="line">题名<input id="caption" maxlength="24" placeholder="给作品取个名字（选填）"></label>
 <label class="line">署名<input id="author" maxlength="12" placeholder="留空即匿名"></label>
@@ -76,7 +80,9 @@
 <h2>满窗生花</h2><div id="photos"></div></dialog>
 <audio id="score" preload="auto" playsinline src="assets/letter.mp3"></audio>
 <script src="scene.js"></script>
+<script src="atelier.js"></script>
 <script src="puppet.js"></script>
+<script src="leaves.js"></script>
 <script src="sound.js"></script>
 <script src="guide.js"></script>
 <script src="gallery.js"></script>

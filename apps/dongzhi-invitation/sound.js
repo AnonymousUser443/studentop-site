@@ -42,6 +42,10 @@ const foley=(()=>{
   const chime=(hz,t)=>{sound(hz,t,.88,.079);sound(hz*2.006,t,.48,.023)}
   const swish=(t=0)=>sound(540,t,.48,.085,3300,true)
   if(name==='fish'){chime(880,.06);chime(1174.66,.21)}
+  if(name==='bloom'){
+   sound(640,0,.65,.049,3900,true);sound(204,.645,.49,.11,69,true)
+   chime(k?880:659.26,.67);chime(k?1318.5:987.77,.79)
+  }
   if(name==='open'){swish();chime([587.33,659.26,880][k],.2)}
   if(name==='letter'){swish();sound(1250,.25,.43,.07,440,true);chime(880,.32);chime(1174.66,.5)}
   if(name==='shut')sound(1950,0,.31,.06,420,true)

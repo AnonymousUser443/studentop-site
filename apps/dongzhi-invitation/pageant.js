@@ -2,7 +2,7 @@
 // mountain planes along z. The sky is at infinity and the framing hills pass last.
 const pageant=(()=>{
  const gaze=[0,0]
- let target=[0,0],last=0,gesture=-50,softLamp,lookAt=0
+ let target=[0,0],last=0,gesture=-50,softLamp,lookAt=0,touch=[0,0]
  function point(e){
   if(reduced)return
   const b=world.getBoundingClientRect()
@@ -17,7 +17,7 @@ const pageant=(()=>{
  function respond(){
   const t=performance.now()/1000
   if(reduced||t-gesture<1.32)return false
-  gesture=t;return true
+  gesture=t;touch=[...target];return true
  }
  function reset(){
   gesture=-50;target=[0,0];gaze.fill(0)
@@ -42,6 +42,39 @@ const pageant=(()=>{
   return softLamp
  }
  const reaction=t=>smooth(0,.135,t-gesture)*(bell(t-gesture,.33,.21)-.24*bell(t-gesture,.73,.17))
+ // A tap catches a golden thread from the lantern. The tail follows the
+ // remembered contact point even when the gaze has moved on.
+ function blessing(x,y,w,width=1600,height=900){
+  const h=performance.now()/1000-gesture
+  if(reduced||h<0||h>1.59)return
+  const tx=width*(1+touch[0])/2,ty=height*(1+touch[1])/2
+  const length=Math.hypot(tx-x,ty-y),unit=min(width,height)/650
+  const rise=min(.28*height,.32*length+w*.23)
+  const point=u=>[mix(tx,x,u)+rise*.23*sin(u*tau),mix(ty,y,u)-rise*sin(PI*u)]
+  const head=out(.016,.83,h),tail=smooth(.13,1.06,h)
+  if(head>tail){
+   const thread=new Path2D()
+   for(let i=0;i<=39;i++)thread.lineTo(...point(mix(tail,head,i/39)))
+   stack(0,0,1,0,sin(PI*min(1,h/1.06)))
+   ink(thread,null,'#f3b34469',4.7*unit);ink(thread,null,'#fff7c3',1.4*unit)
+   shine(...point(head),unit*22,.93)
+   c.restore()
+  }
+  for(let i=0;i<24;i++){
+   const f=flakes[65+i],u=range(.28*f.x,1.12+.46*f.d,h)
+   if(u<=0||u>=1)continue
+   const [a,b]=point(f.x)
+   const px=a+w*u*(f.d-.5)*.75,py=b+w*(u*u*.44-u*f.y*.57)
+   const k=sin(PI*u)*.94
+   if(i%3===0)shine(px,py,unit*(5+f.d*10),k)
+   else{
+    stack(px,py,unit*(4+4*f.y),u*5+f.p,k)
+    c.scale(cos(u*8+f.p),1)
+    ink('M0 -1Q1.36-.34 0 1Q-1.36-.34 0-1',i%4?'#ecad43':'#ce4221','#fff6c3',.18);c.restore()
+   }
+  }
+  glow(x,y,w*.55,'#ffbd51',.48*bell(h,.41,.24))
+ }
  function place(img,x,y,w,r=0,py=.5){
   stack(x,y,1,r)
   const h=w*img.height/img.width
@@ -201,6 +234,7 @@ const pageant=(()=>{
      fish(fx-17*tap,fy-65*tap,294,.089*sin(t*1.39)-.29*tap))
   }
   puppet.project(t,layers,tap+push,gaze)
+  if(!launch)blessing(fx-17*tap,fy-65*tap,294)
   shine(fx-4,fy+67-39*tap,13+31*tap+55*push,.51+.21*sin(t*2)+tap+push)
   ground(t,dx*1.38+push*280,973+26*approach+238*push)
   lotus(t,1558+dx*1.52+340*push,443+51*cos(t*.67)+160*approach,110)
@@ -323,6 +357,7 @@ const pageant=(()=>{
   layers.push(fish(fx,fy,size,angle))
   if(handheld)handheld.project(layers,tap,gaze)
   else puppet.project(t,layers,tap,gaze)
+  if(!handheld&&a>8.7)blessing(fx,fy,size)
   shine(fx-.018*size,fy+.223*size,(.064+.061*tap)*size,.61+.29*cos(t*2))
   if(vista>0){
    peak(1970-4680*p,1404,1635,-1,vista)
@@ -359,11 +394,12 @@ const pageant=(()=>{
    const reveal=i===2?smooth(.53,1.46,a):a<=.23?1-smooth(0,.23,a):smooth(.23,1.26,a)
    puppet.project(t,[[1,x,y,606,808,-.016+.016*cos(t*1.2),.5,.5,mark,reveal],
     fish(x+89,y+135+13*cos(t*1.82)-49*tap,202,-.19-.28*tap)],tap,gaze)
+   blessing(x+89,y+135-49*tap,203)
    lotus(t,60+dx*2,795+24*sin(t),151)
   }else{
    const x=1349+dx+302*intro,y=679+25*sin(t*1.33)-42*tap
    puppet.project(t,[pet(x,y,446,-.084+.094*sin(t*1.17))],tap,gaze)
   }
  }
- return {point,update,respond,reset,greet,pass:passage,answers,route,dial,lotus,skyLamps,fish,pet,reaction,gaze}
+ return {point,update,respond,reset,greet,pass:passage,answers,route,dial,lotus,skyLamps,fish,pet,reaction,gaze,blessing}
 })()

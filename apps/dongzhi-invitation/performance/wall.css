@@ -1,30 +1,82 @@
-/* Tall mounting silk, two turned dowels and a separate strip for the next works. */
-#scene.gallery>.copy{display:none}
-#wall{position:absolute;inset:0;background:linear-gradient(90deg,#03263382,transparent 78%)}
+/* Both rollers and the scanner stay fixed once the scroll has opened. */
+:is(#scene,.departing).gallery>.copy{display:none}
+#wall{position:absolute;inset:0;--hang:0s;--sweep:1.03s;background:linear-gradient(90deg,#03263382,transparent 78%)}
 #wall .send-art{position:absolute;left:5%;top:9%;width:31%;text-align:center}
 #wall .kicker{justify-content:center;font-size:1.38cqw;letter-spacing:.2em}
 #wall h2{font-size:6.05cqw;letter-spacing:.1em;margin:1.45cqw 0 .9cqw}
 #wall p{font-size:1.53cqw;letter-spacing:.08em}
+.scan-frame{display:grid;justify-items:center}
+.silk-window .scan-frame{width:19cqw;aspect-ratio:1;margin:1.15cqw auto 0;place-items:center}
+.silk-window .scan-frame>*{grid-area:1/1;width:100%;height:auto}
+.silk-window .scan-frame svg{z-index:1;width:58%;border-radius:50%;background:#fff2d3;border:.25cqw double #ddb149;box-shadow:0 0 2cqw #ffb93cad}
 .scan{display:block;margin:1.65cqw auto 1cqw;width:16.4cqw;outline:1px solid #e7bc72;outline-offset:.34cqw;box-shadow:0 .5cqw 2cqw #04171c77}
 #wall small{display:inline-block;padding:.22em .68em;background:#043238bf;color:#ffda91;letter-spacing:.18em;font-size:1.27cqw}
-#wall #work{left:40%;top:6.8%;width:49%;translate:none;rotate:0deg;padding:.95cqw 1.35cqw 0;background:#fff1cb;outline:1px solid #bb8649;outline-offset:-.55cqw;transform-origin:50% 0}
-#wall #work:before,#wall #work:after{content:'';position:absolute;left:-3%;width:106%;height:.9cqw;background:#713919;border:2px solid #e7bc78;border-radius:1cqw;box-shadow:inset 0 .19cqw #a76939,0 .15cqw .6cqw #0d1d1c85}
-#wall #work:before{top:-.5cqw}#wall #work:after{bottom:-.63cqw}
-#wall #work img{height:32.6cqw;object-fit:contain;background:#092e32}
+#wall #work{
+ left:40%;top:6.8%;width:49%;translate:none;rotate:0deg;padding:1.16cqw 1.35cqw 0;
+ background:#fff1cb;outline:1px solid #bb8649;outline-offset:-.55cqw;transform-origin:50% 100%;
+ box-shadow:inset 0 0 2.7cqw #d89b4459,0 1.04cqw 3.4cqw #03191ec4
+}
+#wall #work:before,#wall #work:after{
+ content:'';position:absolute;left:-3%;width:106%;height:.82cqw;z-index:3;
+ border:.12cqw solid #deaf68;border-radius:.19cqw;
+ background:linear-gradient(90deg,#cb8342 1%,#fbd985 1% 1.45%,#652f19 1.45% 2.15%,#ffdf91 2.15% 2.8%,transparent 2.8% 97.2%,#ffdf91 97.2% 97.85%,#652f19 97.85% 98.55%,#fbd985 98.55% 99%,#cb8342 99%),#713b20;
+ box-shadow:inset 0 .15cqw #a76939,inset 0 -.14cqw #411a0c80,0 .15cqw .52cqw #0d1d1c85
+}
+#wall #work:before{top:-.52cqw}#wall #work:after{bottom:-.63cqw}
+#wall .mount{height:32.6cqw;position:relative;overflow:hidden;background:#0a363b;isolation:isolate;box-shadow:0 0 0 .08cqw #b77e3b,0 0 0 .27cqw #f3dca4}
+#wall .print{
+ position:absolute;inset:0;background-color:#0e393d;
+ background-image:radial-gradient(ellipse at center,transparent 50%,#001b2566),
+  radial-gradient(circle at 50% 100%,transparent 32%,#d0af6c30 33% 34%,transparent 35% 46%,#d0af6c21 47% 48%,transparent 49%),
+  radial-gradient(circle at 0 100%,transparent 32%,#dfc48629 33% 34%,transparent 35% 46%,#d0af6c1f 47% 48%,transparent 49%);
+ background-size:100% 100%,2.36cqw 1.18cqw,2.36cqw 1.18cqw;
+ background-position:center,center top,center .59cqw
+}
+#wall #work img{display:block;width:100%;height:100%;object-fit:contain;background:none}
 #wall figcaption{height:4.7cqw;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:.8cqw;padding:0 .5cqw .4cqw;margin:0;font-size:1.45cqw}
 #wall figcaption strong,#wall figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#wall figcaption span{font-size:1.25cqw;color:#8a351d;max-width:40%;flex-shrink:0}
+#wall figcaption span{font-size:1.25cqw;color:#8a351d;max-width:40%;flex-shrink:0;margin-left:auto}
+#wall .arrival figcaption:before{content:'新作';font:1.21cqw/1.29 Brush;background:#ac3323;outline:.08cqw solid #9c3620;outline-offset:.11cqw;color:#fff4d1;padding:0 .22cqw;rotate:-6deg;flex-shrink:0}
 #sequence,.work-count{position:absolute;display:flex;align-items:center;gap:.76cqw;top:79%;height:6.9cqw}
-#sequence{left:40%}#sequence button{width:4.62cqw;height:4.25cqw;background:#083139;border:.18cqw solid #f2d898;box-shadow:0 .33cqw 1cqw #021d25aa}
-#sequence img{width:100%;height:100%;object-fit:cover}
+#sequence{left:40%}#sequence button{width:4.62cqw;height:4.25cqw;background:#083139;border:.15cqw solid #f2d898;box-shadow:0 .33cqw 1cqw #021d25aa;transition:translate .4s,box-shadow .4s}
+#sequence button:is(:hover,:focus-visible){translate:0 -.36cqw;box-shadow:0 0 1.2cqw #ffe29f9c}
+#sequence img{width:100%;height:100%;object-fit:cover;display:block}
 .work-count{right:11%;font-size:1.18cqw;letter-spacing:.08em}
 .work-count span{background:#042d34d9;padding:.58cqw .72cqw}
-#wall .action{min-width:10cqw;font-size:1.21cqw;padding:.65cqw 1.1cqw;margin:0}
+#wall .action{min-width:10cqw;font-size:1.21cqw;padding:0 1.6cqw;line-height:2.86cqw;margin:0}
+#wall .action:before{left:.6cqw}#wall .action:after{right:.6cqw}
 @media(prefers-reduced-motion:no-preference){
- #wall #work{animation:mountSilk .82s cubic-bezier(.2,.68,.23,1) both}
- #wall.arrival #work{animation-name:mountSilk,illuminate;animation-duration:.95s,2.4s}
- #sequence button{animation:floatIn .52s both}
+ .silk-window .scan-frame img{animation:silkWheel 88s linear infinite}
+ @keyframes silkWheel{to{transform:rotate(360deg)}}
+ #wall{animation:twilight .64s both}
+ #wall #work{animation:raiseSilk 1.19s var(--hang) cubic-bezier(.31,.05,.16,1) backwards}
+ #wall #work:before{animation:raiseRoller 1.19s var(--hang) cubic-bezier(.31,.05,.16,1) backwards}
+ #wall .print.receding{z-index:0;animation:recede var(--sweep) both}
+ #wall .print.unfold{z-index:1;animation:paint var(--sweep) cubic-bezier(.34,.08,.19,1) both}
+ #wall .arrival{--sweep:1.32s;--mail:.43s}
+ #wall .gold-thread{
+  position:absolute;inset:-12% 100% -12% auto;width:1.2%;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#ffd57a,#fff3b7,transparent);mix-blend-mode:screen;
+  box-shadow:0 0 1.12cqw .23cqw #ffbb4569;
+  animation:traceSilk var(--sweep) cubic-bezier(.34,.08,.19,1) both
+ }
+ #wall .gold-thread i{position:absolute;width:var(--size);aspect-ratio:1;left:30%;filter:drop-shadow(0 0 .36cqw #ffc24a);animation:threadDust .79s var(--lag) both}
+ #wall .gold-thread i:before{content:'';position:absolute;inset:0;background:#fff8cd;clip-path:polygon(50% 0,59% 41%,90% 50%,59% 59%,50% 100%,41% 59%,10% 50%,41% 41%)}
+ #wall .arrival .print.unfold,#wall .arrival .print.receding,#wall .arrival .gold-thread{animation-delay:var(--mail)}
+ #wall .arrival .gold-thread i{animation-delay:calc(var(--lag) + var(--mail))}
+ #wall .arrival figcaption:before{animation:sealDown .51s 1.16s both}
+ @keyframes twilight{from{opacity:0}}
+ @keyframes raiseSilk{
+  0%{opacity:0;clip-path:inset(98.7% -8% -9%);transform:translate(-3%,8%) rotate(-3.8deg)}
+  17%{opacity:1}100%{clip-path:inset(-1.65% -9% -11%);transform:none}
+ }
+ @keyframes raiseRoller{from{top:99%}to{top:-.52cqw}}
+ @keyframes paint{from{clip-path:polygon(0 0,-1% 0,-18% 100%,0 100%)}to{clip-path:polygon(0 0,118% 0,101% 100%,0 100%)}}
+ @keyframes recede{from{opacity:1}to{opacity:.88}}
+ @keyframes traceSilk{
+  0%{right:109%;transform:skew(-13.6deg);opacity:0}19%,68%{opacity:1}
+  100%{right:-10%;transform:skew(-13.6deg);opacity:0}
+ }
+ @keyframes threadDust{0%{opacity:0;translate:-4cqw 1.3cqw;scale:.3}40%{opacity:1}100%{opacity:0;translate:2cqw -1.7cqw;scale:1.45}}
 }
-@keyframes mountSilk{0%{opacity:.13;clip-path:inset(-7% -6% 99%);transform:translateY(-.85cqw) rotate(-1.8deg)}100%{clip-path:inset(-10% -10% -10%);transform:none}}
-@keyframes illuminate{30%{box-shadow:0 0 4cqw #ffae4aab}}
-@keyframes floatIn{from{opacity:0;transform:translateY(1cqw)}}
+.departing #wall #work:before,.departing #wall .arrival figcaption:before{animation:none}

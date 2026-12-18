@@ -1,73 +1,78 @@
-// The workbench carp is cut on its original contour, with separate dorsal
-// fin, silk tag and double tail. Coordinates refer to a 360 × 202.5 proof.
-const carpParts=[
- ['M209 60 Q219 32 248 45 Q231 45 231 59Z',214,56],
- ['M257 73 Q269 73 291 56 Q305 46 344 64 Q328 56 306 74 Q299 81 282 80 Q303 80 316 95 Q326 104 343 101 Q322 106 307 110 Q293 113 277 95 Q268 85 258 85Z',260,79],
- ['M194 98L203 99L206 123L194 124Z',199,100],
- ['M168 80 Q183 55 205 58 Q226 51 242 58 L258 66 Q269 73 262 88 L254 93 L248 97 L238 102 L250 114 Q236 117 226 104 Q185 103 168 80Z',217,79]
-].map(([d,x,y])=>[new Path2D(d),x,y])
-function paperCarp(t,x,y,w,wind,k){
- stack(x,y,w/176,-.16*wind,k)
- c.translate(-216,-79)
- for(const [i,[path,ax,ay]] of carpParts.entries()){
-  stack(ax,ay,1,[.06,.21,.24,0][i]*sin(t*3-i)*wind);c.translate(-ax,-ay)
-  c.clip(path);c.drawImage(art.workshop,0,0,360,202.5);c.restore()
- }
- c.restore()
+// One anchor per set. A lantern crossing the roller of a scroll uses
+// these poses too, so it can land exactly on the mat in either direction.
+function carpPose(i,t){
+ const dock=1.044+.014*sin(.32*t)
+ if(i===36)return [800+12*cos(t*.21)+pageant.gaze[0]*9+163*dock,
+  450+7*sin(t*.38)+pageant.gaze[1]*6-102*dock-4*sin(t*1.75)-35*pageant.reaction(t),806*dock,0,0,0]
+ if(i===38)return [238+30*cos(t*.72),707+23*sin(t),192,1,0,.67]
+ if(i===40)return [403+81*sin(t*.61),752+24*cos(t*.89),279,1,1,.78]
 }
-function riverLink(t,blend,from,to,oldPart,prevHit,hit,p){
+// The same folded fish leaves the work mat, swims through the jade ring,
+// carries a guest's letter and dives under the closing fireworks.
+function riverLink(t,blend,from,to,oldPart,prevHit,hit,p,finalAge){
  if(from<32&&to<32)return
- const lit=i=>i===to?(part?out(0,.86,hit):0):(oldPart?out(0,.86,prevHit):0)
+ const lit=i=>i===to?(part?festivalLight.lanternLevel(hit):0):(oldPart?festivalLight.lanternLevel(prevHit):0)
+ const [dx,dy,bank]=to===40?festivalLight.riverFlight(t):[0,0,0]
+ const phase=finalAge*.266-.69,heading=cos(phase)
+ const dive=1-smooth(.008,.28,Math.abs(heading))
+ const crossing=(from<=38&&to>=39)||(to<=38&&from>=39)
+ const leaving=from===36||to===36
+ const contact=leaving?pageant.reaction(t):0
+ const [deskX,deskY]=carpPose(36,t)
  const fish=blend(i=>{
-  if(i===36){
-   const scale=1.044+.014*sin(.32*t)
-   return [800+12*cos(t*.21)+pageant.gaze[0]*9+160*scale,450+7*sin(t*.38)+pageant.gaze[1]*6-99*scale,782*scale,0,0]
+  if(i===36||i===38)return carpPose(i,t)
+  if(i===37)return [1026+25*sin(t*.76),435+22*cos(t*.83)-55*lit(i)-41*pageant.reaction(t),666,1,0,-.79+1.58*lit(i)]
+  if(i===40){const pose=carpPose(i,t);pose[0]+=dx;pose[1]+=dy;return pose}
+  if(i===41)return [800+505*sin(phase),744+25*cos(2*phase)+116*dive,174+28*heading,1,heading>0?1:0,.72]
+ },leaving||crossing?0:to===40?57:104)
+ if(fish&&!craftFlight.carries(36)){
+  const [x,y,w,air,turn,light,v]=fish
+  const hop=leaving?sin(PI*air):0
+  const push=smooth(.04,.43,air)*(1-smooth(.43,1,air))
+  const ending=from===41&&to===41?1:to===41?p:from===41?1-p:0
+  const duck=crossing?sin(p*PI)**3:0
+  const flip=turn>.5
+  const splash=max(dive*ending,duck)
+  const yy=y-123*push+splash*(879-y)
+  const response=pageant.reaction(t)
+  const angle=.014*sin(t*1.76)+.087*air*cos(t*1.51)+.177*response+.334*hop*cos(PI*air)+(flip?-bank:bank)
+  if(leaving&&air<1){
+   atelier.shadow(c,deskX+69,deskY+116,336*(1+.35*push),v*(1-smooth(0,.43,air))*(.93-.34*contact))
   }
-  if(i===37)return [1150+25*sin(t*.76),435+22*cos(t*.83)-55*lit(i)-41*pageant.reaction(t),723,1,1]
-  if(i===38)return [321+39*cos(t*.72),684+29*sin(t),232,.91,1]
-  if(i===39)return [779+23*sin(t*.69),795+12*cos(t*.84),142,1,1]
-  if(i===40)return [433+81*sin(t*.61),752+24*cos(t*.89),312,1,1]
-  if(i===41)return [773+492*sin(t*.27),747+39*cos(t*.54),171+41*cos(t*.27),.86,1]
- },from===36||to===36?0:122)
- if(fish){
-  const [x,y,w,alpha,turn,v]=fish
-  const u=Number(turn>=.49),lift=sin(turn*PI)
-  const rise=smooth(.11,.73,turn)*(1-smooth(.73,1,turn))
-  const yy=y-106*rise
-  const turnEdge=bell(turn,.49,.116)
-  stack(x,yy,1,0,v);c.scale(1-.90*turnEdge,1-.14*turnEdge);c.translate(-x,-yy)
-  if(turn<1&&lift>0){
-   const f=(to===36?1-p:p)
-   paperCarp(t,x,yy,w,lift,(1-u)*smooth(0,.055,f))
-   glow(x,yy,273,'#ffb441',lift*.66)
-   for(let j=0;j<22;j++){
-    const q=tau*j/22,r=(140+136*turn)
-    shine(x+r*cos(q),yy+r*.66*sin(q),7+flakes[j].x*17,lift*.86)
+  if(hop>0){
+   glow(x,yy,311,'#ffb441',hop*.43)
+   for(let j=0;j<16;j++){
+    const f=flakes[j],r=range(.23*f.x,1,air)
+    const px=x+(f.x-.32)*w*.88+32*sin(5*r+f.p)
+    const py=deskY+112-r*(180+202*f.d)
+    shine(px,py,5+f.y*18,sin(PI*r)*.84)
    }
   }
-  if(u>0){
-   const response=pageant.reaction(t)
-   stack(0,0,1,0,u*mix(from===37?.46+.54*lit(37):1,to===37?.46+.54*lit(37):1,p))
-   if(to===41||from===41){
-    const m=(to===41?p:1-p)+(to===41&&from===41?1-p:0)
-    c.translate(x,0);c.scale(mix(1,Math.tanh(6*cos(t*.27)),m),1);c.translate(-x,0)
-   }
-   puppet.project(t,[pageant.fish(x,yy,w,.064*cos(t*1.51)-.19*response-.26*lift)],response,pageant.gaze)
-   if(to===37&&!part)glow(x,yy,w*.22,'#ffb441',.07)
-   glow(x,y,w*.23,'#ffba43',.14+soundField.bass*.26+soundField.hit*.32)
+  if(splash>.01){
+   stack(x,810,1,0,splash);c.scale(1,.142)
+   glow(0,0,168,'#ffb34e',.77)
+   for(let j=0;j<3;j++)disc(0,0,32+33*j+38*splash,null,'#ffdc8c',2.8)
    c.restore()
   }
-  c.restore()
-  if(turnEdge>.01){
-   glow(x,yy,372,'#ffad36',turnEdge*.82)
-   shine(x,yy,163,turnEdge)
+  const hide=crossing?duck:max(splash,from!==to&&from!==36&&to!==36?bell(turn,.5,.135):0)
+  const alpha=v*(1-smooth(.41,.965,hide))
+  if(alpha>.001){
+   const tilt=splash?sin(splash*PI)*(crossing?(p>.5?.67:-.67):.53*sin(phase)*Math.sign(heading)):0
+   stack(0,0,1,0,alpha)
+   if(flip){c.translate(2*x,0);c.scale(-1,1)}
+   glow(x,yy,w*.43,'#ffb042',.087+(.18+.062*sin(t*1.85))*max(0,light)+.33*hop)
+   puppet.project(t,[atelier.carp(x,yy,w,angle+tilt)],response,pageant.gaze,1600,900,c,
+     [air,light,0,pageant.reaction(t-.17)+.83*hop])
+   glow(x,yy,w*.192,'#ffae32',.034+.096*soundField.bass+.14*soundField.hit+.13*max(0,response))
+   c.restore()
+   if(to===36)pageant.blessing(x,yy,285)
   }
  }
  // A pair of lotus lanterns frames the work and ascends to either side of the photograph.
  for(const sign of [-1,1]){
   const lotus=blend(i=>({
-   37:[1130+sign*234,661,27],38:[403+sign*303,731,54],39:[800+sign*638,594,92],
-   40:[800+sign*717,151,101],41:[800+sign*672,425,144]
+   37:[1130+sign*234,661,27],38:[sign<0?96:934,sign<0?731:770,54],39:[800+sign*638,594,92],
+   40:[800+sign*735,151,86],41:[800+sign*672,425,144]
   })[i],74)
   if(lotus){
    const [x,y,w,v]=lotus

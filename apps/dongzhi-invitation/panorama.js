@@ -196,6 +196,7 @@ const panorama=(()=>{
   const x=199+sin(t*.91)*12+235*inset
   const y=177+cos(t*1.39)*16-31*hop-47*inset
   puppet.project(t,[pageant.pet(x,y,243,-.244+.096*sin(t*1.43))],hop,pageant.gaze,750,422)
+  pageant.blessing(x-73,y+36,129,750,422)
   steam(t,104,308,53,0);steam(t,126,303,74,1.21);steam(t,217,318,48,2.5)
   glow(121,303,117,'#ff9638',.14+.07*sin(t*1.9)+.026*sin(t*3.7))
   for(const f of flakes.slice(0,38)){
@@ -226,19 +227,29 @@ const panorama=(()=>{
   ringAt=now;side=direction
   return true
  }
- function pouch(t,a){
-  c.drawImage(art.garden,0,0,750,422)
-  glow(94,252,85,'#ffc050',.22+.13*sin(t*2))
+ function hanging(t,a){
   const touch=max(0,t-ringAt),pull=side*.21*exp(-.87*touch)
   const land=out(0,1.29,a),swing=pull*sin(4.4*touch)+.044*sin(t*1.63)+.027*cos(t*.85)+.27*exp(-1.15*a)*sin(4.2*a)
-  stack(186,-327*(1-land)-5,1,swing)
+  const end=pull*.55*sin(4.4*touch-.51)+.065*sin(t*1.63-.85)+.12*exp(-a)*cos(4.2*a)
+  return [186,-327*(1-land)-5,swing,end]
+ }
+ function drawBag(g,end,cord=1){
   const bag=art.sachet,w=234,h=351,pivot=238
-  ink('M0 -38V32',null,'#fa9d4a',2.6)
+  g.save()
+  g.strokeStyle='#fa9d4a';g.lineWidth=2.6
+  g.beginPath();g.moveTo(0,32-70*cord);g.lineTo(0,32);g.stroke()
+  g.drawImage(bag,0,0,bag.width,bag.height*pivot/h,-w/2,25,w,pivot)
+  g.translate(0,pivot+25);g.rotate(end)
+  g.drawImage(bag,0,bag.height*pivot/h,bag.width,bag.height*(1-pivot/h),-w/2,-.5,w,h-pivot+.5)
+  g.restore()
+ }
+ function pouch(t,a,lent){
+  c.drawImage(art.garden,0,0,750,422)
+  glow(94,252,85,'#ffc050',.22+.13*sin(t*2))
+  const [x,y,swing,end]=hanging(t,a)
+  stack(x,y,1,swing)
   glow(0,156,172,'#ffb84b',.4+.1*sin(t*1.3))
-  c.drawImage(bag,0,0,bag.width,bag.height*pivot/h,-w/2,25,w,pivot)
-  stack(0,pivot+25,1,pull*.55*sin(4.4*touch-.51)+.065*sin(t*1.63-.85)+.12*exp(-a)*cos(4.2*a))
-  c.drawImage(bag,0,bag.height*pivot/h,bag.width,bag.height*(1-pivot/h),-w/2,-.5,w,h-pivot+.5)
-  c.restore()
+  if(!lent)drawBag(c,end)
   shine(0,79,8,.5+.48*sin(t*1.55))
   for(let j=0;j<24;j++){
    const u=(t*.129+j/24)%1,b=t*.51+u*9+j*.23
@@ -297,7 +308,7 @@ const panorama=(()=>{
   }
   if(i===6)hearth(t,age)
   if(i===7)desk(t)
-  if(i===8)pouch(t,age)
+  if(i===8)pouch(t,age,items?.lent)
   c.restore()
  }
  function paint(t,age,i,delay,prev,items,entry){
@@ -342,5 +353,5 @@ const panorama=(()=>{
   c.save();c.clip(edge);draw();c.restore()
   ink(edge,null,'#ffca6c99',H*.009*sin(p*PI));ink(edge,null,'#ffefb9',H*.002*sin(p*PI))
  }
- return {paint,tug}
+ return {paint,plum,tug,hanging,drawBag}
 })()

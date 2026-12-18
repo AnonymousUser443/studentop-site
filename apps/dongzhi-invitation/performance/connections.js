@@ -5,7 +5,7 @@ const cross=document.createElement('canvas')
 const crossCtx=cross.getContext('2d')
 function capture(){
  wipe=!reduced&&ready&&pos>0
- previous=wipe?{p:current(),a:elapsed(),hit:(performance.now()-stepAt)/1000,part}:null
+ previous=wipe?{p:current(),a:elapsed(),hit:(performance.now()-stepAt)/1000,part,shown}:null
 }
 function shotAge(){return max(0,(performance.now()-transitionAt)/1000)}
 function camera(s){
@@ -18,6 +18,7 @@ function stageLink(t,a,hit){
  const now=current(),id=now.id
  const from=wipe?previous:null,before=from?.p.id??id
  const age=from?shotAge():60,p=smooth(0,1.53,age)
+ if(p===1)craftFlight.clear()
  const oldTime=(from?.a??a)+age
  // Use the same camera when moving around one landscape or one table.
  const continuous=from&&viewKey(from.p)===viewKey(now)
@@ -31,14 +32,17 @@ function stageLink(t,a,hit){
    const back=id===36,r=back?1-p:p
    paintScene(back?now:from.p,t,back?a:oldTime,hit,0,cam,true)
    crossCtx.drawImage(world,0,0)
+   // The tabletop now has no baked-in fish. Let the river rise up through
+   // the mat, with the real paper carp drawn once in front of both sets.
    crossCtx.save()
    crossCtx.scale(cross.width/1600,cross.height/900)
-   crossCtx.translate(1124,362);crossCtx.scale(1,.58)
+   crossCtx.translate(1008,368);crossCtx.scale(1,.64)
    crossCtx.globalCompositeOperation='destination-out'
-   crossCtx.globalAlpha=smooth(0,.107,r)
-   const mask=crossCtx.createRadialGradient(0,0,492,0,0,712)
+   const edge=1120*smooth(.06,.92,r)
+   const mask=crossCtx.createRadialGradient(0,0,edge,0,0,edge+372)
    mask.addColorStop(0,'black');mask.addColorStop(1,'transparent')
-   crossCtx.fillStyle=mask;crossCtx.fillRect(-800,-800,1600,1600)
+   crossCtx.globalAlpha=smooth(.05,.38,r)
+   crossCtx.fillStyle=mask;crossCtx.fillRect(-1650,-1650,3300,3300)
    crossCtx.restore()
    paintScene(back?from.p:now,t,back?oldTime:a,back?from.hit+age:hit,back?from.part:part,cam,true)
    c.save();c.globalAlpha=1-smooth(.085,.84,r);c.drawImage(cross,0,0,W,H);c.restore()
@@ -48,8 +52,12 @@ function stageLink(t,a,hit){
   next()
   c.save()
   const d=continuous?0:sin(PI*p),dir=id>before?1:-1
-  c.globalAlpha=1-smooth(.04,.93,p)
-  c.drawImage(cross,-W*d*(.029+.022*dir),-H*.033*d,W*(1+.058*d),H*(1+.066*d))
+  if(!continuous&&festivalLight.turnPage(crossCtx,before,id,p)){
+   c.drawImage(cross,0,0,W,H)
+  }else{
+   c.globalAlpha=1-smooth(.04,.93,p)
+   c.drawImage(cross,-W*d*(.029+.022*dir),-H*.033*d,W*(1+.058*d),H*(1+.066*d))
+  }
   c.restore()
   }
  }else next()
@@ -67,8 +75,12 @@ function stageLink(t,a,hit){
  }
  skyLink(t,blend,sunState)
  seasonLink(t,blend)
+ festivalLight.courier(t,blend)
+ if(id===14.5)festivalLight.tagLight()
  winterDays(t,left,id,age,entry,hit)
- riverLink(t,blend,left,id,source,entry,hit,p)
+ riverLink(t,blend,left,id,source,entry,hit,p,id===41?a:oldTime)
+ craftFlight.paint(t,age,sunState)
+ if(p<1)festivalLight.ornaments(before,id,p)
  if(id!==0)musicLight(t,now.scene)
  c.restore()
 }
@@ -89,15 +101,15 @@ function skyLink(t,blend,clock){
   c.restore()
  }
  const lamp=blend(i=>({
-  5:[1170,590,52,0],6:[1390,395,103,.58],7:[1410,178,111,1],
+  5:[1170,590,52,0],6:[1365,353,103,0],7:[1410,178,111,1],
   8:[1487,117,72,.82],9:[1506,93,58,.62],10:[1138,577,30,.76],
-  11:[1395,397,106,.64],12:[1460,396,127,.65],13:[1520,134,99,1],
+  11:[1365,353,106,0],12:[1428,353,127,0],13:[1520,134,99,1],
   14:[1390,162,79,1],14.5:[1438,142,96,1],15:[1348,112,91,.94],
-  16:[1397,397,97,.7],17:[1555,104,112,.76],18:[1442,80,34,0],
-  20:[1443,74,32,0],21:[163,139,66,.9],22:[108,175,92,1],23:[1510,108,96,1],
-  24:[1375,112,117,1],25:[1510,100,115,.9],26:[67,786,131,0],
-  32:[1489,187,93,1],33:[1119,579,34,.72],34:[1472,64,107,.62]
- })[i],54)
+  16:[1365,353,97,0],17:[1555,104,112,.76],18:[1442,80,34,0],
+  20:[1443,74,32,0],21:[163,139,66,.9],22:[108,175,92,1],23:[1510,108,96,0],
+  24:[1375,112,117,0],25:[1510,100,115,0],26:[67,786,131,0],
+  32:[1489,187,93,1],33:[1119,579,34,.72],34:[1502,91,93,0]
+ })[i],current().id===34||previous?.p.id===34?-180:54)
  if(lamp){
   const [x,y,w,k,v]=lamp,dy=10*cos(t*1.13+x*.001)
   pageant.lotus(t,x,y+dy,w,k*v)
@@ -116,7 +128,7 @@ function seasonLink(t,blend){
  for(let j=0;j<8;j++){
   const cord=blend(i=>({
    13:[1170+j*29,323+j*3,0],14:[911+72*j,513-j*33,.86],
-   14.5:[271+j*151.2,533+11*cos(j*1.8)-147,card<0?1:0],
+   14.5:[271+j*151.2,408+11*cos(j*1.8),card<0?1:0],
    15:[316+24*j,188,.7],16:[921+65*j,223-j*5,0]
   })[i],68)
   if(cord){

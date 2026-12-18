@@ -6,12 +6,14 @@ const puppet=(()=>{
  varying vec2 tex;
  uniform vec4 rect;
  uniform vec4 motion; // time, look X and Y, response to tap
+ uniform vec4 pose;
  uniform vec2 pivot;
  uniform vec2 size;
  uniform float turn;
  uniform mediump int part;
  mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
  float local(vec2 p,vec2 r){vec2 k=p/r;return exp(-dot(k,k));}
+ ${atelier.joints}
  void main(){
   tex=uv;
   float t=motion.x;
@@ -53,12 +55,12 @@ const puppet=(()=>{
    q+=(1.-smoothstep(.27,.47,uv.x))*(rot(.042*sin(t*1.87)+.062*tap-.045*look.y)*(q-base)+base-q);
    q.y+=local(uv-vec2(.23,.62),vec2(.116,.083))*.02*sin(t*2.35);
    q.y+=local(uv-vec2(.47,.26),vec2(.095,.16))*.025*cos(t*3.);
-  }else{
+  }else if(part==3){
    float tail=1.-smoothstep(.02,.65,uv.x);
    q.y+=tail*(.098*sin(3.4*t+uv.x*8.+uv.y*2.)+.039*sin(5.2*t+uv.x*14.));
    q.x+=tail*.024*cos(3.48*t+uv.x*9.);
    q.x+=smoothstep(.63,.9,uv.y)*.031*sin(t*3.1);
-  }
+  }else q=articulate(uv,t,look,tap);
 
   vec2 pos=rot(turn)*((q-pivot)*rect.zw)+pivot*rect.zw+rect.xy;
   gl_Position=vec4((pos/size*2.-1.)*vec2(1.,-1.),0.,1.);
@@ -67,6 +69,7 @@ const puppet=(()=>{
  precision highp float;
  uniform sampler2D sprite;
  uniform vec4 motion;
+ uniform vec4 pose;
  uniform float blink;
  uniform mediump int part;
  varying vec2 tex;
@@ -84,19 +87,39 @@ const puppet=(()=>{
    // brow and hair fixed. Finish on the closed drawing with no open iris.
    float slope=part==0?-.29:(eye.x<600.?.22:.32);
    float lash=(part==0?.25:.29)+slope*d.x+(part==0?-.049:.077)*d.x*d.x;
-   if(part==2)lash=.018+.12*d.x+.42*d.x*d.x;
-   float travel=(1.-blink)*.87*(1.-.46*d.x*d.x);
+   bool whiskers=part==2||part==6||part==8;
+   if(part==2)lash=-.11+.16*d.x+.48*d.x*d.x;
+   if(part==4)lash=.255-.37*d.x-.032*d.x*d.x;
+   if(part==6)lash=-.135+.07*d.x+.63*d.x*d.x;
+   if(part==8)lash=eye.x<1100.?-.29-.19*d.x+.71*d.x*d.x:.05-.38*d.x+.62*d.x*d.x;
+   if(part==7)lash=.08-(eye.x<1170.?.45:.33)*d.x+.12*d.x*d.x;
+   if(part==14)lash=.226-.21*d.x;
+   float travel=(1.-blink)*(whiskers?.66:.87)*(1.-.46*d.x*d.x);
    float below=d.y+travel-lash;
    vec2 source=tex;
-   source.y+=travel*eye.w/atlas.y*(1.-smoothstep(.22,.65,abs(below)))*(1.-smoothstep(.61,.95,abs(d.x)));
+   float slide=whiskers?1.:1.-smoothstep(.22,.65,abs(below));
+   source.y+=travel*eye.w/atlas.y*slide*(1.-smoothstep(.61,.95,abs(d.x)));
+   vec4 rest=texture2D(closed,(source-patch.xy)/patch.zw);
    float cut=max(1.-smoothstep(.115,.245,below),smoothstep(.52,.9,blink));
-   return mix(original,texture2D(closed,(source-patch.xy)/patch.zw),mask*cut*smoothstep(.01,.18,blink));
+   if(whiskers){
+    // Use the edge of the painted lash, including the outer tips. Close
+    // from below too, so an iris never dissolves through the moving lid.
+    float ink=(1.-smoothstep(.42,.81,rest.r))*rest.a*(1.-smoothstep(.15,.38,abs(below)));
+    float lower=mix(.96,-.21,smoothstep(.48,.95,blink));
+    float rim=mix(.72,-.26,smoothstep(.57,.95,blink));
+    cut=max(max(ink,1.-smoothstep(-.045,.046,below)),smoothstep(lower-.085,lower+.056,d.y-lash));
+    cut=max(cut,smoothstep(rim,rim+.1,d.y));
+    vec4 still=texture2D(closed,(tex-patch.xy)/patch.zw);
+    rest=mix(rest,still,smoothstep(.3,.52,below));
+   }
+   return mix(original,rest,mask*cut*smoothstep(.01,.18,blink));
  }
  void main(){
   vec4 pixel=texture2D(sprite,tex);
+  ${atelier.light}
   if(blink>.001){
    pixel=eyelid(pixel,eyeA);
-   pixel=eyelid(pixel,eyeB);
+   if(part!=14)pixel=eyelid(pixel,eyeB);
   }
   if(part==1 && reveal>0.){
    vec2 at=(tex*atlas-vec2(433.,802.))/vec2(524.,316.);
@@ -132,7 +155,8 @@ const puppet=(()=>{
   marks[1]=inscription('一灯赴约');marks[2]=inscription('冬至')
  }
  let gl,mesh,loc,program,textures=[],rests=[],letters=[],ready=false
- const sources=()=>[art.host,art.scholar,art.dragon,art.carp]
+ const extras=[],lidImages=[]
+ const sources=()=>[art.host,art.scholar,art.dragon,art.carp,...extras]
  let surface=document.createElement('canvas')
  // Unequal intervals and a short hold. No two independent blink loops can collide.
  function blinkAt(t){
@@ -161,6 +185,27 @@ const puppet=(()=>{
    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
    return shader
  }
+ function upload(image){
+   if(!image)return null
+   const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)
+   for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR)
+   return tx
+ }
+ // A decoded illustration can arrive after the cover has started playing.
+ // Retain the source so a context restore can reconstruct every bound joint.
+ function bind(id,image,blink){
+   if(!image||id<4||extras[id-4]===image)return
+   extras[id-4]=image
+   if(blink){
+    eyes[id]=blink.eyes;patches[id]=blink.rect;lidImages[id-4]=blink.lids
+   }
+   if(!ready)return
+   if(textures[id])gl.deleteTexture(textures[id])
+   if(rests[id])gl.deleteTexture(rests[id])
+   textures[id]=upload(image);rests[id]=upload(blink?.lids)
+ }
  function init(){
   try{
    gl=surface.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false})
@@ -174,7 +219,8 @@ const puppet=(()=>{
    const u=n=>gl.getUniformLocation(program,n)
    loc={rect:u('rect'),size:u('size'),pivot:u('pivot'),turn:u('turn'),motion:u('motion'),part:u('part'),blink:u('blink'),eyeA:u('eyeA'),eyeB:u('eyeB'),atlas:u('atlas'),patch:u('patch'),reveal:u('reveal')}
    gl.uniform1i(u("closed"),1);gl.uniform1i(u("writing"),2)
-   const cols=76,rows=86,vertices=[],indices=[]
+   loc.pose=u('pose')
+   const cols=112,rows=88,vertices=[],indices=[]
    for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++){
     vertices.push(x/cols,y/rows)
     const i=y*(cols+1)+x,j=i+cols+1
@@ -188,17 +234,9 @@ const puppet=(()=>{
    const at=gl.getAttribLocation(program,'uv')
    gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0)
    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
-   const upload=image=>{
-     if(!image)return null
-     const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx)
-     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
-     for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)
-     for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR)
-     return tx
-   }
    letters=marks.map(upload)
    textures=sources().map(upload)
-   rests=[art.hostLids,art.scholarLids,art.dragonLids].map(upload)
+   rests=[art.hostLids,art.scholarLids,art.dragonLids,null,...lidImages].map(upload)
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
    ready=true
   }catch(e){ready=false;console.warn('Using the layered Canvas renderer.',e.message)}
@@ -209,7 +247,7 @@ const puppet=(()=>{
  function paint(part,x,y,w,h,turn=0,px=.5,py=.5,mark=0,progress=0){
    gl.uniform1i(loc.part,part);gl.uniform4f(loc.rect,x,y,w,h)
    gl.uniform1f(loc.turn,turn);gl.uniform2f(loc.pivot,px,py)
-   const blink=reduced||!rests[part]?0:blinkAt(currentTime+(part===2?1.49:0))
+   const blink=reduced||!rests[part]?0:blinkAt(currentTime+([2,8].includes(part)?1.49:0))
    gl.uniform1f(loc.blink,blink)
    if(blink||mark){
     const pair=eyes[part]
@@ -219,35 +257,43 @@ const puppet=(()=>{
     gl.uniform4fv(loc.eyeA,pair.slice(0,4));gl.uniform4fv(loc.eyeB,pair.slice(4))
    }
    gl.uniform1f(loc.reveal,progress)
-   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,letters[mark]||textures[part])
+   const detail=part===7?textures[13]:letters[mark]
+   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,detail||textures[part])
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,rests[part]||textures[part])
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[part]);gl.drawElements(gl.TRIANGLES,mesh,gl.UNSIGNED_SHORT,0)
  }
  // Coordinates use either the projection stage or the mobile viewport.
- function project(t,layers,response=0,gaze=[0,0],width=1600,height=900){
+ function project(t,layers,response=0,gaze=[0,0],width=1600,height=900,target=c,pose=[0,0,0,0]){
   if(!ready||reduced){
    const images=sources()
    for(const [part,x,y,w,h,a=0,px=.5,py=.5,mark=0,progress=0] of layers){
-    stack(x+px*w,y+py*h,1,a);c.drawImage(images[part],-px*w,-py*h,w,h)
+    target.save();target.translate(x+px*w,y+py*h);target.rotate(a)
+    target.drawImage(images[part],-px*w,-py*h,w,h)
     if(mark){
-     c.globalAlpha*=progress
-     c.drawImage(marks[mark],w*(433/1086-px),h*(802/1448-py),w*524/1086,h*316/1448)
+     target.globalAlpha*=progress
+     target.drawImage(marks[mark],w*(433/1086-px),h*(802/1448-py),w*524/1086,h*316/1448)
     }
-    c.restore()
+    target.restore()
    }
    return
   }
   // Match the actual projected scale, including the cropped mobile tracking shot.
   // Keep the buffer allocation stable throughout camera zooms.
-  const density=min(max(world.width/width,world.height/height),2048/max(width,height))
+  const density=target===c?min(max(world.width/width,world.height/height),2048/max(width,height)):target.canvas.width/width
   const res=Math.round(width*density),heightPx=Math.round(height*density)
-  if(surface.width!==res||surface.height!==heightPx){surface.width=res;surface.height=heightPx}
-  gl.viewport(0,0,res,surface.height)
+  // The stage and three small scrolls share one backing surface. The latter
+  // occupy just its top-left corner without reallocating the GL framebuffer.
+  if(surface.width<res)surface.width=res
+  if(surface.height<heightPx)surface.height=heightPx
+  const bottom=surface.height-heightPx
+  gl.viewport(0,bottom,res,heightPx)
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(0,bottom,res,heightPx)
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
   gl.uniform2f(loc.size,width,height)
   currentTime=t;gl.uniform4f(loc.motion,t,gaze[0],gaze[1],response)
+  gl.uniform4fv(loc.pose,pose)
   for(const layer of layers)paint(...layer)
-  c.drawImage(surface,0,0,width,height)
+  target.drawImage(surface,0,0,res,heightPx,0,0,width,height)
  }
- return {init,project,printScroll,get ready(){return ready}}
+ return {init,bind,project,printScroll,get ready(){return ready}}
 })()

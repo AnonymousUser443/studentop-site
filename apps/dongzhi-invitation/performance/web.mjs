@@ -2,6 +2,7 @@
 // Licensed audio is delivered separately by the venue host, outside Git.
 import vm from 'node:vm'
 import {files,resources} from '../public.mjs'
+import {stagePlates} from './plates.mjs'
 export function festival(read,put){
  const url='assets/media/dongzhi/'
  const source=file=>read(file).toString('utf8').replaceAll('\r\n','\n')
@@ -15,7 +16,7 @@ export function festival(read,put){
  page('',mobile)
  const script=file=>source('performance/'+file)
  const media={}
- const names='earth deer spring solstice altar procession reunion shoes city gift workshop feast fir gift-rest'.split(' ').map(k=>k+'.webp')
+ const names=stagePlates.map(k=>k+'.webp')
  for(const name of [...names,'post.png','archive13-1.jpg','archive16-0.jpg','archive16-1.jpg','card1.png',
   ...Array.from({length:7},(_,i)=>'card'+(2+i)+'.jpg'),'warmth.mp3','ritual.mp3','frost.mp3','script.woff2','serif.woff2']){
   const file=name==='workshop.webp'?'assets/workshop.webp':'media/'+name
@@ -23,11 +24,11 @@ export function festival(read,put){
   media[name.split('.')[0]]='/'+url+file
  }
  const js=[
-  ...['scene','puppet','sound','pageant','panorama'].map(f=>source(f+'.js')),
+  ...['scene','atelier','puppet','leaves','sound','pageant','panorama'].map(f=>source(f+'.js')),
   script('program.js'),'const scriptData='+script('materials.json'),script('notes.js'),
   'const cueSheet=window.dongzhiScore||{}',
   'const media='+JSON.stringify(media)+';for(const k of Object.keys(cueSheet))if(k!=="letter")media[k]="/dongzhi/score/"+k+".mp3"',
-  ...['connections','river','resonance','stage','wall','fold','screen','console','main'].map(f=>script(f+'.js'))
+  ...['connections','river','resonance','depth','stage','wall','fold','screen','motion','console','main'].map(f=>script(f+'.js'))
  ].join('\n;\n')
  new vm.Script(js)
  use('performance.js',js)

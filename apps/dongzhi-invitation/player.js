@@ -46,7 +46,7 @@ function queueFrame(){cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 function tick(now){
  if(document.hidden)return
  if(mode==='idle'){
-   if(!reduced&&now-last>=32){draw(-1,(now-idleAt)/1000);last=now}
+   if(!reduced&&now-last>=32&&!document.querySelector('dialog[open]')){draw(-1,(now-idleAt)/1000);last=now}
  }else if(mode==='play'){
    if(clock<9&&active&&!score.paused&&!score.ended&&score.readyState>=2){
      clock=Math.max(clock,score.currentTime);began=now-clock*1000
@@ -120,6 +120,11 @@ Promise.all([preload(),document.fonts.ready]).then(()=>{
  // Prime both texture sets before the first beat. Present the cover in this same frame.
  if(!reduced)draw(9)
  mode='idle';present(-1);queueFrame()
+ if(!reduced&&!navigator.connection?.saveData){
+  const prime=()=>leaves.warm([0,3])
+  if(window.requestIdleCallback)requestIdleCallback(prime,{timeout:2300})
+  else setTimeout(prime,1000)
+ }
 }).catch(()=>{
  $('hint').textContent='画面载入失败，轻触查看活动信息'
  action.disabled=false;action.firstElementChild.textContent='展开请柬'

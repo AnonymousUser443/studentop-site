@@ -147,6 +147,7 @@ function invitation(t,age,flight){
   else layers.push(fish(fx,fy,size,angle))
   if(wide)layers.push(pet(mx+w*.209+1.7*tx,my+h*.276+ty*1.4,w*.324,.054*sin(t*1.3)))
   puppet.project(t,layers,tap,gaze,W,H)
+  if(!flight)pageant.blessing(fx,fy,size,W,H)
   if(!flight)shine(fx-.005*w,fy+.055*w,.017*w*(.71+.27*sin(2*t)+tap),.91)
   if(!wide)veil(false,y+h*.64,y+h*.98)
   else if(y+h<H)veil(false,y+h*.81,y+h)
