@@ -109,16 +109,18 @@ const normal=process.argv.includes('--motion')
    }
    if(id===35){
     await key('c');await snap('third')
-    assert.equal(await pg.locator('.cut>g').count(),10)
+    assert.equal(await pg.locator('#flower .petal').count(),5)
+    assert.equal(await pg.locator('#flower .medallion text').textContent(),'吉')
    }
    if(id===40){
     await desk.locator('#files').setInputFiles([path.join(shots,'1.jpg'),path.join(shots,'4.jpg')])
     await pg.waitForFunction('works.length===2')
     await key('c');await snap('works')
-    assert.match(await pg.locator('figcaption').textContent(),/现场作品/)
+    await pg.waitForFunction('document.querySelector("#work").dataset.visible===works[1]')
+    assert.equal(await pg.locator('#work figcaption strong').textContent(),'现场手作')
    }
    if(id===41){
-    await key('c');assert(await pg.locator('.copy').isHidden())
+    await key('c');assert(await pg.locator('.copy').evaluate(el=>el.getAttribute('aria-hidden')==='true'&&getComputedStyle(el).opacity==='0'))
     await desk.locator('#clear').click();assert.equal(await pg.evaluate(()=>works.length),0)
    }
    if(i<42)await key('Space')

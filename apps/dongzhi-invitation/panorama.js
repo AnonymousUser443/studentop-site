@@ -221,17 +221,43 @@ const panorama=(()=>{
    c.restore()
   }
  }
- let ringAt=-100,side=1
+ let ringAt=-100,side=1,held=null
  function tug(now,direction){
   if(now-ringAt<1.32)return false
   ringAt=now;side=direction
   return true
  }
+ // The bag and the free tassel share the same pivot during a drag, a
+ // release, and the flight back to the scroll. Preserve angular velocity.
+ function drift(now){
+  if(!held)return [0,0]
+  const h=held.dragging?0:max(0,now-held.at)
+  if(h>5){held=null;return [0,0]}
+  const {angle,velocity,tail}=held
+  const lean=exp(-1.46*h)*(angle*cos(5.45*h)+(velocity+1.46*angle)/5.45*sin(5.45*h))
+  return [lean,exp(-1.85*h)*((tail+.4*angle)*cos(8*h)-.11*velocity*sin(8*h))-.4*lean]
+ }
+ function dragBag(now,delta){
+  if(delta==null){
+   if(!held?.dragging)return
+   held.velocity*=exp(-16*max(0,now-held.at))
+   held.at=now;held.dragging=false
+   return
+  }
+  const before=held?.dragging?held:null
+  const [origin,follower]=before?[before.origin,before.tail]:drift(now)
+  const angle=max(-.46,min(.46,origin+delta))
+  const dt=max(.008,now-(before?.at??now))
+  const velocity=before?mix(before.velocity,(angle-before.angle)/dt,1-exp(-14*dt)):0
+  const tail=mix(follower,-.68*angle,1-exp(-8*dt))
+  held={at:now,angle,tail,origin,velocity:max(-1.4,min(1.4,velocity)),dragging:true}
+ }
  function hanging(t,a){
   const touch=max(0,t-ringAt),pull=side*.21*exp(-.87*touch)
   const land=out(0,1.29,a),swing=pull*sin(4.4*touch)+.044*sin(t*1.63)+.027*cos(t*.85)+.27*exp(-1.15*a)*sin(4.2*a)
   const end=pull*.55*sin(4.4*touch-.51)+.065*sin(t*1.63-.85)+.12*exp(-a)*cos(4.2*a)
-  return [186,-327*(1-land)-5,swing,end]
+  const [lean,tail]=drift(t)
+  return [186,-327*(1-land)-5,swing+lean,end+tail]
  }
  function drawBag(g,end,cord=1){
   const bag=art.sachet,w=234,h=351,pivot=238
@@ -353,5 +379,5 @@ const panorama=(()=>{
   c.save();c.clip(edge);draw();c.restore()
   ink(edge,null,'#ffca6c99',H*.009*sin(p*PI));ink(edge,null,'#ffefb9',H*.002*sin(p*PI))
  }
- return {paint,plum,tug,hanging,drawBag}
+ return {paint,plum,tug,hanging,drawBag,dragBag}
 })()

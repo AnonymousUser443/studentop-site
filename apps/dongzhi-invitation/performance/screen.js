@@ -40,6 +40,7 @@ function wing(key,name,tag,id,i){
 }
 function renderScreen(fresh=false){
  const p=current(),s=p.scene,id=p.id,old=lastLayout
+ stageTouch.sync(fresh)
  if(!fresh&&refreshPage(s)){updateDesk();return}
  if(!fresh&&s==='cards'&&old&&old.card!==card){
   const measured=takeLayout()
@@ -131,6 +132,7 @@ function menuToggle(force=$('index').hidden){
  const el=$('index')
  if(force===!el.hidden)return
  el.hidden=!force
+ if(stageTouch.menu(force))return
  if(!force)return
  if(!reduced)el.animate([{opacity:0,transform:'translateY(-2%)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
  el.innerHTML='<h3>一阳来复'+htmlButton('合卷　×','menu','')+'</h3><div>'+program.map((p,i)=>htmlButton(`<small>${timecode(p.start)}</small>${p.title.replace('\n','')}`,'jump'+p.id,i===pos?'on':'')).join('')+'</div>'

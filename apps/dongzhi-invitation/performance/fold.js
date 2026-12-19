@@ -27,7 +27,7 @@ function flySheet(old,target,item,kind,reverse=false){
  const style=(b,opacity,angle=0)=>({left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',opacity,transform:'rotate('+angle+'deg)'})
  const wing=kind==='wing-image'
  const frames=wing?[style(old,1),{...style(target,.91),offset:.7},style(target,0)]:
-  [style(old,0,-56),{...style(old,1,-52),offset:.05},{...style(target,1,0),offset:.86},style(target,0)]
+  [style(old,0,-56),{...style(old,1,-52),offset:.05},{...style(target,1,0),offset:.86},style(target,reverse?1:0)]
  const anim=layer.animate(frames,{easing:'cubic-bezier(.43,.01,.18,1)',duration:wing?1380:1170,direction:reverse?'reverse':'normal',fill:'both'})
  anim.onfinish=()=>layer.remove()
 }

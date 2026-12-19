@@ -28,11 +28,11 @@ export function festival(read,put){
   script('program.js'),'const scriptData='+script('materials.json'),script('notes.js'),
   'const cueSheet=window.dongzhiScore||{}',
   'const media='+JSON.stringify(media)+';for(const k of Object.keys(cueSheet))if(k!=="letter")media[k]="/dongzhi/score/"+k+".mp3"',
-  ...['connections','river','resonance','depth','stage','wall','fold','screen','motion','console','main'].map(f=>script(f+'.js'))
+  ...['connections','river','resonance','depth','stage','wall','fold','screen','motion','console','touch','main'].map(f=>script(f+'.js'))
  ].join('\n;\n')
  new vm.Script(js)
  use('performance.js',js)
- use('performance.css',script('stage.css')+'\n'+script('wall.css'))
+ use('performance.css',script('stage.css')+'\n'+script('wall.css')+'\n'+script('touch.css'))
  const html=script('index.html').replace('<head>','<head><base href="/'+url+'">')
   .replace('<style>/*STYLES*/</style>','<link rel="stylesheet" href="performance.css">')
   .replace('<script>/*SOURCE*/</script>','<script src="/dongzhi/score/marks.js"></script><script src="performance.js"></script>')

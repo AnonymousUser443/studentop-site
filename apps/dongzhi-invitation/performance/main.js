@@ -185,13 +185,15 @@ function command(cmd){
   else if(s==='cards'){card=-1;part=0}
   else return skip()
  }
- else if(cmd==='volume'){muted=!muted;hush();notice(muted?'已静音':'声音已开启');return}
+ else if(cmd==='volume'){muted=!muted;hush();stageTouch.settings();notice(muted?'已静音':'声音已开启');return}
  else if(cmd==='full'){
-  const promise=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-  promise.catch(()=>notice('可按 F11 全屏'));return
+  const promise=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
+  if(promise)promise.catch(()=>notice('可按 F11 全屏'))
+  else notice('可按 F11 全屏')
+  return
  }
  else if(cmd==='react'){responsive=!responsive;sampleMusic();updateClock();return}
- else if(cmd==='timer'){setClock(!clockSince);if(!desk||desk.closed)notice(clockSince?'继续计时':'暂停计时');return}
+ else if(cmd==='timer'){setClock(!clockSince);stageTouch.settings();if(!desk||desk.closed)notice(clockSince?'继续计时':'暂停计时');return}
  else if(cmd==='notes')return openDesk()
  else if(cmd==='menu')return menuToggle()
  else if(cmd==='prev'){
@@ -222,39 +224,42 @@ function handleButton(e){
 }
 
 window.addEventListener('keydown',keyAction)
-stage.addEventListener('click',handleButton)
-// A direct gallery link can open before the browser permits audio playback.
-stage.addEventListener('click',e=>{
- if(!e.target.closest('button')&&current().scene==='gallery'&&melody&&!muted&&music[melody].paused){
-  foley.enable();music[melody].play().catch(()=>{})
- }
-})
-stage.addEventListener('pointermove',pageant.point)
+stage.addEventListener('click',stageTouch.click)
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pageant.point(e)})
 function wake(e){
+ if(stageTouch.emulate||e.pointerType!=='mouse'||!$('index').hidden)return
  if((e.clientY-stage.getBoundingClientRect().top)>H*.14&&!$('nav').contains(e.target))return
  $('nav').hidden=false;clearTimeout(hideNav);hideNav=setTimeout(()=>$('nav').hidden=true,3100)
 }
 for(const type of ['pointerdown','pointermove'])stage.addEventListener(type,wake)
 world.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||!ready)return
- const s=current().scene,x=e.offsetX/W
- if(s==='finale'){
-  if(festivalLight.release(1600*x,900*e.offsetY/H)){foley.enable();foley.cue('bloom',x<.5?0:1)}
+ if(!stageTouch.emulate&&e.pointerType==='mouse'&&e.button===0&&ready)tapPainting(e)
+})
+function tapPainting(e){
+ const b=world.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height
+ const s=current().scene
+ if(s==='gallery'){
+  // A direct gallery link can open before the browser permits audio playback.
+  if(melody&&!muted&&music[melody].paused){foley.enable();music[melody].play().catch(()=>{})}
   return
  }
- if(e.offsetY<H*.14)return
+ if(s==='finale'){
+  if(festivalLight.release(1600*x,900*y)){foley.enable();foley.cue('bloom',x<.5?0:1)}
+  return
+ }
+ if(y<.14&&e.pointerType==='mouse'&&!stageTouch.emulate)return
  if(s==='pass'&&elapsed()<9&&!reduced)return
  if(winterScenes.interactive(s)&&x>.4)command('act')
  else if((s==='sachet'&&x<.54)||(s==='paper'&&x>.35)||(['lantern','plum','flavors'].includes(s)&&x>.5))command('act')
  else if((['reader','hearth','pass'].includes(s)&&x<.49)||(['greet','gift','workshop'].includes(s)&&x>.43)){
   pageant.point(e);if(pageant.respond()){foley.enable();foley.cue('fish')}
  }
-})
+}
 let lastPaint=-1000,pausedAt=0,raf
 function frame(now){
  if(!ready||document.hidden)return
  if(now-lastPaint>=(reduced?160:1000/60-1)){
-  if(current().scene==='gallery'&&!reduced&&now-workChange>wall.interval&&wall.count()>1){
+  if(current().scene==='gallery'&&!stageTouch.holding()&&!reduced&&now-workChange>wall.interval&&wall.count()>1){
    part=wall.next();workChange=now;renderScreen()
   }
   if(melody==='letter')changeMusic()
