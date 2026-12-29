@@ -823,6 +823,7 @@ export function createMusicRuntime(
 
   const api: MusicRuntime = {
     audioAnalysis,
+    captureReference: () => (audio as RuntimeAudio & {captureStream?():MediaStream}).captureStream?.(),
     getSnapshot: () => state,
     subscribe(listener) {
       if (disposed) return () => {};

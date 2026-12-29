@@ -9,6 +9,8 @@ const staged=new Set();
 // upstream bundles do not carry the full permission notice themselves.
 const legal='/*!\nTingchao / STUDENTOP — AGPL-3.0-only.\nFolia Sonnet by chthollyphile and Folia contributors.\nSource provenance: apps/aidenos-music/src/vendor/folia/UPSTREAM.json\n\n'+[
   ['GNU Affero General Public License v3',path.join(root,'LICENSE')],
+  ['QRCode 1.5.4 · Copyright (c) 2009 Kazuhiko Arase, 2011 Ryan Day',path.join(app,'node_modules/qrcode/LICENSE')],
+  ['DijkstraJS',path.join(app,'node_modules/dijkstrajs/LICENSE.md')],
   ['PixiJS 8.21.0',path.join(app,'licenses/pixi-MIT.txt')],
   ['Pretext 0.0.9',path.join(app,'licenses/pretext-MIT.txt')],
   ['Beat This! small0 model and preprocessing',path.join(app,'licenses/beat-this-MIT.txt')],

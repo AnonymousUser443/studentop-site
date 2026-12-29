@@ -27,7 +27,7 @@ const ID = /^music-\d{8}T\d{6}Z-[a-f0-9]{10}$/;
 const MAX_ARCHIVE = 256 * 1024 * 1024;
 const MAX_EXPANDED = 768 * 1024 * 1024;
 const MAX_FILE = 128 * 1024 * 1024;
-const AUTH_FILES = new Set(['desktop-auth.mjs','serve-desktop-auth.mjs','task-manager-proxy.mjs','music-proxy.mjs'].map(n=>'auth/tools/'+n));
+const AUTH_FILES = new Set(['desktop-auth.mjs','serve-desktop-auth.mjs','task-manager-proxy.mjs','music-proxy.mjs','karaoke.mjs'].map(n=>'auth/tools/'+n));
 const CONFIG_FILES = new Set(['config/aidenos-music.service','config/win11-home-music.conf','config/desktop-auth-music.conf']);
 const PUBLIC_EXTENSIONS = new Set(['.html','.js','.mjs','.css','.svg','.png','.jpg','.jpeg','.webp','.avif','.gif','.ico','.bmp','.woff','.woff2','.ttf','.otf','.opus','.mp3','.ogg','.wav','.m4a','.mp4','.webm','.txt','.json']);
 const assert = (condition, message) => {if(!condition)throw Error(message);};
@@ -47,6 +47,7 @@ function allowedFile(name) {
   if(AUTH_FILES.has(name)||CONFIG_FILES.has(name))return true;
   if(name==='music/package.json'||name==='music/package-lock.json')return true;
   if(name.startsWith('music/server/'))return name.endsWith('.mjs') && !/(?:test|diagnos|guest-smoke|README)/i.test(name);
+  if (/^home\/assets\/(?:releases\/[a-f0-9]{24}\/)?media\/beat-this\/(?:small0\.onnx|ort-wasm-simd-threaded\.wasm)$/.test(name))return true;
   return name.startsWith('home/') && PUBLIC_EXTENSIONS.has(path.posix.extname(name).toLowerCase()) && !/(?:^|[\/._-])(?:secret|credentials?|private|password|auth)(?:[\/._-]|$)/i.test(name);
 }
 
@@ -61,7 +62,8 @@ export function validateMusicManifest(manifest) {
     seen.add(file.path);total+=file.bytes;
   }
   assert(total<=MAX_EXPANDED-4*1024*1024, 'Artifact exceeds expanded size limit');
-  for(const required of [...AUTH_FILES,...CONFIG_FILES,'home/index.html','home/version.json','home/site-build.json','music/package.json','music/package-lock.json','music/server/index.mjs','music/server/app.mjs','music/server/store.mjs'])assert(seen.has(required), 'Missing required artifact: '+required);
+  const karaokeFiles=['js/tingchao-mic.js','js/tingchao-uplink.js','js/tingchao-dsp.js','css/tingchao-mic.css'].map(name=>'home/assets/releases/'+manifest.homeVersion+'/'+name);
+  for(const required of [...AUTH_FILES,...CONFIG_FILES,...karaokeFiles,'home/mic/index.html','home/index.html','home/version.json','home/site-build.json','music/package.json','music/package-lock.json','music/server/index.mjs','music/server/app.mjs','music/server/store.mjs'])assert(seen.has(required), 'Missing required artifact: '+required);
   return manifest;
 }
 
@@ -171,6 +173,21 @@ function atomic(file,bytes,mode,id) {
   try{fs.renameSync(temp,file);}finally{if(exists(temp))fs.unlinkSync(temp);}
 }
 function snapshot(file) {if(!exists(file))return null;const bytes=regular(file),stat=fs.statSync(file);return {bytes,mode:stat.mode&0o777,uid:stat.uid,gid:stat.gid};}
+// These two public course pages were released independently of the repository.
+// Keep only these exact paths when missing from a Music build, never whole trees.
+export function retainCoursePages(previous, next) {
+  const retained = new Map();
+  for (const name of ['fluid/index.html','fluid/math/index.html']) {
+    const source=path.join(previous,name), target=path.join(next,name);
+    if (exists(target) || !exists(source)) continue;
+    assert(fs.realpathSync(source)===source, 'Unexpected course page symlink');
+    const bytes=regular(source);
+    ensureDirectory(path.dirname(target));
+    fs.writeFileSync(target,bytes,{flag:'wx',mode:0o644});
+    retained.set(name,sha256(bytes));
+  }
+  return retained;
+}
 function baselineMatches(baseline) {
   assert(current(ROOTS.home)===baseline.home && current(ROOTS.auth)===baseline.auth, 'Production release pointers changed since review');
   assert(sha256(regular(CONFIGS.app))===baseline.homeAppSha256, 'Live home-app.conf changed since review');
@@ -254,6 +271,7 @@ export async function applyMusicRelease(artifact,{signal}={}) {
         signal?.throwIfAborted();const target=releases[name]+'/'+file.path.slice(name.length+1);ensureDirectory(path.dirname(target));fs.writeFileSync(target,buffers.get(file.path),{flag:'wx',mode:0o644});fs.chmodSync(target,0o644);
       }
     }
+    const retained=retainCoursePages(previous.home,releases.home);
     // Old namespaces are never removed; a rollback still serves URLs issued by this release.
     ensureDirectory(ROOTS.home+'/shared');
     for(const file of m.files.filter(file=>file.path.startsWith('home/assets/releases/'))){
@@ -282,8 +300,14 @@ export async function applyMusicRelease(artifact,{signal}={}) {
     // can briefly return the new HTML at this newly added route; await the gate.
     check('public_music_requires_desktop',await waitHealthy('/__desktop/music/v1/session',443,denied=>denied.status===401&&JSON.parse(denied.body).error?.code==='authentication_required'&&/no-store/.test(denied.headers['cache-control']||''),signal,true));
     check('private_build_index_denied',(await request({url:'/site-build.json'})).status===403);
+    check('mic_page_and_permissions',await waitHealthy('/mic/',443,r=>r.status===200&&sha256(r.body)===sha256(buffers.get('home/mic/index.html'))&&r.headers['permissions-policy']?.includes('microphone=(self)'),signal,true));
+    check('karaoke_signaling_denies_invalid_origin',(await request({url:'/__desktop/karaoke'})).status===403);
+    for(const [name,digest] of retained) {
+      const page=await request({url:'/'+name});
+      check('retained:'+name+':'+digest,page.status===200&&sha256(page.body)===digest);
+    }
     let publicFiles=0;
-    for(const file of m.files.filter(file=>file.path.startsWith('home/assets/releases/'+m.homeVersion+'/')&&/\/(?:js\/(?:music\/|apps-music\.js)|css\/(?:music\/|music-host\.css|music-fonts\.css)|img\/music\/|fonts\/music\/)/.test(file.path))){
+    for(const file of m.files.filter(file=>file.path.startsWith('home/assets/releases/'+m.homeVersion+'/')&&/\/(?:js\/(?:music\/|apps-music\.js|tingchao-)|css\/(?:music\/|music-host\.css|music-fonts\.css|tingchao-mic\.css)|img\/music\/|fonts\/music\/)/.test(file.path))){
       signal?.throwIfAborted();const reply=await request({url:'/'+file.path.slice(5)});check('music_public_bytes:'+file.path,reply.status===200&&reply.body.length===file.bytes&&sha256(reply.body)===file.sha256);publicFiles++;
     }
     check('music_public_assets_checked',publicFiles>0);

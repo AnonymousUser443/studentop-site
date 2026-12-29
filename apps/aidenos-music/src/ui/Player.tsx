@@ -115,6 +115,8 @@ export function Transport({
   );
 }
 export function Player({
+  onKaraoke,
+  live,
   runtime,
   host,
   liked,
@@ -129,6 +131,8 @@ export function Player({
   host: MusicHost;
   liked: boolean;
   onLike: (track: Track) => void;
+  onKaraoke: () => void;
+  live: boolean;
   onImmersive: () => void;
   onQueue: () => void;
   queueOpen: boolean;
@@ -235,6 +239,7 @@ export function Player({
         <Progress runtime={runtime} />
       </div>
       <div className={s.playerTools}>
+        <IconButton icon="mic" label={live?"返回 K 歌房":"打开 K 歌房"} active={live} onClick={onKaraoke}/>
         <QualityMenu
           requested={state.quality}
           source={state.source}

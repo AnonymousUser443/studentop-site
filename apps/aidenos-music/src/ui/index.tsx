@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   AnimatePresence,
   LazyMotion,
@@ -63,6 +63,7 @@ import {
 import type { TrackActions } from "./TrackTable";
 import { ViewCacheProvider, PageMemory } from "./cache";
 import s from "./music.module.css";
+const KaraokeStage = lazy(() => import("../karaoke/Stage"));
 export function MusicApp(props: {
   runtime: MusicRuntime;
   service: MusicService;
@@ -120,6 +121,8 @@ function MusicAppContent({
   const [modal, setModal] = useState<Modal>(null),
     [queueOpen, setQueueOpen] = useState(false),
     [immersive, setImmersive] = useState(false),
+    [karaoke, setKaraoke] = useState(false),
+    [live, setLive] = useState(false),
     [notice, setNotice] = useState<Notice | null>(null),
     [navOpen, setNavOpen] = useState(false),
     [storedLikedIds, setLikedIds] = useState<Set<string>>(new Set());
@@ -149,13 +152,19 @@ function MusicAppContent({
   const likedIds = ownsLibrary ? storedLikedIds : EMPTY_LIKES;
   const likePending = useRef(new Set<string>());
   useEffect(() => {
+    if (locked) {
+      setKaraoke(false);
+      setLive(false);
+    }
+  }, [locked]);
+  useEffect(() => {
     host.setDesktopLyricsSuppressed?.("dialog", (!!modal || queueOpen) && active);
     return () => host.setDesktopLyricsSuppressed?.("dialog", false);
   }, [host, !!modal, queueOpen, active]);
   useEffect(() => {
-    host.setDesktopLyricsSuppressed?.("immersive", immersive && active);
+    host.setDesktopLyricsSuppressed?.("immersive", (immersive || karaoke) && active);
     return () => host.setDesktopLyricsSuppressed?.("immersive", false);
-  }, [host, immersive, active]);
+  }, [host, immersive, karaoke, active]);
   const heartRequest = useRef<AbortController | null>(null);
   const [heartBusy, setHeartBusy] = useState(false);
   useListEntrance(root, { key: `sidebar:${session.user?.id || "guest"}`, selector: "[data-sidebar-item]", active, phase: 80 });
@@ -501,7 +510,8 @@ function MusicAppContent({
                 void runtime.togglePlay().catch(handleError);
               }
               if (event.key === "Escape") {
-                if (modal) setModal(null);
+                if (karaoke) setKaraoke(false);
+                else if (modal) setModal(null);
                 else if (queueOpen) setQueueOpen(false);
                 else if (immersive) setImmersive(false);
                 else setNavOpen(false);
@@ -509,7 +519,14 @@ function MusicAppContent({
             }}
           >
             <WindowChrome host={host} />
-            <div className={s.appWorkspace} inert={!!modal}>
+            {(karaoke || live) && !locked && (
+              <Suspense fallback={<div role="status">正在打开 K 歌房…</div>}>
+                <KaraokeStage runtime={runtime} open={karaoke} active={active} onLive={setLive}
+                  back={()=>setKaraoke(false)}
+                  search={()=>{setKaraoke(false);navigate({kind:"search",query:"",type:"tracks"});}}/>
+              </Suspense>
+            )}
+            <div className={s.appWorkspace} inert={!!modal || karaoke}>
               <aside className={`${s.sidebar} ${navOpen ? s.sidebarOpen : ""}`}>
                 <Brand />
                 <nav className={s.navigation} aria-label="音乐导航">
@@ -534,6 +551,8 @@ function MusicAppContent({
                     active={route.kind === "recent"}
                     onClick={() => navigate({ kind: "recent" })}
                   />
+                  <NavItem icon="mic" label={live?"K 歌房 · 进行中":"K 歌房"} active={live}
+                    onClick={()=>{setNavOpen(false);setKaraoke(true);}}/>
                   <span className={s.navCaption}>我的声音</span>
                   <NavItem
                     icon="heart"
@@ -794,6 +813,8 @@ function MusicAppContent({
                 )}
               </AnimatePresence>
               <Player
+                onKaraoke={()=>{setQueueOpen(false);setKaraoke(true);}}
+                live={live}
                 runtime={runtime}
                 host={host}
                 liked={!!current.track && likedIds.has(current.track.id)}

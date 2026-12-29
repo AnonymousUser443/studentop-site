@@ -10,6 +10,7 @@ import { spawn } from 'node:child_process';
 import { createDesktopAuth, acquireAuthLease } from './desktop-auth.mjs';
 import { createTaskManagerProxy } from './task-manager-proxy.mjs';
 import { createMusicProxy } from './music-proxy.mjs';
+import { startKaraokeDev } from './karaoke-dev.mjs';
 import { siteRevision } from './site-release.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
@@ -55,6 +56,7 @@ export function publicPath(raw) {
   if (pathname === '/projects' || pathname === '/projects/') return 'projects/index.html';
   if (pathname === '/index.html' || pathname === '/projects/index.html') return pathname.slice(1);
   if (['/projects/music-workstation', '/projects/music-workstation/', '/projects/music-workstation/index.html'].includes(pathname)) return 'projects/music-workstation/index.html';
+  if (['/mic','/mic/','/mic/index.html'].includes(pathname)) return 'mic/index.html';
   if (pathname === '/task-manager' || pathname === '/task-manager/' || pathname === '/task-manager/index.html') return 'task-manager/index.html';
   if (['/assets/fonts/OFL-NotoSansSC.txt', '/assets/fonts/OFL-NotoSerifSC.txt'].includes(pathname)) return pathname.slice(1);
   // Public asset subtrees only: never workspace files, manifests, source maps or README.
@@ -324,22 +326,27 @@ export async function run(argv = process.argv.slice(2), { ports = {}, cacheRoot,
     return status();
   };
   const releaseAuthLease = await acquireAuthLease(ROOT);
-  let auth, taskManager, musicProxy, musicConfig;
+  let auth, taskManager, karaoke, musicProxy, musicConfig;
   try {
     auth = await createDesktopAuth({ root: ROOT, origin: req => 'http://' + req.headers.host });
     taskManager = createTaskManagerProxy({ auth });
     if (musicEnabled) {
       musicConfig = await ensureMusicDevConfig(musicDevRoot);
+      karaoke = await startKaraokeDev({
+        auth, site: checked.site,
+        origin: req => validHost(req.headers.host, sitePort) ? 'http://' + req.headers.host : null
+      });
       musicProxy = createMusicProxy({auth, port:musicPort, gatewayKey:musicConfig.gatewayKey, origin:req=>'http://'+req.headers.host});
     }
   }
-  catch (error) { await releaseAuthLease(); throw error; }
+  catch (error) { karaoke?.close(); await releaseAuthLease(); throw error; }
   const server = http.createServer((req, res) => {
     void (async () => {
       const head = req.method === 'HEAD';
       if (!validHost(req.headers.host, sitePort)) return json(res, 403, { error: 'Invalid Host' }, head);
       if (await auth.handle(req, res)) return;
       if (await taskManager.handle(req, res)) return;
+      if (karaoke && await karaoke.handle(req,res)) return;
       if (musicProxy && await musicProxy.handle(req, res)) return;
       if (req.method !== 'GET' && !head) { res.setHeader('Allow', 'GET, HEAD'); return json(res, 405, {error:'Method not allowed'}); }
       const rawPath = req.url?.split('?')[0];
@@ -368,6 +375,7 @@ export async function run(argv = process.argv.slice(2), { ports = {}, cacheRoot,
       stream.pipe(res);
     })().catch(() => { if (!res.headersSent) json(res, 500, {error:'Read failed'}); else res.destroy(); });
   });
+  karaoke?.attach(server);
   server.requestTimeout = 15000;
   server.headersTimeout = 10000;
   const shutdown = async (code = 0) => {
@@ -376,6 +384,7 @@ export async function run(argv = process.argv.slice(2), { ports = {}, cacheRoot,
     process.exitCode = code;
     for (const state of states) state.status = 'stopping';
     server.close();
+    karaoke?.close();
     await taskManager.drain();
     await musicProxy?.drain();
     server.closeAllConnections();

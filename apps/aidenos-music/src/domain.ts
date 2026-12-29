@@ -259,6 +259,8 @@ export interface PlaybackState {
   error: MusicError | null;
 }
 export interface MusicRuntime {
+  /** Optional local-only echo reference. Never routed to a peer or persisted. */
+  captureReference?(): MediaStream | undefined;
   /** Optional Web Audio analyser owned by the document-lifetime runtime. */
   readonly audioAnalysis?: AudioAnalysisController | null;
   getSnapshot(): PlaybackState;

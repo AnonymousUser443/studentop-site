@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 export type IconName =
+  | "mic"
   | "play"
   | "pause"
   | "next"
@@ -43,6 +44,7 @@ const paths: Record<
   Exclude<IconName, "play" | "pause" | "next" | "previous">,
   React.ReactNode
 > = {
+  mic: <><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></>,
   home: (
     <>
       <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" />

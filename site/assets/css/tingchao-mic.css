@@ -1,0 +1,269 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 0 36%, #21615280, transparent 70%),
+    linear-gradient(#0c302c, #123e36 58%, #092725);
+  color: #fcfbef;
+  font:
+    15px/1.6 system-ui,
+    sans-serif;
+  min-height: 100vh;
+}
+main {
+  max-width: 455px;
+  margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(25px, env(safe-area-inset-top)) 30px max(24px, env(safe-area-inset-bottom));
+  gap: 32px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 23px serif;
+  letter-spacing: 0.12em;
+}
+svg {
+  color: #8adac7;
+}
+header span {
+  margin-left: auto;
+  font: 14px system-ui;
+  color: #d7c395;
+}
+h1 {
+  font: 600 34px/1.35 serif;
+  margin: 0;
+  letter-spacing: 0.08em;
+}
+p,
+small,
+footer {
+  color: #bed6cd;
+}
+small,
+footer {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  margin-top: 12px;
+}
+label {
+  display: block;
+  margin: 24px 0 8px;
+  color: #e2eae2;
+}
+input,
+button {
+  display: block;
+  width: 100%;
+  border: 1px solid #c0ead338;
+  border-radius: 15px;
+  padding: 15px 18px;
+  font: inherit;
+  font-size: 17px;
+  background: #041f1e55;
+  color: white;
+  margin-top: 7px;
+}
+input::placeholder {
+  color: #98afa9;
+  font-size: 15px;
+}
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid #87dbc9;
+  outline-offset: 4px;
+}
+.aec {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.aec input {
+  width: 20px;
+  height: 20px;
+  accent-color: #93e1c9;
+  margin: 0;
+}
+#code {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+button {
+  background: #95e1c9;
+  color: #123b32;
+  font-weight: 650;
+  margin-top: 32px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+}
+#live {
+  text-align: center;
+}
+#identity {
+  letter-spacing: 0.08em;
+  color: #e7d9ad;
+  overflow-wrap: anywhere;
+}
+#mic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: min(58vw, 240px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 55px auto;
+  background: linear-gradient(150deg, #285e54, #133c35);
+  color: white;
+  box-shadow:
+    0 0 0 13px #9af4dc0a,
+    0 0 0 14px #9af4dc1f,
+    0 0 0 32px #9af4dc08;
+}
+#mic[aria-pressed="true"] {
+  background: linear-gradient(150deg, #d8ffe5, #69d7bc);
+  color: #113931;
+  box-shadow:
+    0 0 80px #84ffd644,
+    0 0 0 14px #93fddd26,
+    0 0 0 32px #99ffda0d;
+}
+#mic svg {
+  color: inherit;
+}
+#mic[aria-pressed="true"] #slash {
+  display: none;
+}
+#leave {
+  font-size: 15px;
+  background: transparent;
+  color: #ddede8;
+}
+#error {
+  color: #ffcaad;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#error:empty {
+  display: none;
+}
+#link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #041f1d8c;
+  border: 1px solid #9bd5ba27;
+  margin: 0 auto;
+  width: fit-content;
+  border-radius: 24px;
+  padding: 6px 15px;
+}
+#link[data-state="relay"] svg {
+  color: #ffd58b;
+}
+#link path {
+  stroke-dasharray: 1;
+  animation: draw 0.38s ease both;
+}
+#latency {
+  font:
+    600 14px ui-monospace,
+    monospace;
+}
+#route {
+  margin: 0;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  background: linear-gradient(100deg, #8adac7 30%, white 48%, #8adac7 66%) 150% 0/300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: sweep 3.8s 0.5s ease both;
+}
+#link:hover #route,
+#link:focus-visible #route {
+  animation: none;
+  transition:
+    opacity 0.2s 0.65s,
+    max-width 0.2s 0.65s;
+  max-width: 7em;
+  opacity: 1;
+}
+#live:not([hidden]) {
+  animation: rise 0.45s ease-out;
+}
+#mic {
+  transition:
+    box-shadow 0.3s,
+    transform 0.18s;
+}
+#mic:active {
+  transform: scale(0.96);
+}
+#mic[aria-pressed="true"] svg {
+  animation: breathe 2s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sweep {
+  0% {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  15%,
+  84% {
+    max-width: 7em;
+    opacity: 1;
+    transform: translateX(0);
+  }
+  20% {
+    background-position: 150% 0;
+  }
+  55%,
+  100% {
+    background-position: -50% 0;
+  }
+  100% {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

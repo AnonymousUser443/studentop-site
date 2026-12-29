@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#0c302c" />
+    <title>无线麦克风 · 听潮 K 歌房</title>
+    <link rel="stylesheet" href="/assets/css/tingchao-mic.css" />
+    <script defer src="/assets/js/tingchao-mic.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg viewBox="0 0 48 48" width="40" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M38 10a19 19 0 1 0 0 28M8 28q10-14 20 0t15-2M8 35q10-10 20 0t14-1" />
+          <circle cx="32" cy="14" r="4" fill="currentColor" /></svg
+        >听潮 <span>K 歌房</span>
+      </header>
+      <section>
+        <form id="join">
+          <h1>无线麦克风</h1>
+          <p>优先局域网直连，失败后尝试公网打洞。仍无法直连时，房间服务器将接收和转发人声，不录音。</p>
+          <label
+            >房间码<input
+              id="code"
+              required
+              maxlength="8"
+              autocapitalize="characters"
+              autocomplete="off"
+              placeholder="大屏上的 8 位房间码"
+          /></label>
+          <label
+            >你的昵称<input
+              id="name"
+              required
+              maxlength="16"
+              autocomplete="off"
+              placeholder="让大家认出你"
+          /></label>
+          <label class="aec"><input type="checkbox" id="aec" checked />手机回声消除</label>
+          <button id="enter">加入房间</button>
+          <small>将请求麦克风权限，入房时默认静音。</small>
+        </form>
+        <div id="live" hidden>
+          <div id="identity"></div>
+          <button id="mic" disabled aria-pressed="false">
+            <svg
+              width="68"
+              viewBox="0 0 48 48"
+              stroke="currentColor"
+              stroke-linecap="round"
+              fill="none"
+              stroke-width="2.6"
+            >
+              <rect x="16" y="4" width="16" height="27" rx="8" />
+              <path d="M10 22a14 14 0 0 0 28 0M24 36v8m-7 0h14" />
+              <path id="slash" d="M5 5l38 38" />
+            </svg>
+            <b id="toggle">连接中</b>
+          </button>
+          <div id="link" tabindex="0" aria-live="polite">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.9"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            ></svg
+            ><small id="route"></small><span id="latency" aria-label="网络往返延迟">— ms</span>
+          </div>
+          <p id="status" role="status"></p>
+          <button id="leave">离开房间</button>
+        </div>
+        <p role="alert" id="error"></p>
+      </section>
+      <footer>请保持页面在前台 · 中转延迟较高<br />远离音箱，听到啸叫请立刻静音</footer>
+    </main>
+  </body>
+</html>

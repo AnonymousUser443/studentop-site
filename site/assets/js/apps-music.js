@@ -45,7 +45,7 @@
  }
  var defs=window.__APP_DEFS=window.__APP_DEFS||[];
  defs.push({id:'tingchao',title:'听潮 · AidenOS Music',desktopLabel:'听潮',icon:'tingchao',single:true,width:1220,height:780,minWidth:720,minHeight:480,
-  keywords:'听潮 音乐 网易云 music netease 播放 歌单 歌词',
+  keywords:'听潮 音乐 网易云 music netease 播放 歌单 歌词 K歌 合唱 麦克风 karaoke',
   render:function(body,ctx){
    ctx.win.el.dataset.musicTheme=host.theme();
    body.classList.add('tingchao-host');body.innerHTML='<div class="music-loading" role="status"><span>听潮</span><p>正在打开音乐世界…</p></div>';

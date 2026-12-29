@@ -11,7 +11,7 @@ import {buildSite} from '../tools/site-release.mjs';
 import {prepareMusicRelease, createMusicTar} from '../tools/prepare-music-release.mjs';
 import {
   validateMusicBaseline, validateMusicEnvironment, includeMusicSnippet,
-  readMusicTar, readMusicArtifact, sha256
+  readMusicTar, readMusicArtifact, sha256, retainCoursePages
 } from '../deploy/apply-music-release.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -43,9 +43,13 @@ function commit(root,message) {
 function makeFixture() {
   const root=temporary();
   write(root,'.gitignore','node_modules/\n.private/\n.release-local/\ndist-site/\n.env\n');
+  // The isolated site has no Dongzhi content. Mirror the builder's empty external contribution.
+  write(root,'apps/dongzhi-invitation/performance/web.mjs','export function festival() {}\n');
   write(root,'site/index.html','<html><head><title>Music fixture</title></head><body><script type="module" src="/assets/js/apps-music.js"></script></body></html>');
   write(root,'site/assets/js/apps-music.js','export const musicFixture=true;\n');
-  for(const name of ['desktop-auth.mjs','serve-desktop-auth.mjs','task-manager-proxy.mjs','music-proxy.mjs','prepare-music-release.mjs','site-release.mjs'])write(root,'tools/'+name,fs.readFileSync(path.join(ROOT,'tools',name)));
+  for(const name of ['mic/index.html','assets/css/tingchao-mic.css','assets/js/tingchao-mic.js','assets/js/tingchao-uplink.js','assets/js/tingchao-dsp.js'])
+    write(root,'site/'+name,fs.readFileSync(path.join(ROOT,'site',name)));
+  for(const name of ['desktop-auth.mjs','serve-desktop-auth.mjs','task-manager-proxy.mjs','music-proxy.mjs','karaoke.mjs','prepare-music-release.mjs','site-release.mjs'])write(root,'tools/'+name,fs.readFileSync(path.join(ROOT,'tools',name)));
   for(const name of ['package.json','package-lock.json'])write(root,'apps/aidenos-music/'+name,fs.readFileSync(path.join(ROOT,'apps/aidenos-music',name)));
   for(const name of fs.readdirSync(path.join(ROOT,'apps/aidenos-music/server')))if(name.endsWith('.mjs'))write(root,'apps/aidenos-music/server/'+name,fs.readFileSync(path.join(ROOT,'apps/aidenos-music/server',name)));
   for(const name of ['deploy/apply-music-release.mjs','deploy/systemd/aidenos-music.service','deploy/nginx/win11-home-music.conf'])write(root,name,fs.readFileSync(path.join(ROOT,name)));
@@ -153,9 +157,24 @@ test('prepare CLI uses the reviewed fixture commit and emits only local artifact
   assert.equal(JSON.stringify(output).includes(PRIVATE_SENTINEL),false);
 });
 
+test('preserves only independent public course pages absent from a Music release',()=>{
+  const previous=temporary(), next=temporary();
+  write(previous,'fluid/index.html','old');
+  write(previous,'fluid/math/index.html','math');
+  write(previous,'fluid/extra.json','unrelated');
+  write(next,'fluid/index.html','new');
+  assert.deepEqual([...retainCoursePages(previous,next)],[['fluid/math/index.html',sha256('math')]]);
+  assert.equal(fs.readFileSync(path.join(next,'fluid/index.html'),'utf8'),'new');
+  assert.equal(fs.readFileSync(path.join(next,'fluid/math/index.html'),'utf8'),'math');
+  assert.equal(fs.existsSync(path.join(next,'fluid/extra.json')),false);
+});
 test('bundles exclude planted private data, tests, diagnostics, documentation and node_modules',()=>{
   const {manifest,buffers}=fixture.artifact;
   assert(manifest.files.some(file=>file.path==='auth/tools/music-proxy.mjs'));
+  assert(manifest.files.some(file=>file.path==='auth/tools/karaoke.mjs'));
+  assert(buffers.has('home/mic/index.html'));
+  assert(buffers.has('home/assets/releases/'+manifest.homeVersion+'/js/tingchao-uplink.js'));
+  assert.match(buffers.get('config/win11-home-music.conf').toString(),/location = \/__desktop\/karaoke\/audio/);
   assert(manifest.files.some(file=>file.path==='music/server/sdk-context.mjs'));
   assert.equal(manifest.files.some(file=>/node_modules|\.test\.|diagnos|guest-smoke|\.env|README|\.private/.test(file.path)),false);
   for(const bytes of buffers.values())assert.equal(bytes.includes(Buffer.from(PRIVATE_SENTINEL)),false);

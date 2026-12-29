@@ -9,8 +9,8 @@ import {siteRevision,verifySiteBuild} from './site-release.mjs';
 import {readMusicArtifact,sha256,validateMusicBaseline,validateMusicManifest} from '../deploy/apply-music-release.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const REVIEWED_PATHS=['site','apps/aidenos-music','tools/desktop-auth.mjs','tools/serve-desktop-auth.mjs','tools/task-manager-proxy.mjs','tools/music-proxy.mjs','tools/prepare-music-release.mjs','deploy/apply-music-release.mjs','deploy/systemd/aidenos-music.service','deploy/nginx/win11-home-music.conf'];
-const AUTH=['desktop-auth.mjs','serve-desktop-auth.mjs','task-manager-proxy.mjs','music-proxy.mjs'];
+const REVIEWED_PATHS=['site','apps/aidenos-music','tools/desktop-auth.mjs','tools/serve-desktop-auth.mjs','tools/task-manager-proxy.mjs','tools/music-proxy.mjs','tools/karaoke.mjs','tools/prepare-music-release.mjs','deploy/apply-music-release.mjs','deploy/systemd/aidenos-music.service','deploy/nginx/win11-home-music.conf'];
+const AUTH=['desktop-auth.mjs','serve-desktop-auth.mjs','task-manager-proxy.mjs','music-proxy.mjs','karaoke.mjs'];
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
 const safe=name=>typeof name==='string'&&name.split('/').every(part=>part&&part!=='.'&&part!=='..'&&!part.startsWith('.')&&!/[\\:\x00-\x1f\x7f]/.test(part)&&!/[. ]$/.test(part));
 const exists=file=>{try{fs.lstatSync(file);return true;}catch(error){if(error.code==='ENOENT')return false;throw error;}};

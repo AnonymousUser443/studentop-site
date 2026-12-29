@@ -1,6 +1,7 @@
 /** Owned QA desktop: synthetic gate/account data; --live uses only real guest music APIs. */
 import http from 'node:http';import fs from 'node:fs';import fsp from 'node:fs/promises';import path from 'node:path';import os from 'node:os';import {randomBytes} from 'node:crypto';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 import {createDesktopAuth,makeConfig,savePrivate} from '../../tools/desktop-auth.mjs';
+import {startKaraokeDev} from '../../tools/karaoke-dev.mjs';
 import {createMusicProxy} from '../../tools/music-proxy.mjs';import {publicPath,within} from '../../tools/dev-workspace.mjs';import {createMusicServer} from '../../apps/aidenos-music/server/app.mjs';
 const require=createRequire(import.meta.url),{listenBrowserSafe}=require('../ports.cjs');
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
@@ -42,7 +43,7 @@ function wave(){const rate=8000,n=rate*120,b=Buffer.alloc(44+n*2);b.write('RIFF'
 function audioHarness(live=false){return `<script>(()=>{const NativeAudio=window.Audio;const source='https://m801.music.126.net/tingchao-fixture.wav';const local=location.origin+'/__qa/audio.wav';window.__tingchaoQa={audio:[],errors:[]};addEventListener('error',e=>__tingchaoQa.errors.push(e.message));addEventListener('unhandledrejection',e=>__tingchaoQa.errors.push(String(e.reason)));window.Audio=new Proxy(NativeAudio,{construct(target,args){const real=Reflect.construct(target,args);__tingchaoQa.audio.push(real);if(${live})return real;return new Proxy(real,{get(t,k){if((k==='src'||k==='currentSrc')&&Reflect.get(t,k,t)===local)return source;const v=Reflect.get(t,k,t);return typeof v==='function'?v.bind(t):v;},set(t,k,v){return Reflect.set(t,k,k==='src'&&v===source?local:v,t);}});}});})();</script>`;}
 export async function startFixture({live=false,siteRoot=path.join(ROOT,'site'),port}={}){
  const dir=await fsp.mkdtemp(path.join(os.tmpdir(),'tingchao-browser-'));const configFile=path.join(dir,'auth.json');const answer='Synthetic Tingchao visitor 72';await savePrivate(configFile,await makeConfig(answer));
- let auth,music,gateway,origin;const audio=wave(),events=[];
+ let auth,music,gateway,karaoke,origin;const audio=wave(),events=[];
  const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.mp4':'video/mp4'};
  const server=http.createServer((req,res)=>void(async()=>{
   if(req.headers.host!==new URL(origin).host){res.writeHead(403).end();return;}
@@ -51,6 +52,7 @@ export async function startFixture({live=false,siteRoot=path.join(ROOT,'site'),p
   if(!live&&req.url==='/__qa/events'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(events));return;}
   if(await auth.handle(req,res))return;
   if(!live&&req.url.startsWith('/__desktop/music/')){const originalEnd=res.end.bind(res);res.end=function(chunk,...args){if(chunk){let text=chunk.toString();text=text.replaceAll('https://p1.music.126.net/tingchao-fixture/cover.jpg','/assets/img/music/cover-fallback.webp');chunk=Buffer.from(text);}return originalEnd(chunk,...args);};}
+  if(await karaoke.handle(req,res))return;
   if(await gateway.handle(req,res))return;
   if(req.url==='/version.json'){res.writeHead(200,{'Content-Type':'application/json'});res.end(fs.existsSync(path.join(siteRoot,'version.json'))?await fsp.readFile(path.join(siteRoot,'version.json')):'{"id":"aaaaaaaaaaaaaaaaaaaaaaaa"}');return;}
   let name=publicPath(req.url);const release=req.url.match(/^\/assets\/releases\/([a-f0-9]{24})\/(.+)$/);if(!name&&release){const asset=publicPath('/assets/'+release[2]);if(asset)name='assets/releases/'+release[1]+'/'+asset.slice(7);}if(!name){res.writeHead(404).end();return;}const file=await fsp.realpath(path.join(siteRoot,name));if(!within(siteRoot,file)){res.writeHead(403).end();return;}
@@ -59,8 +61,10 @@ export async function startFixture({live=false,siteRoot=path.join(ROOT,'site'),p
  await listenBrowserSafe(server,port?()=>port:undefined);origin='http://127.0.0.1:'+server.address().port;
  auth=await createDesktopAuth({root:ROOT,configFile,stateFile:path.join(dir,'rate-state.json'),origin});
  const key=randomBytes(32).toString('hex');music=createMusicServer({dataDir:path.join(dir,'music'),cookieKey:randomBytes(32).toString('hex'),gatewayKey:key,publicOrigin:origin,secureCookies:false,...(!live?{sdk:syntheticSdk(events)}:{})});await listenBrowserSafe(music.server);
+ karaoke=await startKaraokeDev({auth,origin,site:siteRoot});
+ karaoke.attach(server);
  gateway=createMusicProxy({auth,origin,gatewayKey:key,port:music.server.address().port});
- return {origin,answer,async close(){await gateway.drain();server.closeAllConnections();await new Promise(r=>server.close(r));await auth.drain();await music.close();await fsp.rm(dir,{recursive:true,force:true});}};
+ return {origin,answer,async close(){karaoke.close();await gateway.drain();server.closeAllConnections();await new Promise(r=>server.close(r));await auth.drain();await music.close();await fsp.rm(dir,{recursive:true,force:true});}};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const at=process.argv.indexOf('--port');const fixture=await startFixture({live:process.argv.includes('--live'),...(process.argv.includes('--built')?{siteRoot:path.join(ROOT,'dist-site')}:{}) ,...(at>=0?{port:Number(process.argv[at+1])}:{})});console.log(JSON.stringify({ready:true,origin:fixture.origin,answer:fixture.answer,mode:process.argv.includes('--live')?'live-guest':'synthetic'}));process.once('SIGINT',()=>void fixture.close());process.once('SIGTERM',()=>void fixture.close());
